@@ -60,7 +60,6 @@ LIVE_SOLVER: dict[str, dict[str, tuple[str, str]]] = {
     },
     "semi_implicit": {
         "angular_damping": ("solver", "angular_damping"),
-        "friction_smoothing": ("solver", "friction_smoothing"),
         "enable_tri_contact": ("solver", "enable_tri_contact"),
         "joint_mimic_ke": ("solver", "joint_mimic_ke"),
         "joint_mimic_kd": ("solver", "joint_mimic_kd"),

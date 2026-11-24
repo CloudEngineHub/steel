@@ -40,7 +40,7 @@ max = 1000000
 
 # ---------------------------------------------------------------- unit-interval factors
 [[control]]
-match = ["*relaxation*", "*.omega", "*.friction_epsilon", "*.angular_damping", "*.friction_smoothing", "*.critical_fraction", "*.friction_anchor_beta", "*.mass_scale", "*.contact_speculative_scale"]
+match = ["*relaxation*", "*.omega", "*.friction_epsilon", "*.angular_damping", "*.critical_fraction", "*.friction_anchor_beta", "*.mass_scale", "*.contact_speculative_scale"]
 kind = "float"
 min = 0.0
 max = 1.0
