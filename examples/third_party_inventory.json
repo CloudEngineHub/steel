@@ -1,9 +1,9 @@
 {
-  "review_date": "2026-11-11",
+  "review_date": "2026-11-30",
   "scope": "Steel Shelf tracked source, documentation media, built wheel and sdist, and the runtime asset references at this revision. Dependencies and user-supplied optional files are not vendored.",
   "package_license_expression": "Apache-2.0 AND BSD-3-Clause",
-  "newton_revision": "f6fc82a8b06d036e1e6d02a61d77a2d300476e8d",
-  "newton_assets_default_revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+  "newton_revision": "4a09e805b777f7dc1ded2368dc700492ce65bb83",
+  "newton_assets_default_revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
   "bundled_scenes": [
     {
       "path": "shelf/01_basic_contacts/air_hockey/scene.json",
@@ -359,8 +359,8 @@
     {
       "asset": "anybotics_anymal_c/rl_policies",
       "license": "Apache-2.0",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/anybotics_anymal_c/rl_policies/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/anybotics_anymal_c/rl_policies/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/anybotics_anymal_c--rl_policies.txt",
       "notice_sha256": "59899c6091b540582ed617e8eeaac4919dc985ccfc35459ee9752b699be5205b",
       "distribution": "runtime download; model/policy files not bundled"
@@ -368,8 +368,8 @@
     {
       "asset": "anybotics_anymal_c",
       "license": "BSD-3-Clause",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/anybotics_anymal_c/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/anybotics_anymal_c/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/anybotics_anymal_c.txt",
       "notice_sha256": "cef384faae108293b03b5e16a00bc3db8212d44575f69df6296438a3f901700b",
       "distribution": "runtime download; model/policy files not bundled"
@@ -377,8 +377,8 @@
     {
       "asset": "anybotics_anymal_d",
       "license": "BSD-3-Clause",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/anybotics_anymal_d/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/anybotics_anymal_d/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/anybotics_anymal_d.txt",
       "notice_sha256": "03ac7cbf98d56b4a3d51866d7d3607ec7d476e22e34f6993eca47b7605707ec5",
       "distribution": "runtime download; model/policy files not bundled"
@@ -386,8 +386,8 @@
     {
       "asset": "asroballet/rl_policies",
       "license": "Apache-2.0",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/asroballet/rl_policies/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/asroballet/rl_policies/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/asroballet--rl_policies.txt",
       "notice_sha256": "2191d05c6ee7c145480916b745bd020484adb61653be943c43cff10bc22927a1",
       "distribution": "runtime download; model/policy files not bundled"
@@ -395,8 +395,8 @@
     {
       "asset": "asroballet",
       "license": "MIT",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/asroballet/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/asroballet/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/asroballet.txt",
       "notice_sha256": "3377cbc7be45fafafeebeb1b60db66bbdfee433dc5fe1e8d9c715f48157ab695",
       "distribution": "runtime download; model/policy files not bundled"
@@ -413,8 +413,8 @@
     {
       "asset": "disneyresearch/dr_testmech",
       "license": "LicenseRef-Disney-Research",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/disneyresearch/dr_testmech/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/disneyresearch/dr_testmech/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/disneyresearch--dr_testmech.txt",
       "notice_sha256": "57ffc5bf65dbfebd1a97f4fa35ea990f452c0afc96ba624e23276ce42b8d5c88",
       "distribution": "runtime download; model/policy files not bundled"
@@ -422,8 +422,8 @@
     {
       "asset": "franka_emika_panda",
       "license": "Apache-2.0 AND BSD-3-Clause",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/franka_emika_panda/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/franka_emika_panda/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/franka_emika_panda.txt",
       "notice_sha256": "4b25434e6ec2012e28a484f1d7924a0fd1a8bf232c2be2d50d584d299d04d6d6",
       "distribution": "runtime download; model/policy files not bundled"
@@ -431,8 +431,8 @@
     {
       "asset": "manipulation_objects/cup",
       "license": "Apache-2.0",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/manipulation_objects/cup/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/manipulation_objects/cup/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/manipulation_objects--cup.txt",
       "notice_sha256": "59899c6091b540582ed617e8eeaac4919dc985ccfc35459ee9752b699be5205b",
       "distribution": "runtime download; model/policy files not bundled"
@@ -440,8 +440,8 @@
     {
       "asset": "manipulation_objects/pad",
       "license": "Apache-2.0",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/manipulation_objects/pad/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/manipulation_objects/pad/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/manipulation_objects--pad.txt",
       "notice_sha256": "59899c6091b540582ed617e8eeaac4919dc985ccfc35459ee9752b699be5205b",
       "distribution": "runtime download; model/policy files not bundled"
@@ -449,8 +449,8 @@
     {
       "asset": "style3d",
       "license": "BSD-3-Clause",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/style3d/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/style3d/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/style3d.txt",
       "notice_sha256": "242b355d8ef9113595354d39f6ca9348f1a6d912874a0460c1387eba16b65225",
       "distribution": "runtime download; model/policy files not bundled"
@@ -458,8 +458,8 @@
     {
       "asset": "unitree_g1/rl_policies",
       "license": "Apache-2.0",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/unitree_g1/rl_policies/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/unitree_g1/rl_policies/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/unitree_g1--rl_policies.txt",
       "notice_sha256": "59899c6091b540582ed617e8eeaac4919dc985ccfc35459ee9752b699be5205b",
       "distribution": "runtime download; model/policy files not bundled"
@@ -467,8 +467,8 @@
     {
       "asset": "unitree_g1",
       "license": "BSD-3-Clause",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/unitree_g1/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/unitree_g1/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/unitree_g1.txt",
       "notice_sha256": "84aac59fd3246e3ddc49d1387644e8fcf43b0def4f0b9fe687f372e90446df2d",
       "distribution": "runtime download; model/policy files not bundled"
@@ -476,8 +476,8 @@
     {
       "asset": "unitree_go2/rl_policies",
       "license": "Apache-2.0",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/unitree_go2/rl_policies/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/unitree_go2/rl_policies/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/unitree_go2--rl_policies.txt",
       "notice_sha256": "59899c6091b540582ed617e8eeaac4919dc985ccfc35459ee9752b699be5205b",
       "distribution": "runtime download; model/policy files not bundled"
@@ -485,8 +485,8 @@
     {
       "asset": "unitree_go2",
       "license": "BSD-3-Clause",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/unitree_go2/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/unitree_go2/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/unitree_go2.txt",
       "notice_sha256": "84aac59fd3246e3ddc49d1387644e8fcf43b0def4f0b9fe687f372e90446df2d",
       "distribution": "runtime download; model/policy files not bundled"
@@ -494,8 +494,8 @@
     {
       "asset": "universal_robots_ur10",
       "license": "BSD-3-Clause",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/universal_robots_ur10/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/universal_robots_ur10/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/universal_robots_ur10.txt",
       "notice_sha256": "e12d2dd2a5029d997cf4b55384420a7ad65adcff3c0e867fcdf510c59c755451",
       "distribution": "runtime download; model/policy files not bundled"
@@ -503,8 +503,8 @@
     {
       "asset": "wonik_allegro",
       "license": "BSD-2-Clause",
-      "source": "https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/wonik_allegro/LICENSE",
-      "revision": "f8fb7abcbeba2318814a74f3eeb02780ad7925d6",
+      "source": "https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/wonik_allegro/LICENSE",
+      "revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
       "notice": "licenses/runtime-assets/wonik_allegro.txt",
       "notice_sha256": "37766593733254c83007eac1e810cae21ecefb1f7e1e8af7e5183aef58c3774b",
       "distribution": "runtime download; model/policy files not bundled"
@@ -530,7 +530,7 @@
   ],
   "builtin_newton_assets": {
     "license": "Apache-2.0 as distributed under the pinned Newton repository license",
-    "source_license": "https://github.com/skild-ai/newton/blob/f6fc82a8b06d036e1e6d02a61d77a2d300476e8d/LICENSE.md",
+    "source_license": "https://github.com/skild-ai/newton/blob/4a09e805b777f7dc1ded2368dc700492ce65bb83/LICENSE.md",
     "distribution": "dependency assets; not copied into Steel Shelf wheel or sdist",
     "files": [
       {
@@ -578,6 +578,20 @@
         "git_blob": "0cdc0f28e628abfd74cb40003dc09c7b00d1e5ff"
       },
       {
+        "path": "newton/examples/assets/fanuc_palletizer/LICENSE",
+        "git_blob": "da6ab6cc8f333d7e89a99812866df8f24374d47c"
+      },
+      {
+        "path": "newton/examples/assets/fanuc_palletizer/README.md",
+        "git_blob": "6db96daccebd802294ac0caef734c0399f1e24f2"
+      },
+      {
+        "path": "newton/examples/assets/fanuc_palletizer/palletizer_trajectory.csv",
+        "git_blob": "78817461571e07bcd6f24c2000ae52fb1234a215",
+        "license": "CC-BY-4.0",
+        "notice": "newton/examples/assets/fanuc_palletizer/LICENSE"
+      },
+      {
         "path": "newton/examples/assets/humanoid.usda",
         "git_blob": "93c7414b4f7a6570a44028b8416f389a7fd01ccb"
       },
@@ -594,6 +608,10 @@
         "git_blob": "e44f005e2390f6386dc03a313142bbce5889c892"
       },
       {
+        "path": "newton/examples/assets/palletizer_scene.usda",
+        "git_blob": "936b095dc3b784e36ef6870c26149f74fb2955ca"
+      },
+      {
         "path": "newton/examples/assets/quadruped.urdf",
         "git_blob": "38d81266493193bcf02c1b17241f3cb64df7749a"
       },
@@ -607,15 +625,23 @@
       },
       {
         "path": "newton/examples/assets/steel_tabletop/crane.md",
-        "git_blob": "7210ab155e2104ac3ec85e7f80c23931940af8a3"
+        "git_blob": "b65a54441cc4d960c2eb755a2fcb3587f6bc1fb3"
       },
       {
         "path": "newton/examples/assets/steel_tabletop/crane.usd",
         "git_blob": "260598afb7e85144e67a8c3a0c11d63e9d55fb43"
       },
       {
+        "path": "newton/examples/assets/steel_tabletop/hex_bolt.md",
+        "git_blob": "75a1a4bb42a9e3b04ba2ae99c8257f0e8e67b9e1"
+      },
+      {
         "path": "newton/examples/assets/steel_tabletop/hex_bolt.usd",
         "git_blob": "4f6c699868e98ec817449bfb093b9240c057ba0e"
+      },
+      {
+        "path": "newton/examples/assets/steel_tabletop/hex_nut.md",
+        "git_blob": "5891bb14faabccefec2c2cb234bfadcbf2a0578d"
       },
       {
         "path": "newton/examples/assets/steel_tabletop/hex_nut.usd",
@@ -623,7 +649,7 @@
       },
       {
         "path": "newton/examples/assets/steel_tabletop/mug.md",
-        "git_blob": "c36964bcd1d21157b82ef3e0779aa2ce2d051e75"
+        "git_blob": "0e94b11429999cdd54609c28fc09b9cf0e9f8201"
       },
       {
         "path": "newton/examples/assets/steel_tabletop/mug.usd",
@@ -631,19 +657,31 @@
       },
       {
         "path": "newton/examples/assets/steel_tabletop/pelican_bicycle.md",
-        "git_blob": "9881ab4a3c5ade3f74aa205dcf41f3602139bd30"
+        "git_blob": "ff8847b22a0fa0117369552ee4597c8aed7b2700"
       },
       {
         "path": "newton/examples/assets/steel_tabletop/pelican_bicycle.usd",
         "git_blob": "1907e14dd0b923e23b0a427fed0c1d83f2a27467"
       },
       {
+        "path": "newton/examples/assets/steel_tabletop/plate_rack.md",
+        "git_blob": "87443de5e7b94ed49e17f2ea2f469f775f68fa48"
+      },
+      {
         "path": "newton/examples/assets/steel_tabletop/plate_rack.usd",
         "git_blob": "68008c978ce8ee00c38a6b77b9994b3bdfab7743"
       },
       {
+        "path": "newton/examples/assets/steel_tabletop/rack_plate.md",
+        "git_blob": "40eec77ac7fd68ecd9a965db825acff1d4007f47"
+      },
+      {
         "path": "newton/examples/assets/steel_tabletop/rack_plate.usd",
         "git_blob": "e339183c2e3c228928f8c978247af5893528d4d6"
+      },
+      {
+        "path": "newton/examples/assets/steel_tabletop/washer.md",
+        "git_blob": "e0fcc84a3a94a0ed806ae60aa810d8e2edce5cbf"
       },
       {
         "path": "newton/examples/assets/steel_tabletop/washer.usd",
@@ -1101,7 +1139,7 @@
   },
   "newton_test_assets": {
     "license": "Apache-2.0 under the pinned Newton repository license",
-    "source_license": "https://github.com/skild-ai/newton/blob/f6fc82a8b06d036e1e6d02a61d77a2d300476e8d/LICENSE.md",
+    "source_license": "https://github.com/skild-ai/newton/blob/4a09e805b777f7dc1ded2368dc700492ce65bb83/LICENSE.md",
     "source_helper": "newton/tests/__init__.py:get_kamino_basics_asset",
     "distribution": "separately installed dependency; not copied into Steel Shelf wheel or sdist",
     "files": [
@@ -1130,7 +1168,7 @@
   },
   "migration": {
     "source": "Steel Shelf, migrated into examples/",
-    "newton_license_check": "LICENSE.md blob unchanged between c42985a6 and f6fc82a8; newton-assets default remains f8fb7ab."
+    "newton_license_check": "LICENSE.md blob unchanged between c42985a6 and 4a09e805b; the newton-assets default moved from f8fb7ab to ac1f172b, which leaves every LICENSE file listed here unchanged."
   },
   "additional_bundled_assets": [
     {
