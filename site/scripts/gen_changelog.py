@@ -97,10 +97,17 @@ REWRITE = {
     "c9820fbc3": "Support free-body rolling and spin rows on colored propagation",
     "3ba3ce9d4": "Keep shapes with different condim in separate body-pair reduction groups",
     "7b4994403": "Apply rigid-body linear damping (steel:rigid_body_linear_damping)",
+    "8e248b653": "Place friction-patch anchors only on contacts that touch once a body pair touches",
+}
+
+# Merge commits of fork PRs: the PR author, since the merge commit names whoever merged it. A merge needs a REWRITE.
+MERGE_AUTHOR = {
+    "8e248b653": "spfrommer-skild",
 }
 
 AREA_OVERRIDE: dict[str, str] = {
     "f6fc82a8b": "Contacts and friction",
+    "8e248b653": "Contacts and friction",
     "#5201": "Performance",
     "#5200": "Performance",
     "#5175": "Performance",
@@ -145,7 +152,7 @@ def main() -> None:
     ap.add_argument("--scrub-patterns", help="file of regexes, one per line, that must not appear in branch titles")
     ap.add_argument("--upstream", default="upstream/main")
     ap.add_argument("--release", default="v1.8.0")
-    ap.add_argument("--branch", default="baffc2abb2")
+    ap.add_argument("--branch", default="4a09e805b7")
     ap.add_argument("--out", default=str(HERE.parent.parent / "CHANGELOG.md"))
     ap.add_argument("--refresh", action="store_true")
     args = ap.parse_args()
@@ -228,13 +235,15 @@ def collect_fork(args, cache, upstream, scrub) -> list[dict]:
     out = []
     for line in log.splitlines():
         sha, date, subject = line.split("\t", 2)
-        if sha[:9] in SKIP or re.match(r"merge ", subject, re.I) or owned.get(sha, 0) < FORK_MIN_LINES:
+        merge = re.match(r"merge ", subject, re.I) and sha[:9] not in MERGE_AUTHOR
+        if sha[:9] in SKIP or merge or owned.get(sha, 0) < FORK_MIN_LINES:
             continue
         title = REWRITE.get(sha[:9]) or clean_title(subject)
         if PATH_LIKE.search(title) or any(p.search(title) for p in scrub):
             raise SystemExit(f"{sha[:9]} needs a REWRITE or SKIP entry: {subject}")
         commit = gh_cached(cache, f"repos/{FORK_SLUG}/commits/{sha}")
-        login = (commit.get("author") or {}).get("login") or commit["commit"]["author"]["name"]
+        login = (MERGE_AUTHOR.get(sha[:9]) or (commit.get("author") or {}).get("login")
+                 or commit["commit"]["author"]["name"])
         out.append({
             "title": title,
             "sha": sha,
