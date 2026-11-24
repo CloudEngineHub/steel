@@ -5,7 +5,7 @@ in health and in frame time, and how many trials does it take?
 
 ## Method
 
-- **Scenes.** 35 of these examples on skild-ai/newton `f6fc82a8b` (the examples' Newton pin), one NVIDIA RTX PRO
+- **Scenes.** 35 of these examples on skild-ai/newton `f6fc82a8b` (the examples' Newton pin through v0.2.0), one NVIDIA RTX PRO
   6000 Blackwell per scene, each example's own world count. 29 were measured before the examples moved into this
   repository, with the advisor version noted below; the other 6 were measured in this repository with the released
   advisor.

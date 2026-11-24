@@ -14,7 +14,7 @@ The guide has two halves:
 **Which Newton.** Steel is in Newton's `newton.solvers`. Two builds are in use and they spell two options
 differently:
 
-| Option | skild-ai/newton `f6fc82a8b` (the examples' pin; these numbers come from it) | upstream Newton main (2026-11) |
+| Option | skild-ai/newton `f6fc82a8b` (the examples' pin through v0.2.0; these numbers come from it) | upstream Newton main (2026-11) |
 |---|---|---|
 | sweep order | `solve_mode="serial"` (default) or `"colored"` | `solve_mode="matrix_free"` (default) |
 | colored propagation | `solve_mode="colored"` + `articulated_contact_response="propagation"` | `articulated_contact_response="propagation_colored"` |
@@ -24,7 +24,9 @@ differently:
 On `f6fc82a8b` the old names still work and warn (`matrix_free` maps to `serial`, `propagation_colored` to colored
 propagation, `split` runs `serial`). Use the spelling your installed `SolverSteel.__init__` accepts; the
 advisor detects it. Code citations below are to `newton/_src/solvers/steel/solver_steel.py` (`ss:`) at
-`f6fc82a8b` unless they say otherwise.
+`f6fc82a8b` unless they say otherwise. The examples now pin `4a09e805b`, which spells every option as
+`f6fc82a8b` does but turns `nesterov_momentum` on by default on CUDA; upstream Newton main has since adopted the
+same spellings and Nesterov momentum.
 
 **Hardware.** One NVIDIA RTX PRO 6000 Blackwell per measurement.
 
@@ -624,7 +626,7 @@ also turns on authored joint limits wherever a preset leaves them off.
 
 ## 11. Sources and provenance
 
-- **Newton.** skild-ai/newton `f6fc82a8b` (the revision `examples/pyproject.toml` pins), files under
+- **Newton.** skild-ai/newton `f6fc82a8b` (the revision `examples/pyproject.toml` pinned through v0.2.0), files under
   `newton/_src/solvers/steel/` and `newton/_src/sim/collide.py`, `newton/_src/geometry/contact_match.py`; upstream
   Newton main `0679304` (2026-11-04) for the spelling differences. Upstream issues and PRs cited by number are on
   newton-physics/newton.
