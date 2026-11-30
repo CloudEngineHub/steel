@@ -14,7 +14,7 @@ status = "works"
 sim = { fps = 120, substeps = 4, collide_every = 1 }
 # rigid_contact_relaxation: XPBD contact correction (0.0 = no correction, 1.0 = full correction)
 solver = { iterations = 10, rigid_contact_relaxation = 0.8 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [vbd]
 status = "untested"
@@ -25,7 +25,7 @@ sim = { fps = 120, substeps = 4, collide_every = 2 }
 # disable_sensors: the scene defines no sensors, and MuJoCo's tactile sensor kernel
 # mixes max/add reductions, which deterministic mode rejects.
 solver = { use_mujoco_contacts = false, disable_sensors = true, solver = "newton", integrator = "implicitfast", cone = "elliptic", iterations = 15, ls_iterations = 100, impratio = 1.0 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -45,13 +45,13 @@ status = "works"
 # substep and iteration count tried; the colored response is 10-20% slower with 20 small worlds.
 sim = { fps = 120, substeps = 4, collide_every = 2 }
 solver = { solve_mode = "matrix_free", friction_anchor_beta = 0.0, enable_restitution = false, iterations = 2, articulation_constraint_max = 32, articulated_contact_response = "immediate" }
-checked = "2026-11-04, newton 7565a26b1, NVIDIA GeForce RTX 3090"
+checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
 sim = { fps = 120, substeps = 4, collide_every = 2 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dvi = { max_alternating_iterations = 4 } }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

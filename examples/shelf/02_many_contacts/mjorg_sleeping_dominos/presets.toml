@@ -37,7 +37,7 @@ status = "works"
 sim = { fps = 60, substeps = 4 }
 model = { rigid_gap = 0.01 }
 solver = { solve_mode = "colored", iterations = 12, articulated_contact_response = "propagation", enable_sleeping = true, free_body_constraint_max = 4096, propagation_constraint_max = 4096 }
-checked = "2026-11-10, newton f6fc82a8b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

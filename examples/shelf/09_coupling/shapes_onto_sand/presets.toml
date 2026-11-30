@@ -46,7 +46,7 @@ sim = { fps = 100, substeps = 4 }
 entries.mujoco.solver = { use_mujoco_contacts = false, njmax = 100 }
 # grid_type = "fixed" so the MPM step can be graph-captured.
 entries.implicit_mpm.solver = { grid_type = "fixed", grid_padding = 50, max_active_cell_count = 32768, strain_basis = "P0", max_iterations = 50, critical_fraction = 0.0 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [steel_implicit_mpm]
 status = "works"
@@ -64,4 +64,4 @@ sim = { fps = 100, substeps = 4 }
 entries.steel.solver = { solve_mode = "matrix_free", iterations = 12, articulated_contact_response = "propagation_colored" }
 # grid_type = "fixed" so the MPM step can be graph-captured.
 entries.implicit_mpm.solver = { grid_type = "fixed", grid_padding = 50, max_active_cell_count = 32768, strain_basis = "P0", max_iterations = 50, critical_fraction = 0.0 }
-checked = "2026-11-04, newton 7565a26b1, NVIDIA GeForce RTX 3090"
+checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
