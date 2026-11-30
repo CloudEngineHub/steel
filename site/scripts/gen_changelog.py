@@ -81,6 +81,7 @@ SKIP = {
     "28b5dab32": "upstream as #5006",
     "37b514731": "upstream as #5070",
     "4accdd372": "articulated torsion is upstream (#4522); its rolling rows continue in 14cf39b77",
+    "cf8655a1b": "upstream as #5624",
 }
 
 # Plain rewrites for fork titles (sha prefix -> text), applied before the scrub check.
@@ -98,16 +99,25 @@ REWRITE = {
     "3ba3ce9d4": "Keep shapes with different condim in separate body-pair reduction groups",
     "7b4994403": "Apply rigid-body linear damping (steel:rigid_body_linear_damping)",
     "8e248b653": "Place friction-patch anchors only on contacts that touch once a body pair touches",
+    "e75e68ff9": "Enable Nesterov momentum by default on CUDA sweeps (nesterov_momentum=None)",
+    "345432035": "Build closure rows per row and size serial launches to the GPU",
+    "9f6272a3e": "Add an opt-in articulated-body mass solve",
 }
 
 # Merge commits of fork PRs: the PR author, since the merge commit names whoever merged it. A merge needs a REWRITE.
 MERGE_AUTHOR = {
     "8e248b653": "spfrommer-skild",
+    "e75e68ff9": "LuckyIYI",
+    "345432035": "vishal-2000",
+    "9f6272a3e": "vishal-2000",
 }
 
 AREA_OVERRIDE: dict[str, str] = {
     "f6fc82a8b": "Contacts and friction",
     "8e248b653": "Contacts and friction",
+    "e75e68ff9": "Solver core",
+    "345432035": "Performance",
+    "9f6272a3e": "Solver core",
     "#5201": "Performance",
     "#5200": "Performance",
     "#5175": "Performance",
