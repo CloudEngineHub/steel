@@ -8,7 +8,7 @@ license-files = ["LICENSE", "NOTICE", "THIRD_PARTY.md", "third_party_inventory.j
 requires-python = ">=3.11"
 dependencies = [
     # skild-ai/newton, a Newton development fork, until the changes these examples need are in a Newton release.
-    "newton[examples] @ git+https://github.com/skild-ai/newton.git@4a09e805b777f7dc1ded2368dc700492ce65bb83",
+    "newton[examples] @ git+https://github.com/skild-ai/newton.git@258adb69786ae2b84d3ac8aeb54ec0956192efaa",
     "tomlkit>=0.13",  # `shelf check` writes results into presets.toml, keeping comments
 ]
 
