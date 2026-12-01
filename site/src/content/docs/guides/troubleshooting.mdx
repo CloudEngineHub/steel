@@ -13,7 +13,7 @@ Work top to bottom: an earlier row makes later numbers meaningless. To work thro
 | Contact count equals the buffer size | Contact buffer full | Raise `rigid_contact_max` on the pipeline. |
 | Kernels fail to build with very large immediate capacities | More rows than one world's immediate kernel holds | Colored propagation with `propagation_constraint_max`. |
 | A start pose or velocity is lost on the first step | Written to `body_q`/`body_qd` only | Write `joint_q`/`joint_qd`. |
-| Joints far past their limits | `enable_joint_limits=False`, or a DISTANCE joint, whose limits Steel ignores | Turn limits on. Build a tether from a ball joint and a limited slider ([Tethers](/tutorials/tether/)). |
+| Joints far past their limits | `enable_joint_limits=False` | Turn limits on. A DISTANCE joint's limits hold only on an articulation root; deeper in a tree, build a tether from a ball joint and a limited slider ([Tethers](/tutorials/tether/)). |
 | A load sinks through a link held by a limit or drive | `row_schedule="contact_then_internal"` | `"interleaved"` or `"phased"`; more iterations do not help ([Row schedule](/tutorials/row-schedule/)). |
 | **Jitter** of resting objects | Indeterminate load splits, warm-start overshoot, too few iterations | Keep friction anchors on; try `contact_regularization=0.01`; raise `iterations`; enable sleeping for settled piles. |
 | Resting bodies never fall asleep in many worlds | Contact-order jitter at the default `sleep_angular_threshold` | `CollisionPipeline(deterministic=True)`, or `sleep_angular_threshold=0.3` ([Sleeping](/concepts/sleeping/)). |
