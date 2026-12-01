@@ -56,7 +56,7 @@ clamp gave the same 6 rad/s."""
 
 [[concept.consider]]
 term = "Cost"
-text = "Fused limits: 0.230 vs 0.238 ms per step at 1024 worlds, equal at 1 world."
+text = "Fused limits: 0.235 vs 0.242 ms per step at 1024 worlds, equal at 1 world."
 
 [[concept.consider]]
 term = "Interactions"

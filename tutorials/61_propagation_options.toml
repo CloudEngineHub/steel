@@ -53,7 +53,7 @@ of 32 is enough."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-same_articulation_rows was 2× slower in one world and 6.5× at 1024 worlds (12.5 vs 1.9 ms); \
+same_articulation_rows was 2× slower in one world and 6.5× at 1024 worlds (12.6 vs 1.9 ms); \
 cached_response=False was 10% slower in one world; setting propagation_constraint_max=64 \
 together with free_body_constraint_max=8 reduced solver-owned memory from 388 to 263 MB at 1024 \
 worlds."""

@@ -46,7 +46,7 @@ restored it (1.9 mm), while the mimic error stayed 0.0° in a separate run."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-Pre-eliminating the closure at 2 iterations cost 0.40 ms per step at 1024 worlds, vs 0.36 ms \
+Pre-eliminating the closure at 2 iterations cost 0.41 ms per step at 1024 worlds, vs 0.37 ms \
 for 12 iterations, which leave a 1.8 mm gap in the plain four-bar tutorial."""
 
 [[concept.consider]]
