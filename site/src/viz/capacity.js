@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /* Row estimate for one world: inputs grouped by source, rows per family as stacked bars against the default
-   capacities, and a schematic of the per-world row buffer. An upper-bound estimate, not a simulation. */
+   capacities, and a schematic of the per-world row buffer. An upper-bound estimate, not a simulation. The default
+   articulation capacity is sized from the model: its joint rows plus three rows per dense contact (four with contact
+   torsion), between 32 and 256 unless the joint rows alone need more. */
 SteelViz.register("capacity", (root, lib) => {
   const { css, el, text } = lib;
   const num = (id, label, v) => `<label>${label}<input type="number" min="0" value="${v}" data-k="${id}"></label>`;
@@ -11,7 +13,7 @@ SteelViz.register("capacity", (root, lib) => {
       <fieldset><legend>Contacts</legend>
         <label>Response<select data-k="resp"><option value="immediate">immediate</option><option value="propagation">propagation</option></select></label>
         ${num("ac", "On articulated bodies", 8)}${num("sc", "Within one articulation", 0)}${num("fc", "Free-body contacts", 4)}
-        <label>Free-body condim<select data-k="cd"><option value="0">3 (sliding)</option><option value="1">4 (+ spin)</option><option value="3">6 (+ spin, rolling)</option></select></label>
+        <label>Free-body friction mode<select data-k="cd"><option value="0">SLIDING</option><option value="1">SLIDING_TORSIONAL</option><option value="2">SLIDING_ROLLING</option><option value="3">SLIDING_TORSIONAL_ROLLING</option></select></label>
         ${num("tc", "With a torsion radius", 0)}
         <p class="capwarn" data-w="contacts" hidden></p>
       </fieldset>
@@ -39,15 +41,19 @@ SteelViz.register("capacity", (root, lib) => {
     const resp = g("resp"), extra = +g("cd"), ac = g("ac"), sc = g("sc"), fc = g("fc"), tc = g("tc");
     const joint = g("lim") + 2 * g("vl") + g("jf") + g("dr") + g("mi") + 3 * g("lb") + 5 * g("lr") + 6 * g("lf");
     const freeLim = 6 * g("fl") + 6 * g("fa");
+    // articulation_constraint_max=None: joint rows plus 3 rows (4 with contact torsion) per dense contact, 32 to 256
+    const dense = resp === "immediate" ? ac + sc : sc;
+    const auto = joint > 256 ? joint : Math.min(256, Math.max(32, joint + dense * (tc ? 4 : 3)));
+    // spin and rolling rows need the immediate response; under propagation free-body contacts keep sliding friction
     const fam = resp === "immediate"
       ? [
-          { name: "articulation", cap: 32, opt: "articulation_constraint_max", parts: [3 * (ac + sc), tc, joint, 0] },
+          { name: "articulation", cap: auto, opt: "articulation_constraint_max", parts: [3 * (ac + sc), tc, joint, 0] },
           { name: "free body", cap: 512, opt: "free_body_constraint_max", parts: [fc * (3 + extra), 0, 0, freeLim] },
         ]
       : [
-          { name: "articulation", cap: 32, opt: "articulation_constraint_max", parts: [3 * sc, 0, joint, 0] },
+          { name: "articulation", cap: auto, opt: "articulation_constraint_max", parts: [3 * sc, 0, joint, 0] },
           { name: "free body", cap: 512, opt: "free_body_constraint_max", parts: [0, 0, 0, freeLim] },
-          { name: "propagation", cap: 544, opt: "propagation_constraint_max", parts: [3 * (ac + fc) + fc * extra, tc, 0, 0] },
+          { name: "propagation", cap: 512 + auto, opt: "propagation_constraint_max", parts: [3 * (ac + fc), tc, 0, 0] },
         ];
     fam.forEach((x) => (x.total = x.parts.reduce((s, v) => s + v, 0)));
     return { fam, resp, ac, fc, joint, freeLim };

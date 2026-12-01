@@ -24,9 +24,10 @@ differently:
 On `f6fc82a8b` the old names still work and warn (`matrix_free` maps to `serial`, `propagation_colored` to colored
 propagation, `split` runs `serial`). Use the spelling your installed `SolverSteel.__init__` accepts; the
 advisor detects it. Code citations below are to `newton/_src/solvers/steel/solver_steel.py` (`ss:`) at
-`f6fc82a8b` unless they say otherwise. The examples now pin `4a09e805b`, which spells every option as
-`f6fc82a8b` does but turns `nesterov_momentum` on by default on CUDA; upstream Newton main has since adopted the
-same spellings and Nesterov momentum.
+`f6fc82a8b` unless they say otherwise. The examples' current pin spells every option as `f6fc82a8b` does but
+turns `nesterov_momentum` on by default on CUDA, sizes `articulation_constraint_max` from the model unless it is
+given, and takes free-body spin and rolling friction from shape friction modes instead of `steel:condim`; upstream
+Newton main has since adopted the same spellings, Nesterov momentum and both of those changes.
 
 **Hardware.** One NVIDIA RTX PRO 6000 Blackwell per measurement.
 
@@ -53,7 +54,7 @@ Start a new scene from these, then run the loop in section 2.
 | Setting | Start with | Why |
 |---|---|---|
 | `row_watermark` | `True` while tuning | Costs almost nothing; without it you cannot size capacities (section 4.1). |
-| row capacities | measured, 1.3-2x the requested high-water mark | Defaults are 32 articulation rows, 512 free-body rows, and their sum (544) for propagation. Four of 105 audited scenes dropped rows at default capacities; three of them showed nothing on video. |
+| row capacities | measured, 1.3-2x the requested high-water mark | Defaults are 512 free-body rows, an articulation family sized from the model (32 to 256 rows; a fixed 32 when these scenes were audited), and their sum for propagation. Four of 105 audited scenes dropped rows at the fixed defaults; three of them showed nothing on video. |
 | `enable_joint_limits` | `True` if the model authors limits | Steel's default is `False`: authored limits are not simulated at all. |
 | `solve_mode`, `articulated_contact_response` | serial + immediate for articulated robots and small scenes; colored + propagation for piles of free bodies | Colored propagation won on every large free-body pile timed and lost on robots and small scenes (section 6.2). Loop-closing joints need immediate. |
 | substeps x iterations | Steel's 12 iterations and the substeps your scene's time step needs | Then trade: a convergence-limited scene wants the fewest substeps with more iterations; a time-step-limited one wants substeps (section 6.1). |
@@ -158,7 +159,7 @@ grasp slip, warm-start bursts and match rates, and the failed check.
 
 | Family | Option (default) | Holds |
 |---|---|---|
-| articulation (dense) | `articulation_constraint_max` (32) | joint limits, mimic and loop rows, joint friction, drive rows with `drive_mode="rows"`, dense torsion rows; under the immediate response also every contact of an articulated body; under propagation, contacts within one articulation |
+| articulation (dense) | `articulation_constraint_max` (`None`: sized from the model, 32 to 256) | joint limits, mimic and loop rows, joint friction, drive rows with `drive_mode="rows"`, dense torsion rows; under the immediate response also every contact of an articulated body; under propagation, contacts within one articulation |
 | free body | `free_body_constraint_max` (512) | free-body contacts under the immediate response; under propagation only free-body velocity-limit rows |
 | propagation | `propagation_constraint_max` (`None`: the other two summed) | every contact under propagation except same-articulation ones, free bodies included, plus one spare row per positive-torsion-radius contact |
 
@@ -174,7 +175,7 @@ the capacity), `*_raw_high_water` (requested rows), `*_dropped_contact_rows_high
 **Size.**
 - Never size from `*_high_water`: it stops at the capacity (an overflowing box stack read 544).
 - While a family overflows, `*_raw_high_water` undercounts: the dropped contacts change the dynamics. The same
-  20-box stack requested 1,009-1,020 rows at the default 544 and 1,038 with room; a 20-substep projectile scene
+  20-box stack requested 1,009-1,020 rows at the then-default 544 and 1,038 with room; a 20-substep projectile scene
   705 against 713. Raise an overflowing family to about 2x its requested mark, rerun, then keep 1.3x headroom
   over the mark measured without overflow.
 - Measured fixes: the box stack 1,038 -> 1,344 propagation rows; the projectile scene 713 -> 896; a pinch grip
@@ -456,7 +457,7 @@ can change between steps; everything else is fixed at construction. Two limits a
 | `iterations` | 12 | sweeps per substep | convergence-limited scenes, loops, grasps |
 | `baumgarte` | 0.2 | position correction of contact and limit rows | up to 0.5 for sinking under heavy loads |
 | `relaxation` | 1.0 | SOR factor | 0.6 helped a momentum rope; above 1 hurt a heavy impactor |
-| `articulation_constraint_max` | 32 | dense rows per world | from watermarks |
+| `articulation_constraint_max` | `None` (from the model, 32-256) | dense rows per world; `None` sizes it from joint rows and estimated dense contacts | from watermarks |
 | `free_body_constraint_max` | 512 | free-body rows per world (immediate) | from watermarks |
 | `propagation_constraint_max` | `None` (sum) | propagation rows per world | from watermarks; propagation only |
 | `row_watermark` | `False` | high-water counters for `constraint_row_watermarks()` | on while tuning |
