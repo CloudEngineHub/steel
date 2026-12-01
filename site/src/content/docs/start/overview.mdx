@@ -43,6 +43,8 @@ Newton has several solvers that simulate articulated bodies. From their source a
 | **Semi-implicit** | In the same solver | Basic (diffsim examples) | CPU, CUDA | Yes |
 | **VBD** | In the same solver | No | CPU, CUDA | Yes |
 
+Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and the CPU, [Steel on Metal](/start/steel-on-metal/) on Apple silicon, and the [WebGPU implementation](https://github.com/skild-ai/steel-webgpu) in the browser.
+
 Newton marks Steel, Kamino and VBD experimental. Steel can be one entry of Newton's experimental coupled solvers, next to VBD or XPBD for cloth, cables and soft bodies; see [Coupling](/guides/coupling/). Model features Steel rejects at construction are listed in the [FAQ](/faq/#what-does-steel-reject-at-construction).
 
 To see what Steel runs, browse the [examples](/examples/): scenes with a clip of each one's Steel preset, its presets for the other solvers and the command that runs it. To tune, debug or extend them, step by step or with a coding agent, use the [agent workflows](/workflows/).
