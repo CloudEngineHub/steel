@@ -65,4 +65,3 @@ text = "The USD route was not recorded here: the recording environment has no US
 [[concept.consider]]
 term = "Use it when"
 text = "Assets authored for MuJoCo or PhysX should carry their contact behaviour into Steel."
-

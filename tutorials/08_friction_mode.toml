@@ -80,4 +80,3 @@ term = "Use it when"
 text = """\
 fixed_normal with patches; coulomb_newton or bisection for free-body contacts near the \
 friction limit."""
-
