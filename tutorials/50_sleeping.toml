@@ -76,7 +76,8 @@ batched setups."""
 term = "Interactions"
 text = """\
 Not with warm start, velocity iterations or adhesion; driven and sprung articulations stay \
-awake; contact_f reads zero under sleeping bodies."""
+awake; contact_f under sleeping bodies reports their last solved force only with contact \
+matching on in the collision pipeline, and zero otherwise."""
 
 [[concept.consider]]
 term = "Use it when"

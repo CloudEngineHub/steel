@@ -26,8 +26,8 @@ spacing = [0, 0.6, 0]
 [param]
 name = "update_mass_matrix_interval"
 text = """\
-Rebuild every N steps (default 1). Under CUDA graph capture, N should divide the number of \
-captured steps."""
+Rebuild every N steps (default 1). The cadence is counted on the device, so a captured graph \
+of any length refreshes on the same steps as eager stepping."""
 
 [metric]
 key = "energy_change_pct"

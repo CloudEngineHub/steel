@@ -361,9 +361,9 @@ for a uniform disk of radius `R`).
   A fixed `joint_limit_activation_gap=0.1` builds limit rows only near a limit and was 8-40% faster than the
   speed-aware default on 8 scenes. A joint that can cross the gap in one step misses its row: keep the gap above
   2 x max |qd| x dt.
-- **Joint damping** is explicit on the build measured: it is unstable when `dt * damping / m_eff > 2` (light
-  links next to strong damping). Keep it below that per DOF (raise armature or substeps). An implicit damping
-  integration is proposed upstream (newton-physics/newton#5010).
+- **Joint damping** was explicit on the build measured (`f6fc82a8b`): it was unstable when
+  `dt * damping / m_eff > 2` (light links next to strong damping). The examples' current pin integrates passive
+  damping implicitly (newton-physics/newton#5010), so that limit is gone; passive springs stay explicit.
 - **Adhesion** (`steel:adhesion`, `f6fc82a8b` only): pull per shape pair within the pair's gap, friction bounded by
   `mu (N + A)`. Any adhesive shape forces the generic dense path (+14% on a legged scene); it is rejected with
   sleeping, compliance, regularization and contact torsion.
