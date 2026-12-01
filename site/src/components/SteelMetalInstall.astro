@@ -11,7 +11,7 @@ swift build -c release --product SteelC
 pip install -e python`;
 const firstRun = `import steel_metal as sm
 
-model = sm.load("Tests/SteelAssetsTests/Fixtures/two_link_arm.urdf", fixed_base=True)
+model = sm.load("Tests/AssetsTests/Fixtures/two_link_arm.urdf", fixed_base=True)
 sim = sm.Sim(model, worlds=1024, dt=1 / 60)
 sim.set_targets({"shoulder": 0.5})
 for _ in range(100):

@@ -24,7 +24,7 @@ Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and on the CPU
 ## Requirements
 
 - A Mac with Apple silicon, macOS 14 or later.
-- Xcode or the Swift command-line tools. The package declares Swift tools version 5.10.
+- Swift 6, from Xcode or the Command Line Tools.
 - For Python: Python 3.10 or newer and NumPy 1.24 or newer; MLX 0.32 or newer for the MLX views.
 - Reduced (deformable) bodies need Metal 4, which comes with macOS 26.
 
@@ -40,7 +40,7 @@ Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and on the CPU
 - **Shapes and collision.** Spheres, boxes, capsules, cylinders, cones, ellipsoids, convex hulls and compounds, infinite planes and finite sheets, with the narrow phase on the GPU inside the step loop. Triangle meshes in URDF, MJCF and USD collide as their convex hulls.
 - **Scenes.** URDF, MJCF and a subset of USD text (`.usda`) load natively, and each import reports what it ignored or approximated. Newton scenes exported to a folder load too.
 - **Python.** `steel_metal` (`Model`, `Sim`, `load`) over a C library: masked reset, branching one world into many, snapshots that replay bitwise, a per-world failure policy, pipelined `step(wait=False)`, and per-world masses, frictions and drive gains for domain randomization.
-- **Swift.** The `SteelCore`, `SteelMetal`, `SteelScene` and `SteelCollision` libraries, with `SteelMetalSolver(model:options: .newtonSteel)`.
+- **Swift.** The `Utils`, `Geometry`, `Scene`, `Collision`, `Solver` and `Assets` libraries, with `SteelMetalSolver(model:options: .newtonSteel)` in `Solver`.
 - **Reduced bodies.** Contactless reduced (deformable) bodies step on the same substep clock as the rigid articulations, from Swift. Contacts act on the rigid bodies only.
 - **Gradients.** A backward pass through a serial step (`sim.backward_tape()`), from the next pose and velocity to the state, drive targets and joint torques, with an MLX version. Newton's Steel has no gradients.
 
