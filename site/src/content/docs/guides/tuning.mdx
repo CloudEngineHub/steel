@@ -64,7 +64,9 @@ To tell them apart, halve substeps at the same iterations, and halve substeps at
 
 ### CUDA momentum at 10 sweeps
 
-These videos pair the former settings on the left with the 10-sweep CUDA default on the right. Both sides ran Steel `59856a7` and Newton `5e112521d` on an NVIDIA RTX PRO 6000 Blackwell with the same substeps, solver path and camera. Playback follows simulation time. Both runs passed each example’s final checks.
+The videos show the former sweep count with momentum off on the left and 10 sweeps with momentum on on the right. We recorded both sides on an NVIDIA RTX PRO 6000 Blackwell using Steel `59856a7` and Newton `5e112521d`, before the shelf moved to the merged Newton build. Each pair uses the same substeps, solver path and camera, plays at simulation speed and passes the example’s final checks.
+
+On the merged Newton build (`e75e68ff9`), Magnetic Door, Crane Wrecking Ball and Toaster also pass at 10 sweeps with momentum off. All-drive Hoberman passes with either setting at eight substeps and 10 sweeps with the updated CONNECT row ordering. The angle errors in the table come from the recorded runs.
 
 | Watch the comparison | Former sweeps (off) | New sweeps (on) | What to watch |
 |---|---:|---:|---|

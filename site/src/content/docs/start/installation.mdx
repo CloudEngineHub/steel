@@ -5,21 +5,19 @@ sidebar:
   order: 3
 ---
 
-Steel is part of Newton; there is no separate package. Until the features in the table above are in a Newton release, install Newton from the integration branch:
+Steel ships with Newton. To track the Steel integration fork, use Python 3.11 or newer and install from its main branch:
 
 ```python
 pip install "newton[examples] @ git+https://github.com/skild-ai/newton.git@main"
 ```
 
-The current fork requires Python 3.11 or newer.
-
-Why the branch: it carries Steel fixes and features days to weeks before they are reviewed into Newton and released, and it is the build these docs describe. Pin a commit rather than `main` for reproducible results:
+To reproduce the shelf examples, install the fork at the commit pinned by the shelf:
 
 ```python
-pip install "newton[examples] @ git+https://github.com/skild-ai/newton.git@5e112521dd61512b864883ef8c5787b60eaf754d"
+pip install "newton[examples] @ git+https://github.com/skild-ai/newton.git@e75e68ff9767cf6233784159edd1cbe178cd61d5"
 ```
 
-To use only released features, install Newton 1.8.0 from PyPI with `pip install "newton[examples]==1.8.0"`. Newton requires Python 3.10 or newer and `warp-lang` 1.17 or newer; an NVIDIA GPU with CUDA is needed for the fast paths and graph capture. The `examples` extra installs what the bundled examples and viewers need; the solver itself needs only Warp.
+The Newton 1.8.0 release on PyPI requires Python 3.10 or newer and `warp-lang` 1.17 or newer. Install it with `pip install "newton[examples]==1.8.0"`. An NVIDIA GPU with CUDA enables the fast paths and graph capture. The solver itself needs only Warp. The `examples` extra installs the dependencies for the bundled examples and viewers.
 
 From a clone, for development:
 

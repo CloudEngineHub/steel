@@ -2,7 +2,7 @@
   "review_date": "2026-11-11",
   "scope": "Steel Shelf tracked source, documentation media, built wheel and sdist, and the runtime asset references at this revision. Dependencies and user-supplied optional files are not vendored.",
   "package_license_expression": "Apache-2.0 AND BSD-3-Clause",
-  "newton_revision": "5e112521dd61512b864883ef8c5787b60eaf754d",
+  "newton_revision": "e75e68ff9767cf6233784159edd1cbe178cd61d5",
   "newton_assets_default_revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
   "bundled_scenes": [
     {
@@ -529,8 +529,8 @@
     }
   ],
   "builtin_newton_assets": {
-    "license": "Apache-2.0 as distributed under the pinned Newton repository license",
-    "source_license": "https://github.com/skild-ai/newton/blob/5e112521dd61512b864883ef8c5787b60eaf754d/LICENSE.md",
+    "license": "Apache-2.0 unless a file below names a different license",
+    "source_license": "https://github.com/skild-ai/newton/blob/e75e68ff9767cf6233784159edd1cbe178cd61d5/LICENSE.md",
     "distribution": "dependency assets; not copied into Steel Shelf wheel or sdist",
     "files": [
       {
@@ -578,6 +578,24 @@
         "git_blob": "0cdc0f28e628abfd74cb40003dc09c7b00d1e5ff"
       },
       {
+        "path": "newton/examples/assets/fanuc_palletizer/LICENSE",
+        "git_blob": "da6ab6cc8f333d7e89a99812866df8f24374d47c",
+        "license": "CC-BY-4.0",
+        "source_license": "https://github.com/skild-ai/newton/blob/e75e68ff9767cf6233784159edd1cbe178cd61d5/newton/examples/assets/fanuc_palletizer/LICENSE"
+      },
+      {
+        "path": "newton/examples/assets/fanuc_palletizer/README.md",
+        "git_blob": "6db96daccebd802294ac0caef734c0399f1e24f2",
+        "license": "CC-BY-4.0",
+        "source_license": "https://github.com/skild-ai/newton/blob/e75e68ff9767cf6233784159edd1cbe178cd61d5/newton/examples/assets/fanuc_palletizer/LICENSE"
+      },
+      {
+        "path": "newton/examples/assets/fanuc_palletizer/palletizer_trajectory.csv",
+        "git_blob": "78817461571e07bcd6f24c2000ae52fb1234a215",
+        "license": "CC-BY-4.0",
+        "source_license": "https://github.com/skild-ai/newton/blob/e75e68ff9767cf6233784159edd1cbe178cd61d5/newton/examples/assets/fanuc_palletizer/LICENSE"
+      },
+      {
         "path": "newton/examples/assets/humanoid.usda",
         "git_blob": "93c7414b4f7a6570a44028b8416f389a7fd01ccb"
       },
@@ -594,6 +612,10 @@
         "git_blob": "e44f005e2390f6386dc03a313142bbce5889c892"
       },
       {
+        "path": "newton/examples/assets/palletizer_scene.usda",
+        "git_blob": "936b095dc3b784e36ef6870c26149f74fb2955ca"
+      },
+      {
         "path": "newton/examples/assets/quadruped.urdf",
         "git_blob": "38d81266493193bcf02c1b17241f3cb64df7749a"
       },
@@ -607,15 +629,23 @@
       },
       {
         "path": "newton/examples/assets/steel_tabletop/crane.md",
-        "git_blob": "7210ab155e2104ac3ec85e7f80c23931940af8a3"
+        "git_blob": "b65a54441cc4d960c2eb755a2fcb3587f6bc1fb3"
       },
       {
         "path": "newton/examples/assets/steel_tabletop/crane.usd",
         "git_blob": "260598afb7e85144e67a8c3a0c11d63e9d55fb43"
       },
       {
+        "path": "newton/examples/assets/steel_tabletop/hex_bolt.md",
+        "git_blob": "75a1a4bb42a9e3b04ba2ae99c8257f0e8e67b9e1"
+      },
+      {
         "path": "newton/examples/assets/steel_tabletop/hex_bolt.usd",
         "git_blob": "4f6c699868e98ec817449bfb093b9240c057ba0e"
+      },
+      {
+        "path": "newton/examples/assets/steel_tabletop/hex_nut.md",
+        "git_blob": "5891bb14faabccefec2c2cb234bfadcbf2a0578d"
       },
       {
         "path": "newton/examples/assets/steel_tabletop/hex_nut.usd",
@@ -623,7 +653,7 @@
       },
       {
         "path": "newton/examples/assets/steel_tabletop/mug.md",
-        "git_blob": "c36964bcd1d21157b82ef3e0779aa2ce2d051e75"
+        "git_blob": "0e94b11429999cdd54609c28fc09b9cf0e9f8201"
       },
       {
         "path": "newton/examples/assets/steel_tabletop/mug.usd",
@@ -631,19 +661,31 @@
       },
       {
         "path": "newton/examples/assets/steel_tabletop/pelican_bicycle.md",
-        "git_blob": "9881ab4a3c5ade3f74aa205dcf41f3602139bd30"
+        "git_blob": "ff8847b22a0fa0117369552ee4597c8aed7b2700"
       },
       {
         "path": "newton/examples/assets/steel_tabletop/pelican_bicycle.usd",
         "git_blob": "1907e14dd0b923e23b0a427fed0c1d83f2a27467"
       },
       {
+        "path": "newton/examples/assets/steel_tabletop/plate_rack.md",
+        "git_blob": "87443de5e7b94ed49e17f2ea2f469f775f68fa48"
+      },
+      {
         "path": "newton/examples/assets/steel_tabletop/plate_rack.usd",
         "git_blob": "68008c978ce8ee00c38a6b77b9994b3bdfab7743"
       },
       {
+        "path": "newton/examples/assets/steel_tabletop/rack_plate.md",
+        "git_blob": "40eec77ac7fd68ecd9a965db825acff1d4007f47"
+      },
+      {
         "path": "newton/examples/assets/steel_tabletop/rack_plate.usd",
         "git_blob": "e339183c2e3c228928f8c978247af5893528d4d6"
+      },
+      {
+        "path": "newton/examples/assets/steel_tabletop/washer.md",
+        "git_blob": "e0fcc84a3a94a0ed806ae60aa810d8e2edce5cbf"
       },
       {
         "path": "newton/examples/assets/steel_tabletop/washer.usd",
@@ -1101,7 +1143,7 @@
   },
   "newton_test_assets": {
     "license": "Apache-2.0 under the pinned Newton repository license",
-    "source_license": "https://github.com/skild-ai/newton/blob/5e112521dd61512b864883ef8c5787b60eaf754d/LICENSE.md",
+    "source_license": "https://github.com/skild-ai/newton/blob/e75e68ff9767cf6233784159edd1cbe178cd61d5/LICENSE.md",
     "source_helper": "newton/tests/__init__.py:get_kamino_basics_asset",
     "distribution": "separately installed dependency; not copied into Steel Shelf wheel or sdist",
     "files": [
