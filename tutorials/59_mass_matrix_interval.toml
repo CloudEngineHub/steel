@@ -76,7 +76,3 @@ scene = "Scene: a driven 6-link chain in each world (target_ke 50, joint frictio
 "update_mass_matrix_interval=1" = "chain above: up to +46% swing energy"
 "update_mass_matrix_interval=4" = "chain above: -18% by 8 s"
 "update_mass_matrix_interval=16" = "chain above: -20% by 8 s"
-
-[[in_review]]
-pr = 19
-text = "Documents in the solver that fast, light chains gain energy from the explicit Coriolis and centrifugal forces of the step, and what reduces it."

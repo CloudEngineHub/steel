@@ -59,7 +59,3 @@ term = "Use it when"
 text = """\
 Soft passive springs. For stiff springs or strong damping on light links use target_ke and \
 target_kd, which Steel integrates implicitly."""
-
-[[in_review]]
-pr = 18
-text = "Integrates passive joint damping implicitly, like the drives, which removes the damping limit above."

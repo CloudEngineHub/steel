@@ -81,7 +81,3 @@ scene = "Scene: the folding twelve-link chain in each world."
 "propagation_cached_response=False" = "same result"
 "propagation_color_order=\"rotating\"" = "same result"
 "propagation_constraint_max=64, free_body_constraint_max=8" = "fits, less memory"
-
-[[in_review]]
-pr = 21
-text = "Documents in the solver which contacts keep their rows when a capacity overflows, and that a changing kept set can add energy."

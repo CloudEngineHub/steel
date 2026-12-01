@@ -91,7 +91,3 @@ scene = "Scene: four 5-box towers per world, timed after 4 s of settling."
 [timing.notes]
 "enable_sleeping=False" = ""
 "enable_sleeping=True" = "1 world: all asleep at 2.1 s; 64 and 1024 worlds: most stay awake with this default pipeline"
-
-[[in_review]]
-pr = 25
-text = "Documents in the solver why resting stacks can stay awake with the default contact order, and the deterministic pipeline and threshold remedies."

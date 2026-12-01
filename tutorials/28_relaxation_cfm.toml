@@ -85,7 +85,3 @@ text = """\
 Raise ω to 1.4–1.8 for stacks and loops at low iteration counts after checking bounces and \
 resting piles. Leave cfm at its default; to soften contacts use contact_regularization or \
 contact_compliance."""
-
-[[in_review]]
-pr = 24
-text = "Documents in the solver what cfm does: it scales each Gauss-Seidel step, keeps the converged answer of unregularized rows, and deepens regularized contacts."
