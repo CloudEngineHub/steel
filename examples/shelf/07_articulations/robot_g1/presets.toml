@@ -19,7 +19,7 @@ status = "untested"
 status = "works"
 sim = { fps = 60, substeps = 6 }
 solver = { use_mujoco_cpu = false, solver = "newton", integrator = "implicitfast", njmax = 300, nconmax = 150, cone = "elliptic", impratio = 100, iterations = 100, ls_iterations = 50 }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -38,7 +38,7 @@ status = "works"
 # up to 56 (32 drops rows). Joint limits off: the standing robot does not reach them, and their rows overflow 128.
 sim = { fps = 60, substeps = 1 }
 solver = { solve_mode = "matrix_free", iterations = 2, articulated_contact_response = "immediate", articulation_constraint_max = 128, enable_joint_limits = false }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
@@ -46,7 +46,7 @@ sim = { fps = 60, substeps = 4 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dvi = { max_alternating_iterations = 8, bilateral_solve_interval = 8, bilateral_solver_type = "LLTBRCM", omega = 1.2, contact_warmstart_method = "key_and_position_with_net_force_backup_and_tangential_net_force", use_schur_complement = true } }
 # Newton test_examples.py tests the Kamino variant with these arguments.
 check = { args = ["--num-frames", "500", "--world-count", "4"] }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

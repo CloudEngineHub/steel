@@ -44,7 +44,7 @@ status = "works"
 # The port's 4 x 12 colored with limits: 2.43 ms.
 sim = { fps = 60, substeps = 1 }
 solver = { solve_mode = "matrix_free", iterations = 2, articulated_contact_response = "immediate", enable_joint_limits = false }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "unsupported"

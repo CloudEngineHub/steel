@@ -42,7 +42,7 @@ status = "works"
 # Sleeping on: bricks at rest sleep (without it 7.1 ms). The joints have no finite limits, so limit rows are off.
 sim = { fps = 60, substeps = 3 }
 solver = { solve_mode = "matrix_free", iterations = 16, articulated_contact_response = "propagation_colored", enable_joint_limits = false, enable_sleeping = true, propagation_constraint_max = 2560 }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

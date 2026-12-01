@@ -46,7 +46,7 @@ solver = { coupling_mode = "lagged", proxy_iterations = 1, collide_interval = 1 
 # njmax / nconmax are computed from the world count in example.py.
 entries.mujoco.solver = { solver = "newton", integrator = "implicitfast", cone = "elliptic", impratio = 10.0, iterations = 100, ls_iterations = 50, use_mujoco_contacts = false }
 entries.vbd.solver = { iterations = 10, rigid_compliant_alm = true }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [steel_vbd]
 status = "works"
@@ -60,4 +60,4 @@ solver = { coupling_mode = "lagged", proxy_iterations = 1, collide_interval = 1 
 # at 64 or 128 rows are dropped and the block is placed 18-34 cm off; 160 and 256 cost the same.
 entries.steel.solver = { solve_mode = "matrix_free", iterations = 3, enable_joint_limits = true, articulation_constraint_max = 256 }
 entries.vbd.solver = { iterations = 10, rigid_compliant_alm = true }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
