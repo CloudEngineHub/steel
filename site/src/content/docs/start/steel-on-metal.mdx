@@ -12,7 +12,7 @@ Steel on Metal (<SteelMetalRepo />) is Steel's reduced-coordinate rigid-body and
 
 <p class="chips"><span class="chip"><b>steel_metal</b></span><span class="chip">Apple silicon</span><span class="chip">Swift and Python</span></p>
 
-Steel on Metal is the work of [@LuckyIYI](https://github.com/LuckyIYI).
+Steel on Metal is the work of [@LuckyIYI](https://github.com/LuckyIYI). It is licensed under Apache-2.0.
 
 ## When to use it
 
@@ -24,9 +24,8 @@ Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and on the CPU
 ## Requirements
 
 - A Mac with Apple silicon, macOS 14 or later.
-- Xcode or the Swift command-line tools. The package declares Swift tools version 5.10.
+- Xcode 16 or later, or its command-line tools (Swift 6 and the macOS 15 SDK). The package declares Swift tools version 5.10 and uses the Swift 5 language mode.
 - For Python: Python 3.10 or newer and NumPy 1.24 or newer; MLX 0.32 or newer for the MLX views.
-- Reduced (deformable) bodies need Metal 4, which comes with macOS 26.
 
 ## Install and a first run
 
@@ -37,11 +36,10 @@ Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and on the CPU
 - **Solver.** Reduced-coordinate articulations with Steel's options. The serial solve gives each world one SIMD group that sweeps its rows in order, for large batches of small worlds. The colored solve works on contacts of the same color in parallel within a world. The serial solve takes the `immediate` or `propagation` articulated contact response; the colored solve uses propagation. The serial solve also takes Nesterov momentum. A CPU reference solver checks the GPU paths.
 - **Joints.** Fixed, free, ball, prismatic, revolute and D6, with limits, velocity limits, augmented and row drives, passive springs, damping, armature, joint friction, mimic rows, and BALL, REVOLUTE and FIXED loop closures.
 - **Contacts.** Friction patches and anchors; the fixed-normal, bisection, De Saxcé and Coulomb-Newton friction updates; torsional and rolling friction, adhesion, restitution, warm start, material combine modes and island sleeping.
-- **Shapes and collision.** Spheres, boxes, capsules, cylinders, cones, ellipsoids, convex hulls and compounds, infinite planes and finite sheets, with the narrow phase on the GPU inside the step loop. Triangle meshes in URDF, MJCF and USD collide as their convex hulls.
+- **Shapes and collision.** Spheres, boxes, capsules, cylinders, cones, ellipsoids, convex hulls and compounds, infinite planes and finite sheets, with the narrow phase on the GPU inside the step loop. Triangle meshes collide through a signed distance field cooked from the mesh, with contact generation and reduction modeled on Newton's, in both solve modes. A mesh gets a distance field when it is added in Swift as `SceneDescription.Geometry.meshSDF` or loaded from USD text with `steel:sdfResolution`; meshes in URDF, MJCF and exported Newton scenes collide as their convex hulls.
 - **Scenes.** URDF, MJCF and a subset of USD text (`.usda`) load natively, and each import reports what it ignored or approximated. Newton scenes exported to a folder load too.
 - **Python.** `steel_metal` (`Model`, `Sim`, `load`) over a C library: masked reset, branching one world into many, snapshots that replay bitwise, a per-world failure policy, pipelined `step(wait=False)`, and per-world masses, frictions and drive gains for domain randomization.
 - **Swift.** The `Utils`, `Geometry`, `Scene`, `Collision`, `Solver` and `Assets` libraries, with `SteelMetalSolver(model:options: .newtonSteel)` in `Solver`.
-- **Reduced bodies.** Contactless reduced (deformable) bodies step on the same substep clock as the rigid articulations, from Swift. Contacts act on the rigid bodies only.
 - **Gradients.** A backward pass through a serial step (`sim.backward_tape()`), from the next pose and velocity to the state, drive targets and joint torques, with an MLX version. Newton's Steel has no gradients.
 
 ### Feature parity with Newton's Steel
@@ -53,13 +51,13 @@ Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and on the CPU
 | Joints | FIXED, FREE, BALL, PRISMATIC, REVOLUTE, D6; limits, velocity limits, augmented and row drives, passive springs and damping, armature, joint friction | DISTANCE joints; `velocity_drive_mode="active"`; `drive_stiffness_theta` |
 | Constraints | Mimic rows, BALL, REVOLUTE and FIXED loop closures, imported MuJoCo joint equalities as mimics | Bilateral pre-elimination |
 | Contacts and friction | The four friction modes, patches and anchors, torsional and rolling friction, adhesion, restitution, warm start, combine modes | Contact matching, including body-frame matching; hydroelastic contact stiffness |
-| Shapes | Primitives, convex hulls, compounds, planes; meshes as convex hulls | Triangle-mesh, SDF and heightfield contacts |
+| Shapes | Primitives, convex hulls, compounds, planes; triangle meshes through a signed distance field (Swift and USD text) | Heightfield contacts; mesh contacts for meshes from URDF, MJCF and exported Newton scenes |
 | Sleeping | Island sleeping with `sleep_skip_constraints=True` | `sleep_skip_constraints=False` |
 | Observables | Contact forces | Parent-joint wrenches (`body_parent_f`) |
 | Importers | URDF, MJCF, USD text, exported Newton scenes | Native USD composition and binary layers; a Python importer hook can read them with `usd-core` |
 | APIs | Python with NumPy, MLX and DLPack; Swift; C | — |
 
-The options in the "not yet" column are accepted at Newton's default and rejected with any other value, and DISTANCE joints and heightfields are rejected when the model is built, so a scene that depends on them fails at build time rather than running differently. Triangle meshes are the exception: they load as their convex hulls.
+The options in the "not yet" column are accepted at Newton's default and rejected with any other value, and DISTANCE joints and heightfields are rejected when the model is built, so a scene that depends on them fails at build time rather than running differently. Meshes from URDF, MJCF and exported Newton scenes are the exception: they load as their convex hulls.
 
 ## What can change between steps
 
