@@ -12,7 +12,7 @@ SteelViz.register("capacity", (root, lib) => {
     <div class="capgrid">
       <fieldset><legend>Model at construction</legend>
         ${num("dof", "Articulated DOFs", 8)}
-        ${["el:enable_joint_limits:1", "ev:enable_joint_velocity_limits:0", "ef:enable_joint_friction:0", "ed:drive_mode=\"rows\":0"].map((x) => { const [k, l, v] = x.split(":"); return `<label class="capcheck"><input type="checkbox" data-k="${k}"${+v ? " checked" : ""}>${l}</label>`; }).join("")}
+        ${["el:enable_joint_limits:1", "ev:enable_joint_velocity_limits:0", "ef:enable_joint_friction:0", "ed:drive_mode=\"rows\":0", "et:a torsion radius on any shape:0"].map((x) => { const [k, l, v] = x.split(":"); return `<label class="capcheck"><input type="checkbox" data-k="${k}"${+v ? " checked" : ""}>${l}</label>`; }).join("")}
         ${num("ec", "Estimated dense contacts", 8)}
       </fieldset>
       <fieldset><legend>Contacts</legend>
@@ -50,7 +50,7 @@ SteelViz.register("capacity", (root, lib) => {
     // articulation_constraint_max=None, sized from the model: every row its joints can take plus 3 rows (4 with
     // contact torsion) per estimated dense contact, 32 to 256 unless the joint rows alone need more
     const jointCap = g("dof") * (2 * g("el") + 2 * g("ev") + g("ef") + g("ed")) + loops;
-    const auto = jointCap > 256 ? jointCap : Math.min(256, Math.max(32, jointCap + g("ec") * (tc ? 4 : 3)));
+    const auto = jointCap > 256 ? jointCap : Math.min(256, Math.max(32, jointCap + g("ec") * (g("et") ? 4 : 3)));
     // spin and rolling rows on free-body contacts: free-body rows under immediate, propagation rows under propagation
     const fam = resp === "immediate"
       ? [
