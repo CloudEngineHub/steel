@@ -5,7 +5,7 @@ click an example for its `presets.toml`. *other* lists coupled presets (several 
 scene) and `none` (examples that build no physics solver).
 
 ✅ works · ⚠️ unstable · — unsupported · · untested. **Bold** is the example's default.
-81 examples, 849 presets: 179 works, 2 unstable, 28 unsupported, 640 untested.
+82 examples, 860 presets: 181 works, 2 unstable, 28 unsupported, 649 untested.
 
 
 ## 00_basics
@@ -70,6 +70,7 @@ scene) and `none` (examples that build no physics solver).
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [contacts_rj45_plug](shelf/03_mesh_sdf_contacts/contacts_rj45_plug/presets.toml) | · | **✅** | · | · | · | · | — | · | · | · | steel_vbd ✅ |
 | [franka_plate_rack](shelf/03_mesh_sdf_contacts/franka_plate_rack/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
+| [nist_assembly](shelf/03_mesh_sdf_contacts/nist_assembly/presets.toml) | · | · | · | · | · | · | ✅ | · | · | · | **steel_rolling ✅** |
 | [nut_bolt_hydro](shelf/03_mesh_sdf_contacts/nut_bolt_hydro/presets.toml) | ✅ | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [nut_bolt_sdf](shelf/03_mesh_sdf_contacts/nut_bolt_sdf/presets.toml) | ✅ | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [robot_panda_hydro](shelf/03_mesh_sdf_contacts/robot_panda_hydro/presets.toml) | · | · | ✅ | · | · | · | **✅** | · | · | · |  |

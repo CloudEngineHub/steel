@@ -1,0 +1,56 @@
+example = "nist_assembly"
+source = "examples/demos/nist.py @ https://github.com/isaac-sim/IsaacLab/pull/9177 (head 2a28cad06), ported to Newton"
+default = "steel_rolling"
+
+[check]
+# Four boards, one full episode each (140 s at 25 Hz).
+args = ["--world-count", "4", "--num-frames", "3500", "--seed", "1701", "--deterministic"]
+
+[gallery]
+short = "A Franka assembles ten NIST task-board parts with a pretrained policy."
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+[mujoco]
+status = "untested"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+status = "works"
+# Plain Steel: no rolling resistance on the parts, so a round peg that lands on its side can roll off the board.
+sim = { fps = 25, substeps = 8 }
+collision = { broad_phase = "sap", reduce_contacts = true, include_static_kinematic_pairs = false, rigid_contact_max_per_world = 2400, max_triangle_pairs_per_world = 50000 }
+solver = { solve_mode = "serial", iterations = 12, baumgarte = 0.2, enable_joint_limits = true, articulation_constraint_max = 512, free_body_constraint_max = 1280, joint_limit_activation_gap = 0.2, friction_anchor_beta = 0.0, contact_gap_gate = 0.0 }
+model = { check_min_success = 1 }
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[steel_rolling]
+kind = "steel"
+status = "works"
+# Rolling friction of 1 mm on every loose part (ShapeFrictionMode.SLIDING_ROLLING); 4 iterations suffice with it.
+sim = { fps = 25, substeps = 8 }
+collision = { broad_phase = "sap", reduce_contacts = true, include_static_kinematic_pairs = false, rigid_contact_max_per_world = 2400, max_triangle_pairs_per_world = 50000 }
+solver = { solve_mode = "serial", iterations = 4, baumgarte = 0.2, enable_joint_limits = true, articulation_constraint_max = 512, free_body_constraint_max = 1280, joint_limit_activation_gap = 0.2, friction_anchor_beta = 0.0, contact_gap_gate = 0.0 }
+model = { part_mu_rolling = 0.001, check_min_success = 2 }
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[kamino]
+status = "untested"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"
