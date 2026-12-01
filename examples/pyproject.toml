@@ -5,10 +5,10 @@ description = "Curated Newton examples, one folder per physics feature, with a t
 readme = "README.md"
 license = "Apache-2.0 AND BSD-3-Clause"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY.md", "third_party_inventory.json", "licenses/*.txt", "licenses/runtime-assets/*.txt"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     # skild-ai/newton, a Newton development fork, until the changes these examples need are in a Newton release.
-    "newton[examples] @ git+https://github.com/skild-ai/newton.git@f6fc82a8b06d036e1e6d02a61d77a2d300476e8d",
+    "newton[examples] @ git+https://github.com/skild-ai/newton.git@e75e68ff9767cf6233784159edd1cbe178cd61d5",
     "tomlkit>=0.13",  # `shelf check` writes results into presets.toml, keeping comments
 ]
 
