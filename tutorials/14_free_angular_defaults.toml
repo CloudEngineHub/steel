@@ -25,8 +25,9 @@ spacing = [0, 1.1, 0]
 [param]
 name = "free_rigid_torsional_friction / free_rigid_rolling_friction"
 text = """\
-Coefficients in metres for every free-body contact; None (default) keeps the shapes' friction \
-modes and coefficients. Experimental, construction-only."""
+Coefficients in metres for every free-body contact, times contact_friction_scale like the \
+shapes' own; None (default) keeps the shapes' friction modes and coefficients. Experimental, \
+construction-only."""
 
 [[metric.charts]]
 key = "spin"
