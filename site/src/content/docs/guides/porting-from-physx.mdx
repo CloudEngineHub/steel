@@ -22,7 +22,7 @@ What Newton's importer reads from PhysX USD, and where Steel uses it.
 | `physxRigidBody:maxDepenetrationVelocity` | `steel:rigid_body_max_depenetration_velocity` | Bounds the contact correction velocity of free bodies. |
 | `physxRigidBody:disableGravity` | body gravity flag | Steel honors per-body gravity disable. |
 | `physxCollision:contactOffset`, `restOffset` | `ShapeConfig.gap`, `margin` | `gap` = contactOffset − restOffset. The gap decides which speculative contacts Steel sees. |
-| `physxCollision:minTorsionalPatchRadius` | `steel:min_torsional_patch_radius` | Turns on contact torsion. `torsionalPatchRadius` (depth scaling) is not used. |
+| `physxCollision:minTorsionalPatchRadius` | `steel:min_torsional_patch_radius` | Turns on contact torsion; the importer also gives the shape a friction mode with torsional friction, which a positive radius requires. `torsionalPatchRadius` (depth scaling) is not used. |
 | `physxJoint:armature` | `Model.joint_armature` |  |
 | `physxJoint:maxJointVelocity` | `Model.joint_velocity_limit` | Enforced only with `enable_joint_velocity_limits=True`. |
 | `physxJoint:jointFriction` | not read | Author `newton:steel:jointFrictionLoadCoefficient` and set `enable_joint_friction=True`; the rows interact with drives differently from PhysX. |

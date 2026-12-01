@@ -45,7 +45,10 @@ sections 1-3 first.
   collision, self-collision) to win time.
 - Capacities: 1.3x the requested high-water mark of a run that did not overflow.
 - Heavy impactor (mass ratio above about 1000:1): 2x substeps, 2x iterations, `baumgarte` 0.5. Resting stack
-  (100-1000:1): momentum, then a sweep budget spent as iterations in the fewest substeps.
+  (100-1000:1): momentum is the CUDA default; if the preset turns it off, try it on, then a sweep budget spent as
+  iterations in the fewest substeps.
+- A preset tuned before Steel 0.3.0 now runs with momentum on CUDA. Compare its sweep counts and its checks at the
+  new default before trusting old numbers; set `nesterov_momentum = false` only where a measured run says so.
 - Anything held or carried: friction anchors on, warm start off.
 - Fewer substeps is the usual throughput lever; a time-step-limited scene (ropes, fast chains) refuses it.
 

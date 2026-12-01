@@ -69,7 +69,7 @@ What to expect otherwise: in these runs warm start changed the frame time by −
 
 **How to tell whether it helps.** Unmatched contacts start cold, so check the share of `contacts.rigid_contact_match_index >= 0` on the contacts that matter. A low match rate means fewer contacts reuse impulses; it does not by itself show incorrect matching or predict whether warm start helps (the equal-cube stack improved at 58–69% matched). Then A/B the task metric (sag, slip, twist, residual speed) at your world count, warm start off and on, with everything else identical. Body-frame matching (`contact_matching_body_frame=True`, integration branch) fixed the fast-carry case here; verify it on your scene.
 
-**Requirements and conflicts.** The collision pipeline needs contact matching (`contact_matching="latest"` or `"sticky"`); a step without it raises. Warm start is rejected with `enable_sleeping`, contact torsion, `contact_compliance`, `contact_friction_position_iterations` other than -1, and inside coupled solvers, and it keeps the dense mass factors. `contact_warmstart_decay` scales the carried impulses, and `contact_regularization=0.01` damps them if you see bursts.
+**Requirements and conflicts.** The collision pipeline needs contact matching (`contact_matching="latest"` or `"sticky"`); a step without it raises. Warm start is rejected with `enable_sleeping`, contact torsion, `contact_compliance`, `contact_friction_position_iterations` other than -1, the bisection friction modes, and inside coupled solvers, and it keeps the dense mass factors. `contact_warmstart_decay` scales the carried impulses, and `contact_regularization=0.01` damps them if you see bursts.
 
 ### How do I port a PhysX scene?
 
