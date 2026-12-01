@@ -19,6 +19,7 @@ Experimental support is coming soon: a differentiable Steel step is in progress.
 - ROD joints, and disabled joints in an articulation tree
 - `model.requires_grad=True`
 - mimic relationships across articulations or on BALL, FREE and DISTANCE joints, loop-closing joints other than BALL, REVOLUTE and FIXED, and loop closures between two dynamic articulations
+- enabled MuJoCo equality constraints other than joint equalities between two REVOLUTE or PRISMATIC joints of one articulation, unless the importer converted them to loop joints (`convert_mjc_equality_constraints=True` for CONNECT and WELD)
 - on CPU, the CUDA-only features listed under [Does Steel run on CPU?](#does-steel-run-on-cpu)
 
 Steel does not simulate tendons. With `enable_joint_limits=True` it enforces the `min_distance` and `max_distance` of a DISTANCE joint that roots its articulation and raises for a DISTANCE joint deeper in a tree; without limits a DISTANCE joint moves like a free joint.
