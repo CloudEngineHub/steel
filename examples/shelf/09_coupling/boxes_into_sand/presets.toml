@@ -47,7 +47,7 @@ solver = { coupling_mode = "lagged", proxy_iterations = 1, mass_scale = 1.0 }
 entries.mujoco.sim = { substeps = 4 }
 entries.mujoco.solver = { use_mujoco_contacts = false, njmax = 100 }
 entries.implicit_mpm.solver = { grid_type = "fixed", max_active_cell_count = 32768, strain_basis = "P0", max_iterations = 50, critical_fraction = 0.0 }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino_implicit_mpm]
 status = "works"
@@ -58,7 +58,7 @@ entries.kamino.sim = { substeps = 4 }
 entries.kamino.solver = { use_collision_detector = false, use_fk_solver = false, dynamics = { preconditioning = true }, padmm = { max_iterations = 120, primal_tolerance = 1.0e-5, dual_tolerance = 1.0e-5, compl_tolerance = 1.0e-5, rho_0 = 0.1, use_acceleration = true, warmstart_mode = "containers" } }
 entries.implicit_mpm.solver = { grid_type = "fixed", max_active_cell_count = 32768, strain_basis = "P0", max_iterations = 50, critical_fraction = 0.0 }
 check = { args = ["--num-frames", "2", "--set", "entries.kamino.sim.substeps=1", "--set", "solver.proxy_iterations=1"] }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [steel_implicit_mpm]
 status = "works"
@@ -72,4 +72,4 @@ entries.steel.sim = { substeps = 2 }
 entries.steel.solver = { solve_mode = "matrix_free", iterations = 4 }
 entries.implicit_mpm.solver = { grid_type = "fixed", max_active_cell_count = 32768, strain_basis = "P0", max_iterations = 50, critical_fraction = 0.0 }
 check = { args = ["--num-frames", "2", "--set", "entries.steel.sim.substeps=1", "--set", "solver.proxy_iterations=1"] }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"

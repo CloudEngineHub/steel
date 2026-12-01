@@ -39,7 +39,7 @@ status = "works"
 # off; the row capacities fit the scene (peak 26 propagation rows, 15 contacts) instead of the port's 8192/1024/16384.
 sim = { fps = 60, substeps = 3 }
 solver = { solve_mode = "matrix_free", iterations = 10, articulated_contact_response = "propagation_colored", enable_joint_velocity_limits = false, enable_joint_limits = false, enable_sleeping = true, free_body_constraint_max = 64, articulation_constraint_max = 64, propagation_constraint_max = 128 }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

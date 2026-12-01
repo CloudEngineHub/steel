@@ -18,7 +18,7 @@ status = "untested"
 [mujoco]
 status = "works"
 sim = { fps = 60, substeps = 10 }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -36,7 +36,7 @@ status = "works"
 # No contacts and no limit rows are active, so iterations do not matter (1).
 sim = { fps = 60, substeps = 2 }
 solver = { solve_mode = "matrix_free", iterations = 1, articulated_contact_response = "immediate", enable_joint_limits = false }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
@@ -44,7 +44,7 @@ sim = { fps = 60, substeps = 5 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = false, sparse_jacobian = false, dvi = { max_alternating_iterations = 8, bilateral_solve_interval = 8 } }
 # Newton test_examples.py tests the Kamino variant with these arguments.
 check = { args = ["--num-frames", "100", "--world-count", "2"] }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

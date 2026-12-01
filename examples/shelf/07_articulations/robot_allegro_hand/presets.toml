@@ -21,7 +21,7 @@ sim = { fps = 50, substeps = 8 }
 # nconmax: max contacts per world. cone = "pyramidal" preserves the example's solref-inherited
 # grasp friction; its purpose is articulation control rather than kf mapping.
 solver = { solver = "newton", integrator = "implicitfast", njmax = 200, nconmax = 300, impratio = 20.0, cone = "pyramidal", iterations = 100, ls_iterations = 50, use_mujoco_contacts = false }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -40,13 +40,13 @@ status = "works"
 # response keeps contact and limit rows per world in this family; a hand and its cube use up to 102.
 sim = { fps = 50, substeps = 2 }
 solver = { solve_mode = "matrix_free", iterations = 2, articulated_contact_response = "immediate", articulation_constraint_max = 128, enable_joint_limits = true }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
 sim = { fps = 50, substeps = 8 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dvi = { max_alternating_iterations = 8, bilateral_solve_interval = 8, bilateral_solver_type = "LLTBRCM", omega = 1.2, contact_warmstart_method = "key_and_position_with_net_force_backup_and_tangential_net_force", use_schur_complement = true } }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 # Newton test_examples.py tests the Kamino variant with these arguments.
 check = { args = ["--num-frames", "500", "--world-count", "1"] }
 

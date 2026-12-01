@@ -47,7 +47,7 @@ entries.xpbd = {}
 entries.featherstone = {}
 entries.mujoco = {}
 entries.kamino.solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, use_collision_detector = true, integrator = "moreau", dvi = { max_alternating_iterations = 8, use_schur_complement = true } }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [xpbd_featherstone_mujoco_kamino_steel]
 status = "works"
@@ -58,4 +58,4 @@ entries.featherstone = {}
 entries.mujoco = {}
 entries.kamino.solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, use_collision_detector = true, integrator = "moreau", dvi = { max_alternating_iterations = 8, use_schur_complement = true } }
 entries.steel.solver = { solve_mode = "serial", iterations = 12 }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"

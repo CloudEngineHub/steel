@@ -35,7 +35,7 @@ status = "works"
 sim = { fps = 50, substeps = 2 }
 solver = { integrator = "euler", iterations = 100, ls_iterations = 50, disable_contacts = true }
 model = { hinge_half_span = 0.05, eq_solref = [0.02, 1.0], eq_solimp = [0.999, 0.9999, 0.001, 0.5, 2.0] }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 [mujoco_all]
 kind = "mujoco"
 status = "works"
@@ -49,7 +49,7 @@ check = { args = ["--num-frames", "200", "--drive", "all"] }
 sim = { fps = 50, substeps = 36 }
 solver = { integrator = "euler", iterations = 100, ls_iterations = 50, disable_contacts = true }
 model = { hinge_half_span = 0.05, eq_solref = [0.01, 1.0], eq_solimp = [0.99, 0.999, 0.001, 0.5, 2.0] }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -72,7 +72,7 @@ status = "works"
 # (FeatherPGS took about 280 ms on the same sphere).
 sim = { fps = 50, substeps = 4 }
 solver = { solve_mode = "serial", iterations = 64, articulated_contact_response = "immediate", articulation_constraint_max = 584 }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 [steel_all]
 kind = "steel"
 status = "works"
@@ -87,7 +87,7 @@ status = "works"
 check = { args = ["--num-frames", "200", "--drive", "all"] }
 sim = { fps = 50, substeps = 8 }
 solver = { solve_mode = "serial", iterations = 32, articulated_contact_response = "immediate", articulation_constraint_max = 584 }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
@@ -103,7 +103,7 @@ status = "works"
 # misalignment creeps up by ~0.1 deg per 1000 frames (0.5 deg after 5000, local 3090) whatever alpha is.
 sim = { fps = 50, substeps = 1 }
 solver = { dynamics_solver = "dvi", sparse_jacobian = true, sparse_dynamics = true, constraints = { alpha = 1.0 }, dvi = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true, block_size = 64 } } }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino_all]
 kind = "kamino"
@@ -115,7 +115,7 @@ status = "works"
 check = { args = ["--num-frames", "200", "--drive", "all"] }
 sim = { fps = 50, substeps = 1 }
 solver = { dynamics_solver = "dvi", sparse_jacobian = true, sparse_dynamics = true, constraints = { alpha = 0.7 }, dvi = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true, block_size = 64 } } }
-checked = "2026-11-30, newton 4a09e805b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"
