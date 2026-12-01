@@ -10,8 +10,8 @@ from newton.solvers import SolverSteel
 from replay import Recorder
 
 FRAME_DT = 1.0 / 30.0
-# 12 boxes: at 48 sweeps per frame they fall at 2, 4 and 8 substeps and stand at 16
-N, H = 12, 0.04
+# 11 boxes: at 48 sweeps per frame they fall at 2, 4 and 8 substeps and stand at 16
+N, H = 11, 0.04
 
 
 def build():
