@@ -12,14 +12,12 @@ rolls at 2/7·ωr = 0.857 m/s. friction_mode selects how Steel updates each cont
 cone; the experimental modes solve normal and friction impulses together and use point \
 friction."""
 look = [
-  "fixed_normal (default) and coulomb_newton stop the box at 404 mm.",
-  "bisection stops it at 431 mm: its friction is too weak while the box slides.",
+  "All three modes stop the box at 404 mm.",
   "All three modes give the ball the same 0.84 m/s rolling speed.",
-  "Second scene, a box at 97% of its friction limit with the default 12 iterations: fixed_normal slips 0.11 mm in 5 s and coulomb_newton 0.07 mm, while bisection slides 1.2 m.",
-  "Both bisection results come from one cause: each probe scales the stick impulse radially onto the friction disk, which is the wrong projection for a contact off the center of mass. More iterations do not help.",
+  "Second scene, a box at 97% of its friction limit with the default 12 iterations: fixed_normal slips 0.06 mm in 5 s, coulomb_newton and bisection 0.07 mm.",
 ]
 try = [
-  "Raise iterations to 32: bisection still slides on the slope.",
+  "Lower iterations to 4 and compare the slip on the slope.",
   "Add \"bisection_desaxce\" to the loop.",
 ]
 spacing = [0, 0.7, 0]
@@ -54,10 +52,8 @@ Each contact's friction must stay inside a cone of radius μ·λn. The default f
 solves the two tangent impulses together on the disk of the current normal impulse. bisection \
 and coulomb_newton solve normal and tangent impulses of a contact together."""
 here = """\
-fixed_normal and coulomb_newton stop the sliding box at 404 mm against 408 mm analytic; \
-bisection stops it at 431 mm. All three give the spinning ball 0.84 m/s against 0.857 \
-analytic. At 97% of the limit fixed_normal and coulomb_newton hold the box to 0.1 mm, and \
-bisection lets it slide 1.2 m in 5 s."""
+All three modes stop the sliding box at 404 mm against 408 mm analytic and give the spinning \
+ball 0.84 m/s against 0.857 analytic. At 97% of the limit all three hold the box to 0.1 mm."""
 
 [[concept.consider]]
 term = "Cost"
@@ -66,28 +62,22 @@ text = "The coupled modes do more work per contact and use point friction."
 [[concept.consider]]
 term = "Accuracy"
 text = """\
-coulomb_newton matches fixed_normal on these checks. At 90% of the limit with only 4 \
-iterations, one run had bisection slipping least (0.02 mm against 1.17 mm for fixed_normal and \
-0.38 mm for coulomb_newton); that was a transient that happened to fall its way, not an \
-advantage."""
+coulomb_newton and bisection match fixed_normal on these checks."""
 
 [[concept.consider]]
 term = "Failure modes"
 text = """\
-bisection and bisection_desaxce converge to a slipping answer near the friction limit, and their \
-normal-impulse bracket can miss the root. In a separate run at 97% of the limit, \
-bisection_desaxce slid 0.44 m in 5 s at 12 iterations and 0.28 m at 32."""
+Each bisection probe solves the tangent pair on the friction disk and the normal-impulse \
+bracket grows until it holds the root. A contact with no tangential mobility reports no \
+friction."""
 
 [[concept.consider]]
 term = "Interactions"
-text = "Patches, torsion, compliance and contact_regularization need fixed_normal."
+text = "Patches, torsion, compliance and contact_regularization need fixed_normal; contact_warmstart is rejected with the bisection modes."
 
 [[concept.consider]]
 term = "Use it when"
 text = """\
-fixed_normal with patches; coulomb_newton for free-body contacts near the friction limit. Avoid \
-the bisection modes until the fix below lands."""
+fixed_normal with patches; coulomb_newton or bisection for free-body contacts near the \
+friction limit."""
 
-[[in_review]]
-pr = 26
-text = "Solves each bisection probe's friction on the disk and brackets the normal impulse so it holds the root; in its tests both bisection modes hold a box at 97% of the limit and stop the sliding box at 404 mm."
