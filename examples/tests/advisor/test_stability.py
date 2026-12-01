@@ -183,6 +183,25 @@ def test_construction_errors_map_to_fixes():
         assert advice["actions"][0]["settings"] == settings, err
 
 
+def test_warm_start_with_bisection_turns_warm_start_off():
+    err = "ValueError: contact_warmstart=True does not support friction_mode='bisection'"
+    advice = recommend_stability({"build_error": err, "settings": {}})
+    assert advice["actions"][0]["settings"] == {"solver.contact_warmstart": False}
+
+
+def test_scene_construction_errors_are_flagged_with_the_change():
+    cases = {
+        "ValueError: steel:min_torsional_patch_radius needs ShapeFrictionMode.SLIDING_TORSIONAL or "
+        "SLIDING_TORSIONAL_ROLLING on shapes [3]; set ShapeConfig.friction_mode": "friction mode",
+        "ValueError: SolverSteel: the dense rows would hold 3,000,000,000 elements at 8,192 worlds, past the "
+        "2**31 - 1 limit of their 32-bit indices (366,211 per world, so at most 5,864 worlds fit).": "split the worlds",
+    }
+    for err, hint in cases.items():
+        advice = recommend_stability({"build_error": err, "settings": {}})
+        assert advice["actions"] == [], err
+        assert any(hint in m for m in _flags(advice, "critical")), err
+
+
 def test_unknown_construction_error_is_reported_not_guessed():
     advice = recommend_stability({"build_error": "RuntimeError: CUDA out of memory", "settings": {}})
     assert advice["actions"] == [] and any("CUDA out of memory" in m for m in _flags(advice, "critical"))

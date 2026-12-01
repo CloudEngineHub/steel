@@ -92,6 +92,30 @@ CONSTRUCTION_FIXES = (
         {"solver.propagation_constraint_max": None},
         "propagation_constraint_max applies only with the propagation response.",
     ),
+    (
+        r"contact_warmstart=True does not support friction_mode=",
+        {"solver.contact_warmstart": False},
+        "Warm start would keep the largest load a jammed contact carried in the bisection friction search.",
+    ),
+)
+
+# Construction errors that only a scene change resolves: reported as critical flags, with what to change.
+CONSTRUCTION_FLAGS = (
+    (
+        r"steel:min_torsional_patch_radius needs ShapeFrictionMode\.SLIDING_TORSIONAL",
+        (
+            "Shapes with a positive steel:min_torsional_patch_radius need a friction mode with torsional friction: set "
+            "ShapeConfig.friction_mode=SLIDING_TORSIONAL (or SLIDING_TORSIONAL_ROLLING) on them, or import the "
+            "radius from USD physxCollision:minTorsionalPatchRadius, which sets the mode."
+        ),
+    ),
+    (
+        r"past the 2\*\*31 - 1 limit of their 32-bit indices",
+        (
+            "A per-world row or DOF buffer would pass 2**31 - 1 elements: split the worlds across several solvers or "
+            "reduce the capacity the error names; the message gives how many worlds fit."
+        ),
+    ),
 )
 
 
@@ -118,6 +142,10 @@ def recommend_stability(facts: dict) -> dict:
         return _out(actions, flags)
     if err and _construction_fix(err, actions):
         return _out(actions, flags)  # nothing else ran
+    for pattern, message in CONSTRUCTION_FLAGS if err else ():
+        if re.search(pattern, err):
+            flags.append(("critical", f"{message} ({err[:200]})"))
+            return _out(actions, flags)
     ep = facts.get("episode") or {}
     kw = facts.get("solver_kwargs") or {}
     settings = facts.get("settings") or {}
