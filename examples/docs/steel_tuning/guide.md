@@ -456,7 +456,7 @@ can change between steps; everything else is fixed at construction. Two limits a
 | Option | Default | What it does | Tune when |
 |---|---|---|---|
 | `solve_mode` | `"serial"` | Gauss-Seidel order: one fused per-world kernel, or per-step colouring of propagation rows | colored for piles (requires propagation) |
-| `articulated_contact_response` | `"immediate"` | dense `H^-1 J^T` rows, or 6-wide body rows through the articulated-body factorization | propagation for colored; immediate for loops, momentum |
+| `articulated_contact_response` | `"immediate"` | dense `H^-1 J^T` rows, or 6-wide body rows through the articulated-body factorization | propagation for colored; immediate for loops |
 | `iterations` | 12 | sweeps per substep | convergence-limited scenes, loops, grasps |
 | `baumgarte` | 0.2 | position correction of contact and limit rows | up to 0.5 for sinking under heavy loads |
 | `relaxation` | 1.0 | SOR factor | 0.6 helped a momentum rope; above 1 hurt a heavy impactor |
