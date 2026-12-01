@@ -728,6 +728,9 @@ class Example:
                     print(f"Episode {self.episodes} (world {e}): {int(assembled[e])}/10 assembled, "
                           f"{int(self.episode_steps[e]) * self.frame_dt:.1f}s; "
                           f"complete-board successes {self.successes}/{self.episodes}", flush=True)
+            if self.test_mode:
+                # A masked reset clears the world's overflow flags, so a dropped row must be caught before it.
+                self.check_capacity()
             self.reset_worlds(env_ids)
 
     def render(self):
@@ -758,12 +761,16 @@ class Example:
         print("NIST", json.dumps({k: v for k, v in result.items() if k in ("worlds", "done", "success", "timeout", "invalid", "success_rate")}), flush=True)
         if self.recorder is not None:
             self.recorder.close()
-        failed = self.solver.check_constraint_capacity() if hasattr(self.solver, "check_constraint_capacity") else None
-        del failed
+        self.check_capacity()
         assert result["done"] == self.world_count, f"Only {result['done']}/{self.world_count} first episodes finished."
         assert result["success"] >= self.check_min_success, (
             f"{result['success']}/{self.world_count} boards assembled; the check needs {self.check_min_success}."
         )
+
+    def check_capacity(self):
+        """Raise if Steel dropped contacts or rows in any world since that world's last reset."""
+        if isinstance(self.solver, newton.solvers.SolverSteel):
+            self.solver.check_constraint_capacity()
 
     @property
     def check_min_success(self) -> int:
@@ -982,7 +989,14 @@ class Recorder:
                       for k, s in enumerate(result["assembled_step"][e]) if s >= 0]
             events += [{"f": int(s) * per - 1, "part": k, "kind": "left"}
                        for k, s in enumerate(result["left_workspace_step"][e]) if s >= 0]
-            if ex.first_success[e]:
+            duration = result["episode_steps"][e] * ex.frame_dt
+            assembled = result["assembled"][e]
+            if not ex.first_done[e]:
+                # The run stopped first; the world is still in its first episode.
+                duration = int(ex.episode_steps[e]) * ex.frame_dt
+                assembled = int(ex.assembled[e].sum())
+                outcome, label = "partial", f"Unfinished: {assembled}/{NUM_PARTS} assembled"
+            elif ex.first_success[e]:
                 outcome, label = "success", "Success"
             elif ex.first_timeout[e]:
                 outcome, label = "timeout", "Timeout"
@@ -990,7 +1004,7 @@ class Recorder:
                 left = [ev["part"] for ev in sorted(events, key=lambda x: x["f"]) if ev["kind"] == "left"]
                 outcome, label = "invalid", "Left workspace: " + (_part_label(ex.assemblies[left[0]]) if left else "?")
             run = {"file": name, "frames": last + 1, "fps": self.hz, "outcome": outcome, "outcome_label": label,
-                   "duration": round(result["episode_steps"][e] * ex.frame_dt, 2), "assembled": result["assembled"][e],
+                   "duration": round(duration, 2), "assembled": assembled,
                    "events": sorted(events, key=lambda x: x["f"])}
             if self.hz == 100:
                 run["contacts"], run["contacts_n"] = self._write_contacts(e, last), None
