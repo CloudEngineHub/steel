@@ -1066,7 +1066,7 @@ wheels = [
 [[package]]
 name = "newton"
 version = "1.9.0.dev0"
-source = { git = "https://github.com/skild-ai/newton.git?rev=258adb69786ae2b84d3ac8aeb54ec0956192efaa#258adb69786ae2b84d3ac8aeb54ec0956192efaa" }
+source = { git = "https://github.com/skild-ai/newton.git?rev=b1b66ad4aa24fef3cbfb2e812eaec076605d43e3#b1b66ad4aa24fef3cbfb2e812eaec076605d43e3" }
 dependencies = [
     { name = "warp-lang" },
 ]
@@ -1843,7 +1843,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "newton", extras = ["examples"], git = "https://github.com/skild-ai/newton.git?rev=258adb69786ae2b84d3ac8aeb54ec0956192efaa" },
+    { name = "newton", extras = ["examples"], git = "https://github.com/skild-ai/newton.git?rev=b1b66ad4aa24fef3cbfb2e812eaec076605d43e3" },
     { name = "tomlkit", specifier = ">=0.13" },
 ]
 
