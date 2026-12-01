@@ -1,8 +1,8 @@
 {
  "source": {
-  "commit": "4a09e805b777f7dc1ded2368dc700492ce65bb83",
+  "commit": "258adb69786ae2b84d3ac8aeb54ec0956192efaa",
   "file": "newton/_src/solvers/steel/solver_steel.py",
-  "init_line": 2297
+  "init_line": 2305
  },
  "options": [
   {
@@ -19,7 +19,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2301
+   "line": 2309
   },
   {
    "name": "iterations",
@@ -35,7 +35,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2302
+   "line": 2310
   },
   {
    "name": "baumgarte",
@@ -51,7 +51,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2303
+   "line": 2311
   },
   {
    "name": "cfm",
@@ -67,7 +67,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2304
+   "line": 2312
   },
   {
    "name": "relaxation",
@@ -83,7 +83,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2305
+   "line": 2313
   },
   {
    "name": "update_mass_matrix_interval",
@@ -99,7 +99,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2306
+   "line": 2314
   },
   {
    "name": "enable_joint_limits",
@@ -109,13 +109,13 @@
    "step": false,
    "category": "Joints and drives",
    "doc": "<p>Enforce <code>joint_limit_lower</code> and <code>joint_limit_upper</code> of PRISMATIC, REVOLUTE and D6 DOFs, and the anchor-distance bounds of root DISTANCE joints, as unilateral rows. When <code>False</code> (the default), no joint-limit rows are created, joint position limits are not enforced, and limits use no <code>articulation_constraint_max</code> capacity. The default matches the Steel reference implementation this solver is ported from.</p>",
-   "when": "Set True whenever the model authors joint limits. Off, limits are not simulated. DISTANCE joint limits are ignored either way.",
+   "when": "Set True whenever the model authors joint limits. Off, limits are not simulated. DISTANCE joint limits hold only on articulation roots.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2307
+   "line": 2315
   },
   {
    "name": "joint_limit_activation_gap",
@@ -134,7 +134,7 @@
     "default in Newton 1.8.0: float('inf')",
     "default in Newton main: float('inf')"
    ],
-   "line": 2308
+   "line": 2316
   },
   {
    "name": "enable_joint_velocity_limits",
@@ -150,7 +150,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2309
+   "line": 2317
   },
   {
    "name": "velocity_limit_activation_fraction",
@@ -166,7 +166,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2310
+   "line": 2318
   },
   {
    "name": "enable_joint_friction",
@@ -182,25 +182,25 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2311
+   "line": 2319
   },
   {
    "name": "articulation_constraint_max",
-   "type": "int",
-   "default": "32",
+   "type": "int | None",
+   "default": "None",
    "units": "",
    "step": false,
    "category": "Capacity and diagnostics",
-   "doc": "<p>Capacity of rows involving articulated bodies (mimic and connect rows, contacts, enabled joint limits, joint velocity limits, joint friction and, with <code>drive_mode=\"rows\"</code>, joint drives) per world. Rows beyond it are dropped and reported, see <code>constraint_overflow</code>. On CUDA the matrix-free sweep keeps these rows and the world's response DOFs (six per free body) in 48 KiB of shared memory, about 12,000 together; a larger shape raises <code>ValueError</code>.</p>",
-   "when": "Size from row_watermark: about 2x the requested mark while overflowing, then 1.3x a non-overflowing mark. Robots with limits or self-contacts often need more than 32. An overflowing run can gain energy and diverge.",
+   "doc": "<p>Capacity of rows involving articulated bodies (mimic and connect rows, contacts, enabled joint limits, joint velocity limits, joint friction and, with <code>drive_mode=\"rows\"</code>, joint drives) per world. Rows beyond it are dropped and reported, see <code>constraint_overflow</code>. <code>None</code> (default) sizes it at construction for the busiest world: the rows its joints can take (per DOF, two limit rows, two velocity-limit rows, a friction row and a drive row, as enabled, plus mimic and loop-closing rows) and three rows (four with contact torsion) per contact of the collision pipeline's per-world estimate over the shape pairs that stay dense: with the <code>\"immediate\"</code> response the pairs that touch an articulated body other than a free body. With <code>\"propagation\"</code> only pairs of two links of one articulation stay dense, and the estimate counts every pair of two such articulated bodies as an upper bound (none when <code>propagation_same_articulation_rows</code> is set). A pair counts toward the world that solves it, its articulation's world (world 0 for a global articulation), whatever the worlds of its shapes. The result is at least 32 and at most 256 unless the joint rows alone need more; the attribute reads the resolved capacity. An explicit value is used as given.</p>",
+   "when": "The default None sizes it from joint rows and estimated dense contacts, 32 to 256. If that drops rows, size from row_watermark: about 2x the requested mark while overflowing, then 1.3x a non-overflowing mark. An overflowing run can gain energy and diverge.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [
-    "default in Newton main: None"
+    "default in Newton 1.8.0: 32"
    ],
-   "line": 2312
+   "line": 2320
   },
   {
    "name": "free_body_constraint_max",
@@ -216,7 +216,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2313
+   "line": 2321
   },
   {
    "name": "propagation_constraint_max",
@@ -232,7 +232,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2314
+   "line": 2322
   },
   {
    "name": "warn_constraint_overflow",
@@ -248,7 +248,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2315
+   "line": 2323
   },
   {
    "name": "row_watermark",
@@ -264,7 +264,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2316
+   "line": 2324
   },
   {
    "name": "drive_mode",
@@ -280,7 +280,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2317
+   "line": 2325
   },
   {
    "name": "fuse_joint_velocity_limits",
@@ -296,7 +296,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2318
+   "line": 2326
   },
   {
    "name": "enable_bilateral_preelimination",
@@ -312,7 +312,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2319
+   "line": 2327
   },
   {
    "name": "bilateral_preelimination_include_mimics",
@@ -328,7 +328,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2320
+   "line": 2328
   },
   {
    "name": "parallel_tree",
@@ -344,7 +344,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2321
+   "line": 2329
   },
   {
    "name": "reuse_kinematics",
@@ -360,7 +360,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2322
+   "line": 2330
   },
   {
    "name": "use_parallel_streams",
@@ -376,7 +376,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2323
+   "line": 2331
   },
   {
    "name": "double_buffer",
@@ -392,7 +392,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2324
+   "line": 2332
   },
   {
    "name": "friction_anchor_beta",
@@ -408,7 +408,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2325
+   "line": 2333
   },
   {
    "name": "contact_regularization",
@@ -424,7 +424,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2326
+   "line": 2334
   },
   {
    "name": "velocity_iterations",
@@ -440,7 +440,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2327
+   "line": 2335
   },
   {
    "name": "velocity_drive_mode",
@@ -456,7 +456,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2328
+   "line": 2336
   },
   {
    "name": "row_schedule",
@@ -472,7 +472,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2329
+   "line": 2337
   },
   {
    "name": "friction_mode",
@@ -488,7 +488,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2330
+   "line": 2338
   },
   {
    "name": "contact_warmstart",
@@ -504,7 +504,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2331
+   "line": 2339
   },
   {
    "name": "contact_warmstart_decay",
@@ -520,7 +520,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2332
+   "line": 2340
   },
   {
    "name": "enable_restitution",
@@ -536,7 +536,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2333
+   "line": 2341
   },
   {
    "name": "restitution_velocity_threshold",
@@ -552,7 +552,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2334
+   "line": 2342
   },
   {
    "name": "contact_speculative_scale",
@@ -568,7 +568,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2335
+   "line": 2343
   },
   {
    "name": "contact_gap_gate",
@@ -584,7 +584,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2336
+   "line": 2344
   },
   {
    "name": "contact_friction_scale",
@@ -600,7 +600,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2337
+   "line": 2345
   },
   {
    "name": "contact_friction_position_iterations",
@@ -616,7 +616,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2338
+   "line": 2346
   },
   {
    "name": "contact_friction_gap_max",
@@ -632,7 +632,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2339
+   "line": 2347
   },
   {
    "name": "contact_shared_anchor",
@@ -648,7 +648,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2340
+   "line": 2348
   },
   {
    "name": "contact_friction_shared_anchor",
@@ -664,7 +664,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2341
+   "line": 2349
   },
   {
    "name": "contact_torsion_device",
@@ -680,7 +680,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2342
+   "line": 2350
   },
   {
    "name": "contact_compliance",
@@ -696,7 +696,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2343
+   "line": 2351
   },
   {
    "name": "enable_sleeping",
@@ -712,7 +712,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2344
+   "line": 2352
   },
   {
    "name": "sleep_linear_threshold",
@@ -728,7 +728,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2345
+   "line": 2353
   },
   {
    "name": "sleep_angular_threshold",
@@ -744,7 +744,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2346
+   "line": 2354
   },
   {
    "name": "sleep_quiet_time",
@@ -760,7 +760,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2347
+   "line": 2355
   },
   {
    "name": "sleep_skip_constraints",
@@ -776,7 +776,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2348
+   "line": 2356
   },
   {
    "name": "articulated_contact_response",
@@ -792,7 +792,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2349
+   "line": 2357
   },
   {
    "name": "propagation_same_articulation_rows",
@@ -808,7 +808,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2350
+   "line": 2358
   },
   {
    "name": "propagation_cached_response",
@@ -824,7 +824,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2351
+   "line": 2359
   },
   {
    "name": "propagation_cached_response_body_max",
@@ -840,7 +840,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2352
+   "line": 2360
   },
   {
    "name": "propagation_color_order",
@@ -859,7 +859,7 @@
     "'rotating' not in Newton 1.8.0",
     "'rotating' not in Newton main"
    ],
-   "line": 2353
+   "line": 2361
   },
   {
    "name": "friction_combine",
@@ -875,7 +875,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2354
+   "line": 2362
   },
   {
    "name": "restitution_combine",
@@ -891,7 +891,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2355
+   "line": 2363
   },
   {
    "name": "free_rigid_torsional_friction",
@@ -900,14 +900,14 @@
    "units": "m",
    "step": false,
    "category": "Contacts and friction",
-   "doc": "<p>Experimental torsional coefficient [m] for every free-body contact, replacing the shapes' <code>steel:condim</code> gate and <code>shape_material_mu_torsional</code> for that coefficient only; <code>None</code> keeps the shape data. Meant for sweeps that cannot edit shape data. Construction-only.</p>",
+   "doc": "<p>Experimental torsional coefficient [m] for every free-body contact, replacing the shapes' friction-mode gate and <code>shape_material_mu_torsional</code> for that coefficient only; <code>None</code> keeps the shape data. Meant for sweeps that cannot edit shape data. Construction-only.</p>",
    "when": "Sweeps over spin friction of free bodies without editing shapes.",
    "available": {
     "Newton 1.8.0": false,
     "Newton main": false
    },
    "differences": [],
-   "line": 2356
+   "line": 2364
   },
   {
    "name": "free_rigid_rolling_friction",
@@ -916,14 +916,14 @@
    "units": "m",
    "step": false,
    "category": "Contacts and friction",
-   "doc": "<p>Experimental rolling coefficient [m] for every free-body contact, replacing the shapes' <code>steel:condim</code> gate and <code>shape_material_mu_rolling</code> for that coefficient only; <code>None</code> keeps the shape data. Construction-only.</p>",
+   "doc": "<p>Experimental rolling coefficient [m] for every free-body contact, replacing the shapes' friction-mode gate and <code>shape_material_mu_rolling</code> for that coefficient only; <code>None</code> keeps the shape data. Construction-only.</p>",
    "when": "Sweeps over rolling friction of free bodies without editing shapes.",
    "available": {
     "Newton 1.8.0": false,
     "Newton main": false
    },
    "differences": [],
-   "line": 2357
+   "line": 2365
   },
   {
    "name": "deterministic",
@@ -939,7 +939,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2358
+   "line": 2366
   },
   {
    "name": "nesterov_momentum",
@@ -957,7 +957,7 @@
    "differences": [
     "default in Newton main: False"
    ],
-   "line": 2359
+   "line": 2367
   },
   {
    "name": "drive_stiffness_theta",
@@ -973,7 +973,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2360
+   "line": 2368
   }
  ],
  "attributes": [
@@ -1026,16 +1026,6 @@
    "mjcf": "",
    "units": "m",
    "doc": "<p>is the effective spin radius of the shape's contacts (<code>physxCollision:minTorsionalPatchRadius</code>, default 0, no torsion). A positive radius needs a <code>friction_mode</code> with torsional friction, which the USD importer selects with it. PhysX also scales a radius with the penetration depth through <code>physxCollision:torsionalPatchRadius</code>; this solver does not. Set it before constructing the solver, which enables torsion only when a radius is positive.</p>"
-  },
-  {
-   "name": "steel:condim",
-   "frequency": "shape",
-   "dtype": "int32",
-   "default": "3",
-   "usd": "newton:steel:condim",
-   "mjcf": "",
-   "units": "",
-   "doc": "<p>(default 3) borrows MuJoCo's 3/4/6 convention; other values raise <code>ValueError</code>. At 4 a shape contributes <code>shape_material_mu_torsional</code> [m] to a spin row bounded by that coefficient times the normal load; at 6 also <code>shape_material_mu_rolling</code> [m] to a rolling pair. A contact takes the larger coefficient of its two shapes, regardless of the other shape's condim. Only contacts between free bodies, and free bodies on static or kinematic geometry, read it. USD reads it only from an explicitly authored <code>newton:steel:condim</code>; the MJCF importer leaves it to <code>SolverMuJoCo</code>'s <code>mujoco:condim</code>. Under friction patches, contacts share a patch only if their angular coefficients match. A contact with angular rows takes up to 6 free-body rows instead of 3; raise <code>free_body_constraint_max</code> if <code>constraint_overflow</code> reports dropped rows. The solver reads <code>steel:condim</code> at construction and, on a solver built with the rows, at <code>notify_model_changed</code> with <code>SHAPE_PROPERTIES</code>; a solver built without any condim above 3 ignores the attribute and must be rebuilt to gain the rows. A negative or non-finite coefficient that a shape's condim enables raises <code>ValueError</code> at the same points.</p>"
   },
   {
    "name": "steel:adhesion",
@@ -1119,11 +1109,11 @@
   },
   {
    "name": "Model.joint_limit_lower",
-   "context": "<p>Joint limits: with <code>enable_joint_limits=True</code>, every finite <code>joint_limit_lower</code> / <code>joint_limit_upper</code> of a PRISMATIC, REVOLUTE or D6 DOF is a unilateral row, and so is each positive <code>min_distance</code> and non-negative <code>max_distance</code> of a DISTANCE joint that roots its articulation (the limits of its first DOF) on the distance between the joint's two\u2026</p>"
+   "context": "<p>Joint limits: with <code>enable_joint_limits=True</code>, every finite <code>joint_limit_lower</code> / <code>joint_limit_upper</code> of a PRISMATIC, REVOLUTE or D6 DOF is a unilateral row, and so is each positive <code>min_distance</code> and non-negative <code>max_distance</code> of a DISTANCE joint that roots its articulation (the limits of its first DOF) on the distance between the joint's two anchors.</p>"
   },
   {
    "name": "Model.joint_limit_upper",
-   "context": "<p>Joint limits: with <code>enable_joint_limits=True</code>, every finite <code>joint_limit_lower</code> / <code>joint_limit_upper</code> of a PRISMATIC, REVOLUTE or D6 DOF is a unilateral row, and so is each positive <code>min_distance</code> and non-negative <code>max_distance</code> of a DISTANCE joint that roots its articulation (the limits of its first DOF) on the distance between the joint's two\u2026</p>"
+   "context": "<p>Joint limits: with <code>enable_joint_limits=True</code>, every finite <code>joint_limit_lower</code> / <code>joint_limit_upper</code> of a PRISMATIC, REVOLUTE or D6 DOF is a unilateral row, and so is each positive <code>min_distance</code> and non-negative <code>max_distance</code> of a DISTANCE joint that roots its articulation (the limits of its first DOF) on the distance between the joint's two anchors.</p>"
   },
   {
    "name": "Model.joint_rest_q",
@@ -1151,15 +1141,15 @@
   },
   {
    "name": "Model.shape_material_mu_rolling",
-   "context": "<p>Experimental rolling coefficient [m] for every free-body contact, replacing the shapes' <code>steel:condim</code> gate and <code>shape_material_mu_rolling</code> for that coefficient only;</p>"
+   "context": "<p>A contact gets a row when either shape's <code>ShapeFrictionMode</code> enables its component: torsional friction adds a spin row about the normal bounded by <code>shape_material_mu_torsional</code> [m] times the normal load, and rolling friction a rolling pair bounded by <code>shape_material_mu_rolling</code> [m].</p>"
   },
   {
    "name": "Model.shape_material_mu_torsional",
-   "context": "<p>Experimental torsional coefficient [m] for every free-body contact, replacing the shapes' <code>steel:condim</code> gate and <code>shape_material_mu_torsional</code> for that coefficient only;</p>"
+   "context": "<p>A contact gets a row when either shape's <code>ShapeFrictionMode</code> enables its component: torsional friction adds a spin row about the normal bounded by <code>shape_material_mu_torsional</code> [m] times the normal load, and rolling friction a rolling pair bounded by <code>shape_material_mu_rolling</code> [m].</p>"
   },
   {
    "name": "ModelBuilder.ShapeConfig.friction_mode",
-   "context": "<p>Experimental contact torsion is enabled at construction when any shape has a positive <code>steel:min_torsional_patch_radius</code> (see <code>register_custom_attributes</code>), which needs a <code>friction_mode</code> with torsional friction.</p>"
+   "context": "<p>Experimental rolling and spin friction rows for free-body contacts follow the shapes' <code>friction_mode</code> (see below), and experimental implicit compliance of hydroelastic contacts is opt-in (<code>contact_compliance</code>).</p>"
   },
   {
    "name": "ModelBuilder.ShapeConfig.gap",
@@ -1273,7 +1263,7 @@
   "options": 60,
   "documented": 60,
   "step_options": 9,
-  "attributes": 9,
+  "attributes": 8,
   "inputs": 28,
   "methods": 17
  }

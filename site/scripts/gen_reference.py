@@ -118,7 +118,7 @@ WHEN = {
     "free_rigid_torsional_friction": "Sweeps over spin friction of free bodies without editing shapes.",
     "free_rigid_rolling_friction": "Sweeps over rolling friction of free bodies without editing shapes.",
     "enable_joint_limits": "Set True whenever the model authors joint limits. Off, limits are not simulated. "
-                           "DISTANCE joint limits are ignored either way.",
+                           "DISTANCE joint limits hold only on articulation roots.",
     "joint_limit_activation_gap": "A fixed gap such as 0.1 builds limit rows only near a limit and is often faster "
                                   "than the speed-aware default. Keep it above 2 * max|qd| * dt.",
     "enable_joint_velocity_limits": "Set True when the task depends on joint velocity limits.",
@@ -131,9 +131,10 @@ WHEN = {
     "drive_stiffness_theta": "0.0 integrates drive stiffness symplectically, as MuJoCo integrates position "
                              "actuators, for mechanisms that flex on impact and should spring back without "
                              "losing drive energy each step. Only with drive_mode=\"augmented\".",
-    "articulation_constraint_max": "Size from row_watermark: about 2x the requested mark while overflowing, then "
-                                   "1.3x a non-overflowing mark. Robots with limits or self-contacts often need "
-                                   "more than 32. An overflowing run can gain energy and diverge.",
+    "articulation_constraint_max": "The default None sizes it from joint rows and estimated dense contacts, 32 "
+                                   "to 256. If that drops rows, size from row_watermark: about 2x the requested "
+                                   "mark while overflowing, then 1.3x a non-overflowing mark. An overflowing run "
+                                   "can gain energy and diverge.",
     "free_body_constraint_max": "Size from row_watermark under the immediate response. Very large values stop the "
                                 "immediate kernels from building; move such scenes to colored propagation.",
     "propagation_constraint_max": "Size from row_watermark under the propagation response.",
