@@ -10,14 +10,15 @@ Steel simulates rigid bodies and articulations but no particles, so it cannot si
 on its own. SolverCoupledProxy runs two solvers on one model: here Steel owns two boxes, a \
 six-link chain and a stack of six boxes, and XPBD owns a cloth fixed along two edges. XPBD \
 sees each Steel body as a proxy body with Steel's effective mass, and the contact impulses it \
-computes are fed back to Steel. The comparison run lets XPBD simulate everything."""
+computes are fed back to Steel. The proxies use the staggered mode, which keeps a landing box \
+on the cloth. The comparison run lets XPBD simulate everything."""
 look = [
   "Both runs drop the boxes and the chain into the cloth, which sags up to about 30 cm and holds them.",
-  "Steel's chain joints stay exact (largest anchor gap 0.00006 mm); XPBD's joints open by up to 0.01 mm.",
+  "Steel's chain joints stay exact (largest anchor gap 0.00006 mm); XPBD's joints open by up to 0.06 mm.",
   "The stack beside the cloth rests within 0.1 mm in both runs.",
 ]
 try = [
-  "Raise Config(iterations=2) and compare the cloth sag.",
+  "Remove mode=\"staggered\" and watch a box bounce off the cloth; then add Config(iterations=2).",
   "Swap SolverXPBD for SolverVBD in the second entry.",
   "Give Steel a driven arm that presses into the cloth.",
 ]
@@ -27,7 +28,8 @@ spacing = [0, 2.2, 0]
 name = "SolverCoupledProxy(model, entries, coupling)"
 text = """\
 Each Entry names a solver factory and the bodies, joints or particles it owns. A Proxy maps \
-source bodies into the destination solver; Config.iterations sets the proxy relaxation passes."""
+source bodies into the destination solver, with mode "lagged" (default) or "staggered"; \
+Config.iterations sets the proxy relaxation passes."""
 
 [[metric.charts]]
 key = "joint_gap_mm"
@@ -50,7 +52,9 @@ what = """\
 Two solvers step the same model, each owning part of it. Before the destination solver steps, \
 the source bodies are copied in as proxies with the source's effective mass and inertia. The \
 contact impulses the destination applies to those proxies are harvested and fed back to the \
-source as forces, lagged by one solve; Config.iterations repeats the exchange within a step."""
+source as forces on the next step. The lagged mode starts each proxy at the source's pose before \
+its step and takes the previous feedback back out; the staggered mode starts it where the \
+source's step ended. Config.iterations repeats the exchange within a step."""
 here = """\
 Steel owns all rigid bodies and joints, XPBD the 289 cloth particles; XPBD alone also handled \
 these rigid bodies well."""
@@ -58,16 +62,20 @@ these rigid bodies well."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-Two solves per step plus the exchange: 14.8 vs 9.8 ms per eager step with XPBD alone (one \
-world, printed by the script)."""
+Two solves per step plus the exchange: 15.4 vs 10.3 ms per eager step with XPBD alone (one \
+world, printed by the script). Config(iterations=2) instead of the staggered mode costs about \
+twice as much per step."""
 
 [[concept.consider]]
 term = "Accuracy"
 text = """\
-Feedback lags by one solve, so stiff contact between the two sides needs small steps or more \
-proxy iterations. The scene steps at 1/1920 s: at 1/960 s the coupled exchange launched a box \
-landing on the cloth (a lone box rebounded 0.25 m and left the cloth), while XPBD alone kept \
-it."""
+The default lagged mode with one iteration can bounce a box landing on the cloth (issue \
+skild-ai/newton#65), likely because its feedback is the full contact force of the previous step, applied on \
+top of a velocity that already includes the force before it. A lone box dropped at 1/960 s \
+rebounded up to 2.4 m, and smaller steps only shrink that (1.42 m at 1/1920 s, 0.31 m at \
+1/3840 s). The staggered mode starts XPBD's proxy where Steel's step ended, so the feedback \
+only corrects that step; it kept every box on the cloth in repeated runs at 1/960 s, as did \
+Config(iterations=2)."""
 
 [[concept.consider]]
 term = "Interactions"
