@@ -21,17 +21,20 @@ uv run python -m shelf check nist_assembly
 
 The first run downloads the policy and about 120 MB of USD (for the default part set) from Isaac Lab's public content
 (`omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab`) into
-`~/.cache/steel-shelf/isaaclab-nist` (`STEEL_SHELF_CACHE` moves it). Nothing from Isaac Lab is bundled here.
+`~/.cache/steel-shelf/isaaclab-nist` (`STEEL_SHELF_CACHE` moves it). The policy and the USD assets are not
+bundled here; the ported code keeps Isaac Lab's BSD-3-Clause notice (see *Provenance*).
 
 ## What the port reproduces
 
 The example rebuilds the demo's scene, physics settings, policy inputs and resets, so that the same seed gives the
 same board. Run against Isaac Lab's demo on the same Newton build and seeds, the finalized models agree on every
 body mass, centre of mass and inertia, every collider's material, gap, margin, SDF and friction mode, and every drive
-gain, limit, armature and target mode. The reset state and the policy's step-0 observations are identical, the
-first actions agree to 6e-6 and the arm follows the same path to within 2e-7 m until the first part lands.
-After that the two runs separate the way two runs of either one do, because contact-rich stepping does not repeat
-bit for bit by default. Over the same 32 seeds of four boards, Isaac Lab and this example finish with:
+gain, limit, armature and target mode. The reset poses agree to 1e-16 rad, the policy's robot observations are
+bitwise identical and its per-part observations agree to 1.2e-7, and the first actions agree to 6e-6. With
+`--deterministic` on both sides, the arm follows the same path to within 3e-7 m until the first parts land. From
+there those small differences grow through contact and the runs separate. For scale, two default (nondeterministic)
+runs of the same stack are already millimetres apart when the parts land. Over the same 32 seeds of four boards,
+Isaac Lab and this example finish with:
 
 | Preset | Isaac Lab demo | This example | Boards lost (part left the workspace) |
 |---|---|---|---|
@@ -42,7 +45,7 @@ Complete boards over every board's first 140 s episode; the remaining boards tim
 
 | | |
 |---|---|
-| Scene | Franka (`franka_panda.usda`, gripper colliders only), the NIST board, the fixtures and ten loose parts per world; the seed picks ten of the 19 part types (1701 picks the demo's set) and seeds each reset |
+| Scene | Franka (`franka_panda.usda`, gripper colliders only), the NIST board, the fixtures and ten loose parts per world; `--selection-seed` picks ten of the 19 part types (the default, 1701, picks the demo's set) and `--seed` seeds each reset |
 | Timing | 100 Hz physics with 8 Steel substeps, policy at 25 Hz, 140 s episodes |
 | Contacts | Texture SDF on every finite collider: resolution 256 and a +-5 mm band on parts and fixtures, resolution 64 elsewhere; 5 mm contact gap on parts and fixtures; contacts between the kinematic board and fixtures are skipped |
 | Materials | mu 0.75 on parts, board, fixtures and fingers; ground mu 1.0 |
@@ -71,8 +74,8 @@ complete boards than the preset's `check_min_success`, or on dropped contact row
 
 `--record DIR` writes every world's first episode for the NIST replay viewer: `manifest.json`, a pose stream per
 world (`pub/`, every policy step, or with `--record-hz 100` every physics step in `hr/` plus the strongest contacts
-and their forces) and `scene.glb`. `--deterministic` sorts contacts and fixes the solve order, so a seed replays
-the same episode on the same GPU.
+and their forces) and `scene.glb`. `--deterministic` sorts contacts and fixes the solve order. On the build and
+GPU the port was checked on, two runs of a seed matched bitwise over the first 50 policy steps.
 
 ## Provenance
 

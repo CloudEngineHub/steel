@@ -58,10 +58,11 @@ order, and the random draws of the startup events before the first reset.
 
 The demo and the example ran on the same Newton build, the same GPU and the same seeds. The finalized models agree on
 every body mass and inertia, every collider's material, gap and SDF, and every drive gain, limit and armature. The
-reset poses and the policy's first observations are identical and its first actions agree to 6 × 10⁻⁶. The arm then
-follows the same path to within 2 × 10⁻⁷ m until the first parts land; from there the runs separate the way two runs
-of either one do, since contact-heavy stepping does not repeat bit for bit unless you ask for
-[determinism](/concepts/determinism/).
+reset poses agree to 10⁻¹⁶ rad, the policy's robot observations are bitwise identical, its per-part observations agree
+to 1.2 × 10⁻⁷ and its first actions agree to 6 × 10⁻⁶. With [determinism](/concepts/determinism/) on in both, the arm
+follows the same path to within 3 × 10⁻⁷ m until the first parts land. From there those small differences grow through
+contact and the runs separate. For scale, two default runs of the same stack, which do not repeat bit for bit, are
+already millimetres apart when the parts land.
 
 Over 32 seeds of four boards (each board's first 140 s episode):
 
@@ -99,4 +100,5 @@ involves one of the loose parts. Every other shape keeps `SLIDING`.
 
 `--record DIR` writes each world's first episode as a pose stream (every policy step, or with `--record-hz 100`
 every physics step plus the strongest contacts and their forces), a manifest and a `scene.glb`, the format of the
-NIST replay viewer. `--deterministic` makes a seed replay the same episode on the same GPU.
+NIST replay viewer. `--deterministic` sorts contacts and fixes the solve order; on the build and GPU the port was
+checked on, two runs of a seed matched bitwise over the first 50 policy steps.

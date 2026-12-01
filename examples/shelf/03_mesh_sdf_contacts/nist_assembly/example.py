@@ -32,6 +32,7 @@ import json
 import math
 import os
 import random
+import tempfile
 import urllib.request
 from pathlib import Path
 from typing import NamedTuple
@@ -203,10 +204,16 @@ def fetch(relative: str) -> Path:
         target = root / rel
         if not target.is_file():
             target.parent.mkdir(parents=True, exist_ok=True)
-            partial = target.with_name(target.name + ".part")
+            # A unique partial file and an atomic rename let concurrent first runs share the cache.
+            fd, partial = tempfile.mkstemp(dir=target.parent, prefix=target.name + ".", suffix=".part")
+            os.close(fd)
             print(f"Downloading {ASSET_ROOT}/{rel}", flush=True)
-            urllib.request.urlretrieve(f"{ASSET_ROOT}/{rel}", partial)
-            partial.replace(target)
+            try:
+                urllib.request.urlretrieve(f"{ASSET_ROOT}/{rel}", partial)
+                os.replace(partial, target)
+            finally:
+                if os.path.exists(partial):
+                    os.remove(partial)
         if target.suffix in (".usd", ".usda", ".usdc"):
             layer = Sdf.Layer.FindOrOpen(str(target))
             for dep in layer.GetCompositionAssetDependencies():
@@ -240,7 +247,8 @@ class Example:
         if self.device.is_cuda:
             # Torch shares warp's stream, so captured physics and the policy stay in order without syncs.
             torch.cuda.set_stream(wp.stream_to_torch(self.device.stream))
-        self.assemblies = select_assemblies(args.selection_seed)
+        self.selection_seed = args.selection_seed
+        self.assemblies = select_assemblies(self.selection_seed)
         print("Parts:", ", ".join(part.name for part in self.assemblies), flush=True)
 
         # Isaac Lab seeds every generator from the env seed before building the scene.
@@ -770,7 +778,7 @@ class Example:
         parser.add_argument("--selection-seed", type=int, default=SELECTION_SEED,
                             help="Seed that picks the ten part types (1701 matches the Isaac Lab demo).")
         parser.add_argument("--deterministic", action="store_true",
-                            help="Sort contacts and solve in a fixed order, so a run repeats exactly on the same GPU.")
+                            help="Sort contacts and solve in a fixed order, so a run can repeat on the same build and GPU.")
         parser.add_argument("--record", type=str, default=None,
                             help="Write a replay of each world's first episode to this directory.")
         parser.add_argument("--record-hz", type=int, choices=(25, 100), default=25,
@@ -1001,7 +1009,7 @@ class Recorder:
             "pos_q": self.POS_Q, "force_q": self.FORCE_Q,
             "workspace": [list(WORKSPACE_LOWER), list(WORKSPACE_UPPER)],
             "episodes": episodes, "runs": runs,
-            "seed": ex.seed, "selection_seed": SELECTION_SEED,
+            "seed": ex.seed, "selection_seed": ex.selection_seed,
         }
         with open(self.out / "manifest.json", "w") as f:
             json.dump(manifest, f, separators=(",", ":"))
