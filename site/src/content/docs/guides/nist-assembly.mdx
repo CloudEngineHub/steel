@@ -1,0 +1,102 @@
+---
+title: NIST assembly, ported from Isaac Lab
+description: A pretrained policy assembles ten NIST task-board parts on Steel; how the Isaac Lab demo became a standalone Newton example, and why rolling friction matters.
+sidebar:
+  order: 7
+---
+
+import ClipPlayer from '~/components/examples/ClipPlayer.astro';
+import Note from '~/components/Note.astro';
+
+A Franka picks ten parts off a table and inserts them into a NIST task board: nuts threaded onto bolts, round and
+rectangular pegs into holes, a gear onto its shaft and USB-A, RJ45, D-sub and waterproof connectors into their
+sockets. Every contact between a part and its fixture is a triangle mesh against a signed distance field, with
+clearances of a fraction of a millimetre. A pretrained policy drives the arm at 25 Hz and Steel steps the physics at
+100 Hz with eight substeps.
+
+<ClipPlayer src="/examples/nist_assembly/rolling-success.mp4" poster="/examples/nist_assembly/rolling-success.jpg" title="NIST assembly on Steel with rolling friction" rate={2} />
+
+The example, [`nist_assembly`](/examples/nist_assembly/), is a standalone Newton port of the NIST demo
+(`examples/demos/nist.py`) in [isaac-sim/IsaacLab#9177](https://github.com/isaac-sim/IsaacLab/pull/9177), ported from
+the pull request's head commit `2a28cad06`. The demo and the alphaNIST policy are by
+[ooctipus](https://github.com/ooctipus); the policy was trained in MuJoCo Warp, and it runs unchanged on Steel.
+
+## Run it
+
+```sh
+cd examples
+uv sync --extra policy                                   # the policy is TorchScript
+uv run shelf play nist_assembly                          # Steel + rolling friction, four boards
+uv run shelf play nist_assembly --solver steel           # Steel without rolling friction
+uv run shelf play nist_assembly --viewer null --world-count 4 --seed 1703 --deterministic \
+    --num-frames 3500 --record outputs/nist_1703           # a replay of each board's first episode
+```
+
+The first run downloads the policy and the USD assets from Isaac Lab's public content into
+`~/.cache/steel-shelf/isaaclab-nist`. They are not bundled with the examples and keep their own terms.
+
+## What the port builds
+
+No Isaac Lab code runs. The example rebuilds what the demo's configuration asks Isaac Lab to build:
+
+| Piece | Newton |
+|---|---|
+| Robot, board, fixtures, parts | `ModelBuilder.add_usd` on each asset with the Newton and PhysX schema resolvers; masses and kinematic flags authored on the stage first, as the demo's spawners do |
+| Contacts | texture SDFs on every finite collider (resolution 256 and a ±5 mm band on parts and fixtures, 64 elsewhere), a 5 mm contact gap on parts and fixtures, `CollisionPipeline(broad_phase="sap")` once per 10 ms physics step |
+| Drives | the demo's implicit actuator gains written into the model, in `POSITION_VELOCITY` mode |
+| Gravity on the arm | a per-link body force `-m g` in every substep (MuJoCo's `gravcomp` attribute does not apply to Steel) |
+| Actions | relative joint targets recomputed from the current joint positions at each of the four physics steps of a policy step, and a binary gripper |
+| Observations | the demo's 195-value robot history and 5 × 10 × 40 part history, term by term |
+| Resets | the demo's board yaw, board placement and part drops, drawn from the same seeded generator |
+
+Several things Isaac Lab does without the demo saying so had to be made explicit: the default contact gap of
+10 mm, the robot material event that sets the finger friction to 0.75, the strict SDF provisioning that turns the
+hand's capsule into a mesh, the target mode chosen from the drive gains, position targets stored in joint-coordinate
+order, and the random draws of the startup events before the first reset.
+
+## Checking the port against Isaac Lab
+
+The demo and the example ran on the same Newton build, the same GPU and the same seeds. The finalized models agree on
+every body mass and inertia, every collider's material, gap and SDF, and every drive gain, limit and armature. The
+reset poses and the policy's first observations are identical and its first actions agree to 6 × 10⁻⁶. The arm then
+follows the same path to within 2 × 10⁻⁷ m until the first parts land; from there the runs separate the way two runs
+of either one do, since contact-heavy stepping does not repeat bit for bit unless you ask for
+[determinism](/concepts/determinism/).
+
+Over 32 seeds of four boards (each board's first 140 s episode):
+
+| Preset | Isaac Lab demo | `nist_assembly` | Boards lost (a part left the workspace) |
+|---|---|---|---|
+| `steel_rolling` | 82.0% | 83.6% | 1 / 2 |
+| `steel` | 55.5% | 60.9% | 24 / 23 |
+
+Both presets change the demo's own Steel settings (8 iterations, Baumgarte 0.05, joint limits off), which
+assembled about half the boards: joint limits on, Baumgarte 0.2, `contact_gap_gate=0` (no rows for contacts that
+are still apart), `free_body_constraint_max=1280`, and no contacts between the kinematic board and its fixtures.
+The parity runs above used the same settings on both sides.
+
+## Why rolling friction
+
+Without it, the 16 mm round peg sometimes lands on its side and keeps rolling until it leaves the workspace, before
+the arm ever reaches it: about four in five of the lost boards in the table. Nothing in a rigid contact resists
+rolling, so a cylinder on its side keeps going. One millimetre of rolling friction on the loose parts
+(`ShapeFrictionMode.SLIDING_ROLLING`, `mu_rolling = 0.001`) stops the same peg within a few centimetres:
+
+<ClipPlayer src="/examples/nist_assembly/same-reset.mp4" poster="/examples/nist_assembly/same-reset.jpg" title="Same reset, Steel and Steel with rolling friction" rate={0.5} />
+
+<ClipPlayer src="/examples/nist_assembly/peg-closeup.mp4" poster="/examples/nist_assembly/peg-closeup.jpg" title="The 16 mm peg, without and with rolling friction" rate={0.5} />
+
+Both clips are seed 1703, world 0, run with `--deterministic`, at half speed. With rolling friction the lost boards
+drop from 23 to 2, and four iterations per substep are enough. See [Friction](/concepts/friction/) for how Steel
+builds the rolling rows.
+
+<Note>
+`steel_rolling` sets rolling friction per shape through Newton's friction mode, so it applies only where a contact
+involves one of the loose parts. Every other shape keeps `SLIDING`.
+</Note>
+
+## Replays
+
+`--record DIR` writes each world's first episode as a pose stream (every policy step, or with `--record-hz 100`
+every physics step plus the strongest contacts and their forces), a manifest and a `scene.glb`, the format of the
+NIST replay viewer. `--deterministic` makes a seed replay the same episode on the same GPU.
