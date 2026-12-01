@@ -14,7 +14,7 @@ applies cached body responses instead of walking the tree each iteration, and \
 propagation_color_order picks the order of the colored batches."""
 look = [
   "The chain lands the same way in every run; same_articulation_rows turns the 96 dense self-contact rows into propagation rows.",
-  "The 96 dense rows do not fit the default articulation_constraint_max of 32. As propagation rows they do: the last run uses the default capacity and lands like the others. Separate runs that kept them dense at 32 dropped rows, and some went non-finite.",
+  "The 96 dense rows do not fit articulation_constraint_max=32. As propagation rows they do: the last run sets 32 and lands like the others. Separate runs that kept them dense at 32 dropped rows, and some went non-finite.",
   "The divergence comes from which contacts keep their rows: by default that set changes every step, and contacts that penetrated while dropped are pushed out when they return, which adds energy. In 6 runs each it diverged in 1 with this colored propagation solve and in 4 with the default immediate response; with deterministic solver and pipeline order it repeated exactly and stayed finite.",
 ]
 try = [
@@ -47,8 +47,8 @@ its impulse through the tree each iteration. Self-contacts of one articulation n
 dense rows with their own capacity. Cached responses replace the tree walk with small \
 precomputed matrices, and the color order changes which contacts Gauss-Seidel favours."""
 here = """\
-Moving self-contacts to propagation rows takes 0 dense rows instead of 96, so the default \
-dense capacity of 32 is enough."""
+Moving self-contacts to propagation rows takes 0 dense rows instead of 96, so a dense capacity \
+of 32 is enough."""
 
 [[concept.consider]]
 term = "Cost"

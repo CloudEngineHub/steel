@@ -33,7 +33,7 @@ uv run python -m shelf list
 ```
 
 Newton is pinned in `pyproject.toml` to a revision of [skild-ai/newton](https://github.com/skild-ai/newton), a
-Newton development fork, until the changes these examples need are in a Newton release. A GPU with CUDA is recommended; most examples also run on CPU.
+Newton development fork, until the changes these examples need are in a Newton release. A GPU with CUDA is recommended (the locked Warp 1.19 needs an NVIDIA Turing or newer GPU and an R580 or newer driver); most examples also run on CPU.
 
 ## Three ways to run an example
 

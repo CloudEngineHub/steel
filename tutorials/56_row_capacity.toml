@@ -40,8 +40,8 @@ unit = "m"
 [concept]
 name = "Row capacity"
 what = """\
-Rows live in fixed per-world buffers: 32 rows for articulations and 512 for free bodies by \
-default. Rows that do not fit are dropped and the world is flagged in constraint_overflow, \
+Rows live in fixed per-world buffers: 512 rows for free bodies by default, and for \
+articulations a size the solver picks from the model at construction, 32 to 256 rows. Rows that do not fit are dropped and the world is flagged in constraint_overflow, \
 which a kernel can read during a captured run."""
 here = """\
 Nine falling boxes need about 310 free-body rows; a capacity of 200 drops contacts as they \
