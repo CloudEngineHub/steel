@@ -13,7 +13,7 @@ responses from the tree factorization instead of per row. Which is faster depend
 scene."""
 look = [
   "Both modes push the boxes the same way; the details differ because the pile is chaotic.",
-  "Second scene, the 8-box stack at 12 iterations: the two sweeps converge alike (2.07 vs 2.00 mm sag), and the colored sweep is several times faster on the arm scene (see Cost).",
+  "Second scene, the 8-box stack at 12 iterations: the two sweeps converge alike (0.64 vs 0.68 mm sag), and the colored sweep is several times faster on the arm scene (see Cost).",
 ]
 try = [
   "Replicate the scene into 512 worlds and time both modes.",
@@ -48,13 +48,13 @@ propagation response, articulated contacts use each body's response from the tre
 factorization instead of a dense row per contact."""
 here = """\
 Both modes push the 25 boxes; trajectories differ because the pile is chaotic. On the 8-box \
-stack at 12 iterations they converge alike: 2.07 mm (serial) vs 2.00 mm (colored) sag."""
+stack at 12 iterations they converge alike: 0.64 mm (serial) vs 0.68 mm (colored) sag."""
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-On this arm-and-boxes scene, colored+propagation took 1.5 vs 5.6 ms per step in one world and \
-2.7 vs 7.6 ms in 256 worlds, with 30 to 80% more solver memory."""
+On this arm-and-boxes scene, colored+propagation took 1.6 vs 6.1 ms per step in one world and \
+2.8 vs 9.1 ms in 256 worlds, with 30 to 80% more solver memory."""
 
 [[concept.consider]]
 term = "Interactions"
@@ -69,5 +69,5 @@ group = "colored"
 scene = "Scene: the 3-link arm in 25 boxes in each world."
 
 [timing.notes]
-"serial + immediate" = "stack sag 2.07 mm"
-"colored + propagation" = "stack sag 2.00 mm"
+"serial + immediate" = "stack sag 0.64 mm"
+"colored + propagation" = "stack sag 0.68 mm"

@@ -51,7 +51,8 @@ below the start, so a longer interval is not more accurate here; 960 Hz steps ga
 
 [[concept.consider]]
 term = "Cost"
-text = "On this 6-DOF chain the saving was 4 to 7% per step; larger articulations save more."
+text = """\
+On this 6-DOF chain the saving was 3 to 5% per step; larger articulations save more."""
 
 [[concept.consider]]
 term = "Stability"

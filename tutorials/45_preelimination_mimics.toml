@@ -46,8 +46,8 @@ restored it (1.9 mm), while the mimic error stayed 0.0° in a separate run."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-Pre-eliminating the closure at 2 iterations cost 0.55 ms per step at 1024 worlds, vs 0.47 ms \
-for 12 plain iterations, which leave a 5.5 mm gap in the plain four-bar tutorial."""
+Pre-eliminating the closure at 2 iterations cost 0.40 ms per step at 1024 worlds, vs 0.36 ms \
+for 12 iterations, which leave a 1.8 mm gap in the plain four-bar tutorial."""
 
 [[concept.consider]]
 term = "Failure modes"
@@ -65,6 +65,6 @@ scene = "Scene: the four-bar with four mimic indicator arms in each world."
 
 [timing.notes]
 "no pre-elimination, iterations=2" = "gap up to 165 mm"
-"no pre-elimination, iterations=12" = "plain four-bar: gap up to 5.5 mm"
+"no pre-elimination, iterations=12" = "plain four-bar: gap up to 1.8 mm"
 "include_mimics=True, iterations=2 (disabled: 9 rows)" = "gap up to 165 mm"
 "include_mimics=False, iterations=2" = "gap under 1.9 mm"

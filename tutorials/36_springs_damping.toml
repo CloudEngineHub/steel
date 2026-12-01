@@ -8,12 +8,14 @@ title = "Joint springs and damping"
 about = """\
 Four hinged arms without gravity, started at 60° with −1 rad/s. The first is free. The others \
 have a passive spring toward rest_q = 0 (stiffness 6 N·m/rad) with no, light or heavy viscous \
-damping. Springs and damping are applied as explicit joint forces, like SolverFeatherstone, \
-independently of drives and limits."""
+damping. A second scene swings a chain of six light capsules with damping 0.05. Springs are \
+explicit joint forces, like SolverFeatherstone; damping is implicit, added to the mass \
+diagonal, so it has no step limit. Both are independent of drives and limits."""
 look = [
   "The free arm keeps turning.",
   "The undamped spring oscillates forever.",
   "Light damping rings down, and heavy damping returns to rest without overshoot.",
+  "The light chain with damping 0.05 swings and stays finite; with the explicit damping of earlier Steel builds it went to NaN within 0.06 s.",
 ]
 try = [
   "Set stiffness to 600 and see the explicit limit.",
@@ -24,38 +26,43 @@ spacing = [0, 0, 0]
 [param]
 name = "stiffness / rest_q / damping"
 text = """\
-Joint arguments, applied explicitly: springs stay stable for roughly dt·√(k/m) < 2, and \
-damping while dt·d·λmax(H⁻¹) < 2, where λmax(H⁻¹) is 1/I for one link but much larger for \
-chains of light links. For stiff springs or heavy damping on light links use target_ke and \
-target_kd, which Steel integrates implicitly."""
+Joint arguments. Springs are explicit and stay stable for roughly dt·√(k/m) < 2, with m the \
+inertia they act on, much smaller for chains of light links; use target_ke, which Steel \
+integrates implicitly, for stiff springs. Damping is implicit at any value."""
 
-[metric]
+[[metric.charts]]
+scene = "arms"
 key = "k6_d0.3"
 label = "joint angle"
 unit = "°"
 multi = ["k0_d0", "k6_d0", "k6_d0.3", "k6_d2"]
 
+[[metric.charts]]
+scene = "chain"
+key = "top_angle_deg"
+label = "light chain, top joint angle"
+unit = "°"
+
 [concept]
-name = "Explicit springs and damping"
+name = "Explicit springs, implicit damping"
 what = """\
-Joint stiffness and damping are applied as forces from the step's starting state, like \
-SolverFeatherstone. Explicit forces stay stable only while they are weak relative to the \
-inertia they act on."""
+Joint stiffness is applied as a force from the step's starting state, like SolverFeatherstone, \
+and stays stable only while it is weak relative to the inertia it acts on. Joint damping is \
+folded into the mass matrix, so the solve sees its effect on the end-of-step velocity."""
 eq = "τ = k (q_rest − q) − d q̇"
 here = """\
-The undamped spring oscillates at constant amplitude; damping 0.3 rings down; damping 2 \
-returns without overshoot."""
+The undamped spring oscillates at constant amplitude; damping 0.3 rings down; damping 2 returns \
+without overshoot. The damped light chain stays finite: after its first swing the top joint \
+stays within ±40°."""
 
 [[concept.consider]]
 term = "Stability"
 text = """\
-Keep h·√(k/m) < 2 and h·d·λmax(H⁻¹) < 2. A six-link chain of 0.1 kg capsules has \
-λmax(H⁻¹) ≈ 4×10⁴, so at 240 Hz damping above about 0.012 diverges; while recording, damping \
-0.05 on it went to NaN within 0.06 s. SolverFeatherstone has the same limit; MuJoCo treats \
-joint damping implicitly."""
+Keep h·√(k·λmax(H⁻¹)) < 2 for springs, with λmax(H⁻¹) = 1/I for one link but about 4×10⁴ for a \
+six-link chain of 0.1 kg capsules. Damping is implicit and stable at any value, as in MuJoCo."""
 
 [[concept.consider]]
 term = "Use it when"
 text = """\
-Soft passive springs. For stiff springs or strong damping on light links use target_ke and \
-target_kd, which Steel integrates implicitly."""
+Soft passive springs and any passive damping. For stiff springs on light links use target_ke, \
+which Steel integrates implicitly."""

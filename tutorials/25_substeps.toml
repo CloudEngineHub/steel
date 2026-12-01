@@ -10,8 +10,9 @@ The same 30 Hz frame is split into 2, 4, 8 or 16 steps, keeping 48 PGS sweeps pe
 Smaller steps make each contact's correction smaller and the problem easier to converge, so a \
 tall stack of ten 8 cm boxes that topples at large steps stands at small ones."""
 look = [
-  "2 and 4 substeps: the stack drifts and falls.",
-  "8 and 16 substeps: it stands, with less sag at 16.",
+  "2 × 24 and 8 × 6: the stack stands, with about 6 mm of sag.",
+  "4 × 12: the stack drifts and falls in this recording.",
+  "16 × 3: it stands with the least sag, about 3.6 mm.",
 ]
 try = [
   "Try 8 substeps × 12 iterations.",
@@ -37,14 +38,15 @@ Halving the step halves each correction and the change per step, which helps con
 than doubling sweeps at a fixed step. Substeps cost more, though: each step repeats collision, \
 mass-matrix work and integration."""
 here = """\
-At 48 sweeps per 30 Hz frame, the 10-box stack collapses at 2×24 and 4×12 and stands at 8×6 \
-and 16×3."""
+At 48 sweeps per 30 Hz frame the 10-box stack is close to its stability limit at the larger \
+steps: in this recording it falls at 4×12 and stands at 2×24, 8×6 and 16×3. Which large-step \
+run falls changes between runs and Newton builds; 16×3 stands in every run, with the least sag."""
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-Per 1/30 s frame on the 8-box stack: 2×24 3.6 ms, 4×12 4.2, 8×6 5.4, 16×3 7.6 in one world; \
-5.3, 7.2, 10.0 and 14.8 ms in 1024 worlds."""
+Per 1/30 s frame on the 8-box stack: 2×24 3.5 ms, 4×12 4.2, 8×6 5.3, 16×3 7.6 in one world; \
+5.2, 6.8, 9.4 and 14.6 ms in 1024 worlds."""
 
 [[concept.consider]]
 term = "Failure modes"
@@ -62,7 +64,7 @@ scene = "Scene: the 8-box stack in each world; every option simulates the same 1
 per = "frame"
 
 [timing.notes]
-"2 x 24" = "10-box stack falls"
-"4 x 12" = "10-box stack falls"
-"8 x 6" = "stands, 8.7 mm sag"
-"16 x 3" = "stands, 3.8 mm sag"
+"2 x 24" = "10-box stack stood in this recording"
+"4 x 12" = "10-box stack fell in this recording"
+"8 x 6" = "stands, 5.7 mm sag"
+"16 x 3" = "stands, 3.6 mm sag"

@@ -8,12 +8,12 @@ title = "Depenetration speed limit"
 about = """\
 Three boxes spawned overlapping by 3 cm and 2 cm into the ground. Steel removes penetration \
 with a velocity bias, and a large overlap gives a large bias, so by default the top box is \
-thrown about 55 cm up. steel:rigid_body_max_depenetration_velocity caps the speed of that \
+thrown about 75 cm up. steel:rigid_body_max_depenetration_velocity caps the speed of that \
 correction per free body, matching PhysX's maxDepenetrationVelocity, so the boxes separate \
 gently."""
 look = [
-  "Unbounded: the top box jumps.",
-  "0.2 m/s: the stack pushes apart in about half a second and stays put.",
+  "Unbounded: the top box jumps about 75 cm and lands back on the stack.",
+  "0.2 m/s: the stack pushes apart in about 0.2 s and stays put.",
 ]
 try = ["Try 1.0 m/s.", "Combine it with baumgarte=0.8."]
 spacing = [0, 0.6, 0]
@@ -36,8 +36,9 @@ Overlap is removed through a velocity bias proportional to depth, so a deep over
 fast push. steel:rigid_body_max_depenetration_velocity caps that correction speed per free \
 body, as PhysX's maxDepenetrationVelocity does."""
 here = """\
-Unbounded, the top box is thrown about 55 cm; with a 0.2 m/s cap the overlapping boxes \
-separate in about half a second and stay stacked."""
+Unbounded, the top box is thrown about 75 cm; with a 0.2 m/s cap the overlapping boxes separate \
+in about 0.2 s and stay stacked. With nesterov_momentum=False the throw is about 60 cm and the \
+box lands on the ground (separate run)."""
 
 [[concept.consider]]
 term = "Cost"

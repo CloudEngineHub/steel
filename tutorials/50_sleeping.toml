@@ -13,10 +13,10 @@ scene runs 64 worlds of the same towers, with the default collision pipeline and
 CollisionPipeline(deterministic=True); the replay shows world 0 and the chart counts every \
 world."""
 look = [
-  "One world: the towers settle, and by about 2.1 s every body is asleep.",
-  "At 7 s the ball wakes and topples one tower; the other three stay asleep.",
-  "64 worlds, default pipeline: only 7% of the bodies are asleep after 6 s. The pipeline can write the same contacts in a different order on each call, and sleeping rules out warm start, so resting boxes keep a jitter whose fast tail reaches the 0.15 rad/s threshold.",
-  "64 worlds, CollisionPipeline(deterministic=True): with sorted contacts the jitter was lower in these runs, and every body is asleep by 1.0 s.",
+  "One world: the towers settle, and by about 0.5 s every body is asleep.",
+  "At 7 s the ball wakes and topples one tower; the other three stay asleep, and the toppled tower is still awake at 10 s.",
+  "64 worlds, default pipeline: every body is asleep by about 0.5 s, as with CollisionPipeline(deterministic=True).",
+  "With nesterov_momentum=False (separate run) only 10% of the bodies slept after 6 s with the default pipeline: its contact order changes between calls, and without momentum resting boxes keep a jitter whose fast tail reaches the 0.15 rad/s threshold.",
 ]
 try = [
   "Set sleep_quiet_time=2.0.",
@@ -51,26 +51,24 @@ below 0.05 m/s and 0.15 rad/s for 0.5 s falls asleep: its state is frozen and it
 dynamics are skipped until a wake event such as a force, a contact with a moving body or lost \
 support."""
 here = """\
-All 21 bodies are asleep at 2.1 s; the ball pushed at 7 s wakes one tower plus itself. In 64 \
-worlds, 7% of the bodies sleep after 6 s with the default pipeline and all of them by 1.0 s \
-with the deterministic one."""
+All 21 bodies are asleep at 0.53 s; the ball pushed at 7 s wakes one tower plus itself. In 64 \
+worlds every body sleeps by 0.53 s with either pipeline; with plain sweeps the default pipeline \
+left 90% awake."""
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-In one world sleeping cut the step from 2.0 to 0.77 ms in this table; the saving depends on \
-how many islands are asleep in the timed window, which varies between runs. The table's 64 and 1024 worlds \
-use the default pipeline and show no gain, because most bodies stay awake. In a separate \
-measurement on the same GPU with CollisionPipeline(deterministic=True), every island slept and \
-a 1024-world solver step took 1.09 ms instead of 3.49 ms."""
+In this table sleeping cut the step from 2.0 to 0.30 ms in one world, 2.4 to 0.47 ms in 64 \
+worlds and 3.5 to 1.0 ms in 1024 worlds, where every island slept; the saving depends on how \
+many islands are asleep in the timed window."""
 
 [[concept.consider]]
 term = "Failure modes"
 text = """\
-With the default pipeline, whether islands sleep varies between runs and does not change \
-monotonically with the world count: in separate runs 8 worlds mostly slept, while 16 to 128 \
-worlds left most bodies awake. Nothing in this scene couples the worlds. Check body_awake in \
-batched setups."""
+With plain sweeps (nesterov_momentum=False) and the default pipeline, whether islands sleep \
+varies between runs and does not change monotonically with the world count: in separate runs on \
+an earlier build 8 worlds mostly slept, while 16 to 128 worlds left most bodies awake. Nothing \
+in this scene couples the worlds. Check body_awake in batched setups."""
 
 [[concept.consider]]
 term = "Interactions"
@@ -91,4 +89,4 @@ scene = "Scene: four 5-box towers per world, timed after 4 s of settling."
 
 [timing.notes]
 "enable_sleeping=False" = ""
-"enable_sleeping=True" = "1 world: all asleep at 2.1 s; 64 and 1024 worlds: most stay awake with this default pipeline"
+"enable_sleeping=True" = "1 world: all asleep at 0.53 s"

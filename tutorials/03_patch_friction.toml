@@ -12,7 +12,7 @@ static friction creeps. Patch friction, the default, pools the contacts of a bod
 region whose friction acts at up to two anchors. The anchors carry their tangential \
 displacement across steps and pull it back, so a held object does not creep."""
 look = [
-  "The point-friction box creeps about 2 mm in 10 s.",
+  "The point-friction box creeps about 0.9 mm in 10 s.",
   "The patch-friction box stays within a micrometre.",
 ]
 try = [
@@ -42,13 +42,13 @@ gain β. An anchor is released when its patch unloads or slides at the edge of t
 cone."""
 eq = "tangent target = β · displacement / h"
 here = """\
-At 98% of the friction limit, point friction creeps 2.24 mm in 10 s; the patch holds the box \
-to 0.45 µm."""
+At 98% of the friction limit, point friction creeps 0.88 mm in 10 s; the patch holds the box to \
+0.41 µm. With nesterov_momentum=False point friction creeps 2.2 mm (separate run)."""
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-Here patches were cheaper than point friction: 1.0 vs 1.4 ms per step in one world, 1.6 vs 1.8 \
+Here patches were cheaper than point friction: 1.0 vs 1.3 ms per step in one world, 1.6 vs 1.7 \
 ms in 1024 worlds, since two anchors replace two rows per contact."""
 
 [[concept.consider]]
@@ -66,5 +66,5 @@ group = "patch"
 scene = "Scene: the 8-box stack in each world, 8 steps of 1/240 s per frame."
 
 [timing.notes]
-"patch friction (default)" = "slope creep 0.45 µm in 10 s"
-"point friction" = "slope creep 2.24 mm"
+"patch friction (default)" = "slope creep 0.41 µm in 10 s"
+"point friction" = "slope creep 0.88 mm"

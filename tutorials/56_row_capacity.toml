@@ -50,8 +50,9 @@ land."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-Memory grows with capacity × worlds: for 1024 eight-box worlds the solver allocates 152 MB at \
-128 rows, 215 MB at the default 512 and 467 MB at 2048; time barely changes."""
+Memory grows with capacity × worlds: for 1024 eight-box worlds the solver allocates 156 MB at \
+128 rows, 224 MB at the default 512 and 494 MB at 2048; time barely changes above the rows the \
+scene needs."""
 
 [[concept.consider]]
 term = "Failure modes"

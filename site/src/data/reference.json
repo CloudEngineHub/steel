@@ -93,7 +93,7 @@
    "step": false,
    "category": "Performance",
    "doc": "<p>Rebuild and refactor the mass matrix every this many calls to <code>step</code>; <code>1</code> rebuilds it every step. Larger values reuse a stale factorization between rebuilds. A change of <code>dt</code> beyond a relative tolerance of <code>1e-6</code>, <code>reset</code> and <code>notify_model_changed</code> request a refresh of the affected articulations. The cadence is counted on the device, so a captured CUDA graph keeps it on every replay, whatever step it was captured at and however many steps it holds. The timestep associated with each factor is checked on the device, so replaying a graph after a step or graph with a different timestep refreshes the factor even between scheduled rebuilds.</p>",
-   "when": "Above 1 only for slowly moving articulations; it must divide the steps per captured graph. It does not cure energy gain on fast, light chains: on the measured chains the stale matrix lost energy instead.",
+   "when": "Above 1 only for slowly moving articulations; the cadence is counted on the device, so any captured graph length works. It does not cure energy gain on fast, light chains: on the measured chains the stale matrix lost energy instead.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
@@ -770,7 +770,7 @@
    "step": false,
    "category": "Sleeping",
    "doc": "<p>Skip the work of sleeping islands: their contact and joint-limit rows (collision still runs, so wake events are complete), the rebuild of their friction-patch history (carried instead), and their articulated dynamics (kinematics, inverse dynamics, drives, mass matrix and factorization, velocity prediction and integration). <code>False</code> keeps the rows and dynamics of sleeping islands and only freezes their published state.</p>",
-   "when": "Set False when consumers read contact forces of sleeping bodies.",
+   "when": "Set False when consumers read contact forces of sleeping bodies and the pipeline has no contact matching; with matching, sleeping contacts report their last solved force.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true

@@ -10,9 +10,10 @@ The eight-box stack again, at 4 iterations per step. contact_warmstart starts ea
 the matched contacts' impulses of the previous step, so the solve continues where it left off. \
 The collision pipeline must be created with contact matching to find last step's contacts."""
 look = [
-  "Cold start at 4 iterations: about 7 mm sag.",
-  "Warm start at 4 iterations: about 0.5 mm on average, better than 12 cold iterations, but the top box chatters by about ±1.5 mm.",
-  "With contact_warmstart_decay=0.9 the chatter falls to about a third (standard deviation 0.33 vs 1.1 mm) at about 1 mm mean sag, still below 12 cold iterations and cheaper per step (see Cost).",
+  "Cold start at 4 iterations: about 6.3 mm sag.",
+  "Warm start at 4 iterations: about 0.1 mm on average, but the top box chatters (standard deviation 0.9 mm).",
+  "With contact_warmstart_decay=0.9 the chatter falls to 0.5 mm at about 0.6 mm mean sag.",
+  "12 cold iterations, with Nesterov momentum on by default, sag a steady 0.66 mm: here they beat 4 warm iterations on chatter.",
 ]
 try = [
   "Use contact_matching=\"sticky\".",
@@ -38,14 +39,14 @@ Contacts that persist from step to step usually need similar impulses. With cont
 the solve starts from last step's impulses, matched by contact identity, scaled by the step \
 ratio and clamped to the current friction cone."""
 here = """\
-At 4 iterations the sag drops from 7.0 mm to 0.5 mm on average, better than 12 cold iterations \
-(2.1 mm), but the top box chatters (standard deviation 1.1 mm). A decay of 0.9 cuts the \
-chatter to 0.33 mm at 1.0 mm mean sag."""
+At 4 iterations warm start cuts the mean sag from 6.3 mm to 0.1 mm, but the top box chatters \
+(standard deviation 0.9 mm); a decay of 0.9 cuts the chatter to 0.5 mm at 0.6 mm mean sag. 12 \
+cold iterations with the default momentum sag 0.66 mm without chatter."""
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-+26% per step in one world and +39% in 1024 worlds (1.09 → 1.51 ms), plus 15 MB of solver \
++21% per step in one world and +44% in 1024 worlds (1.03 → 1.47 ms), plus 15 MB of solver \
 memory for 1024 worlds; the pipeline's contact matching adds its own memory and about 3% time \
 (separate run)."""
 
@@ -62,15 +63,15 @@ trades some sag for less chatter."""
 [[concept.consider]]
 term = "Use it when"
 text = """\
-Persistent stacks or grasps where 4 warm iterations beat 12 cold ones in both sag and time, as \
-here."""
+Persistent stacks or grasps at low iteration counts where the chatter is acceptable; with the \
+CUDA momentum default, compare against more cold iterations first."""
 
 [timing]
 group = "warmstart"
 scene = "Scene: the 8-box stack in each world, 8 steps of 1/240 s per frame."
 
 [timing.notes]
-"iterations=4" = "sag 7.0 mm"
-"iterations=4 + warm start" = "sag 0.5 mm mean, chatters (sd 1.1 mm)"
-"iterations=8 + warm start" = "separate run: sag 0.04 mm mean, sd 0.45 mm"
-"iterations=12" = "sag 2.1 mm"
+"iterations=4" = "sag 6.3 mm"
+"iterations=4 + warm start" = "sag 0.1 mm mean, chatters (sd 0.9 mm)"
+"iterations=8 + warm start" = ""
+"iterations=12" = "sag 0.66 mm"
