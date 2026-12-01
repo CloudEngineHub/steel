@@ -75,6 +75,20 @@ class SourceChecks(unittest.TestCase):
         self.assertEqual(audit.INVENTORY['steel_webgpu_source']['port_header'],
                          '# SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors')
 
+    def test_license_texts_are_complete(self):
+        for path in sorted((audit.ROOT / 'licenses').rglob('*.txt')):
+            self.assertEqual(audit.truncated_license_texts(path.read_text()), [], path.name)
+
+    def test_truncated_bsd_text_fails(self):
+        text = (audit.ROOT / 'licenses/IsaacLab-BSD-3-Clause.txt').read_text()
+        cut = text.index('(INCLUDING NEGLIGENCE')
+        self.assertEqual(audit.truncated_license_texts(text[:cut]), ['BSD'])
+
+    def test_truncated_mit_and_apache_texts_fail(self):
+        mit = 'Permission is hereby granted, free of charge, to any person'
+        apache = 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION 1. Definitions.'
+        self.assertEqual(audit.truncated_license_texts(mit + '\n' + apache), ['MIT', 'Apache-2.0'])
+
     def test_require_is_not_an_assert(self):
         self.assertRaises(audit.AuditError, audit.require, False, 'message')
 
