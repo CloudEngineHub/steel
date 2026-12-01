@@ -18,7 +18,7 @@ differently:
 |---|---|---|
 | sweep order | `solve_mode="serial"` (default) or `"colored"` | `solve_mode="matrix_free"` (default) |
 | colored propagation | `solve_mode="colored"` + `articulated_contact_response="propagation"` | `articulated_contact_response="propagation_colored"` |
-| Nesterov momentum | `nesterov_momentum=True` | not yet (open PR newton-physics/newton#5229) |
+| Nesterov momentum | `nesterov_momentum=True` (off by default at `f6fc82a8b`; on by default on CUDA at the current pin) | `nesterov_momentum`, on by default on CUDA |
 | contact adhesion | `steel:adhesion` shape attribute | not yet |
 
 On `f6fc82a8b` the old names still work and warn (`matrix_free` maps to `serial`, `propagation_colored` to colored
@@ -253,7 +253,8 @@ Two different limits look alike ("more substeps fixed it"), and they want opposi
 fails if a cube drops 5 cm. On a 6x6 grid of substeps {1,2,3,4,6,8} x iterations {4..24} at 256 worlds:
 
 - without momentum only 8 x 24 passed (192 sweeps per frame); every cell under 192 sweeps dropped the stack;
-- with `nesterov_momentum=True` (serial immediate) the pass boundary was about **96 sweeps per frame,
+- with `nesterov_momentum=True` (serial immediate at `f6fc82a8b`; the CUDA default and available for every sweep at
+  the current pin) the pass boundary was about **96 sweeps per frame,
   whatever the split**: 4 x 24, 6 x 16 and 8 x 12 passed, 8 x 8 and 6 x 12 failed;
 - at 16,384 worlds 1 x 88 ran 616k world-frames/s, 4 x 24 449k, the original 8 x 16 307k: once the requirement
   is a number of sweeps, spend it as iterations in the fewest substeps. With momentum off, the top cube ended

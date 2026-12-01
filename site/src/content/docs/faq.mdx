@@ -37,7 +37,7 @@ Yes. Heterogeneous worlds are supported and scheduled per world. Global bodies a
 
 ### Does Steel run on CPU?
 
-The core solve runs on CPU with world-serial portable kernels; `"colored"` sweeps in serial order there. Contact compliance, joint friction, Nesterov momentum and the non-default friction modes raise on CPU, as does sleeping with the colored sweep; contact torsion raises `ValueError`.
+The core solve runs on CPU with world-serial portable kernels; `"colored"` sweeps in serial order there. Contact compliance, joint friction, the non-default friction modes and an explicit `nesterov_momentum=True` raise on CPU, as does sleeping with the colored sweep; contact torsion raises `ValueError`. Momentum is on by default on CUDA and off on CPU, so CPU and CUDA runs of the same scene differ at a fixed iteration count; pass `nesterov_momentum=False` to compare them.
 
 ### How do I make two runs identical?
 
@@ -47,7 +47,7 @@ The core solve runs on CPU with world-serial portable kernels; `"colored"` sweep
 
 `contact_warmstart=True` starts each contact from the impulse it had last step, so the sweep begins near the answer instead of at zero. It helps where the same contacts persist and the iteration budget is the limit, and it does nothing, or harm, where contacts do not match from step to step.
 
-**Turn it on** for resting stacks at a tight iteration budget, and for grasps held with point friction (`friction_anchor_beta=0`). **Leave it off** for heavy-on-light stacks (use `nesterov_momentum` instead), for settling piles where resting jitter matters, and for anything carried fast unless contact matching keeps up.
+**Turn it on** for resting stacks at a tight iteration budget, and for grasps held with point friction (`friction_anchor_beta=0`). **Leave it off** for heavy-on-light stacks (Nesterov momentum, the CUDA default, does more there), for settling piles where resting jitter matters, and for anything carried fast unless contact matching keeps up.
 
 Measured with [`warmstart_experiment.py`](https://github.com/skild-ai/steel/blob/main/site/scripts/experiments/warmstart_experiment.py) on one RTX PRO 6000 Blackwell, 60 fps. Both arms use the same contact matching, so only the warm start differs:
 

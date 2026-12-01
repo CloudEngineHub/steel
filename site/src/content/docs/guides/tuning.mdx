@@ -68,12 +68,24 @@ To tell them apart, halve substeps at the same iterations, and halve substeps at
 |---|---|
 | Held or carried object slips or twists | Friction anchors on (default). With point friction, turn on warm start and keep contacts matched (`contact_matching_body_frame=True` for carried objects). If it still slips, double `iterations`. Check slip relative to the holding link over the whole hold, at 64 or more worlds. |
 | Heavy body presses light ones into the ground | Double substeps and iterations together and raise `baumgarte` to 0.5. This is a partial fix for ratios above about 1000:1; residual penetration stays above that of position-based solvers. |
-| Resting stack slumps (100:1 to 1000:1) | `nesterov_momentum=True` (serial, immediate, CUDA), then a sweep budget in the fewest substeps. |
+| Resting stack slumps (100:1 to 1000:1) | Keep Nesterov momentum on (the CUDA default; check the preset does not turn it off), then a sweep budget in the fewest substeps. |
 | Loop closure opens or tilts | Double `iterations`, try `enable_bilateral_preelimination`, then substeps. Watch the anchor gap over the episode. |
 | Bursts with warm start on | `contact_warmstart=False`, or keep it with `contact_regularization=0.01`. |
 | Mechanism fights its drives from frame 1 | Shapes of one mechanism overlap at rest. Add collision-filter pairs; no solver setting fixes it. |
 | Thin objects sink into supports | More substeps, or a larger contact gap on the thin support. |
 | Torsion pads on a hand | `contact_torsion_device=True`, warm start off, and size capacities first: a world that dropped dense rows gets no torsion rows. |
+
+## Momentum: when to turn it off
+
+Nesterov momentum is on by default on CUDA, so a preset tuned before it runs differently at the same sweep count. Check such presets at the new default before trusting their old numbers, and turn it off only where a measured run says so: `nesterov_momentum=False` in Python, `nesterov_momentum = false` in a shelf preset's `solver` table, or `--set solver.nesterov_momentum=false` on the command line.
+
+Measured cases on an RTX PRO 6000:
+
+- **Closed-loop linkages at a high sweep count.** The Hoberman sphere at 64 sweeps took 147 ms per frame with momentum and 88 ms without, for the same mechanism; a gothic arch settle check failed in 2 of 6 runs with momentum and in none of 4 without. Trebuchet was about 6% slower per frame.
+- **A limit row that appears late.** With `joint_limit_activation_gap=0`, a chain that slams into its limits overshot 14.4° with momentum against 5.2° with plain sweeps; the default speed-aware gap is unaffected (2.1° with momentum). [Tutorial](/tutorials/limit-activation-gap/)
+- **Warm start at a tight budget.** With momentum on, 12 cold iterations held the eight-box stack to 0.66 mm without chatter, while 4 warm iterations chattered; compare both before turning warm start on. [Tutorial](/tutorials/contact-warmstart/)
+
+Elsewhere momentum helped or did nothing: stacks, mass ratios and four-bar loops converge further at the same sweep count (a four-bar at 12 iterations held its gap to 1.8 mm, against 5.5 mm without). Re-tune sweep counts at the new default rather than turning momentum off to recover old timings.
 
 ## Making it faster
 
