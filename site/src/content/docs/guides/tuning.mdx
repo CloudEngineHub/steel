@@ -20,7 +20,7 @@ To tune one of the examples step by step, or have a coding agent do it, follow t
 | `row_watermark` | `True` while tuning | Cheap device counters; you cannot size capacities without it. |
 | Row capacities | 1.3–2× the measured mark | Dropped rows often do not show on video. |
 | `enable_joint_limits` | `True` if the model authors limits | The default does not simulate limits at all. |
-| `solve_mode` + response | serial + immediate for robots and small scenes; colored + propagation for piles of free bodies | Loop closures and momentum need immediate. |
+| `solve_mode` + response | serial + immediate for robots and small scenes; colored + propagation for piles of free bodies | CUDA momentum runs on the selected response. |
 | Substeps × iterations | 12 iterations and the substeps your time step needs | Then trade, below. |
 | `friction_anchor_beta` | default (anchors) if anything is held; 0 otherwise | Anchors hold carried objects; point friction is cheaper. |
 | `contact_warmstart` | `False` | Turn on for resting stacks at low iterations and point-friction grasps; see [the FAQ](/faq/#should-i-turn-on-contact-warm-start) for measurements. |
@@ -62,13 +62,26 @@ Ropes, chains and fast driven mechanisms: more iterations do not help, substeps 
 
 To tell them apart, halve substeps at the same iterations, and halve substeps at twice the iterations. If the second passes, the scene is convergence-limited. One substep's fixed cost is typically worth many iteration sweeps, so the fewest substeps a scene tolerates is usually the fastest setting.
 
+### CUDA momentum at 10 sweeps
+
+The videos show the former sweep count with momentum off on the left and 10 sweeps with momentum on on the right. We recorded both sides on an NVIDIA RTX PRO 6000 Blackwell using Steel `59856a7` and Newton `5e112521d`, before the shelf moved to the merged Newton build. Each pair uses the same substeps, solver path and camera, plays at simulation speed and passes the example’s final checks.
+
+On the merged Newton build (`e75e68ff9`), Magnetic Door, Crane Wrecking Ball and Toaster also pass at 10 sweeps with momentum off. All-drive Hoberman passes with either setting at eight substeps and 10 sweeps with the updated CONNECT row ordering. The angle errors in the table come from the recorded runs.
+
+| Watch the comparison | Former sweeps (off) | New sweeps (on) | What to watch |
+|---|---:|---:|---|
+| [Magnetic Door](/examples/mjorg_magnetic_door/#cuda-momentum) | 16 | 10 | The latch holds through the light pull. The hard pull opens the door to 135°, then it closes and latches again. |
+| [Crane Wrecking Ball](/examples/crane_wrecking_ball/#cuda-momentum) | 16 | 10 | The ball brings down all six tracked floors in both runs. The debris lands in different places. |
+| [Toaster](/examples/toaster/#cuda-momentum) | 16 | 10 | The arm inserts the second slice and presses the lever. Both slices stay down after release. |
+| [All-drive Hoberman Sphere](/examples/loop_hoberman_sphere/#cuda-momentum) | 32 | 10 | The linkage completes two open–close cycles. Peak scissor-angle error against the analytic trajectory was 0.082° at 32/off and 0.024° at 10/on. |
+
 ## Recipes
 
 | Case | Do |
 |---|---|
 | Held or carried object slips or twists | Friction anchors on (default). With point friction, turn on warm start and keep contacts matched (`contact_matching_body_frame=True` for carried objects). If it still slips, double `iterations`. Check slip relative to the holding link over the whole hold, at 64 or more worlds. |
 | Heavy body presses light ones into the ground | Double substeps and iterations together and raise `baumgarte` to 0.5. This is a partial fix for ratios above about 1000:1; residual penetration stays above that of position-based solvers. |
-| Resting stack slumps (100:1 to 1000:1) | Keep Nesterov momentum on (the CUDA default; check the preset does not turn it off), then a sweep budget in the fewest substeps. |
+| Resting stack slumps (100:1 to 1000:1) | Keep the CUDA momentum default and compare sweep budgets at fixed substeps. |
 | Loop closure opens or tilts | Double `iterations`, try `enable_bilateral_preelimination`, then substeps. Watch the anchor gap over the episode. |
 | Bursts with warm start on | `contact_warmstart=False`, or keep it with `contact_regularization=0.01`. |
 | Mechanism fights its drives from frame 1 | Shapes of one mechanism overlap at rest. Add collision-filter pairs; no solver setting fixes it. |
@@ -82,7 +95,7 @@ Nesterov momentum is on by default on CUDA, so a preset tuned before it runs dif
 Measured cases on an RTX PRO 6000:
 
 - **Closed-loop linkages at a high sweep count.** The Hoberman sphere at 64 sweeps took 147 ms per frame with momentum and 88 ms without, for the same mechanism; a gothic arch settle check failed in 2 of 6 runs with momentum and in none of 4 without. Trebuchet was about 6% slower per frame.
-- **A limit row that appears late.** With `joint_limit_activation_gap=0`, a chain that slams into its limits overshot 14.4° with momentum against 5.2° with plain sweeps; the default speed-aware gap is unaffected (2.1° with momentum). [Tutorial](/tutorials/limit-activation-gap/)
+- **A limit row that appears late.** With `joint_limit_activation_gap=0`, a chain that slams into its limits overshot 14.4° with momentum against 5.2° with plain sweeps. The default speed-aware gap avoids that spike: 2.1° with momentum and 3.33° with plain sweeps. [Tutorial](/tutorials/limit-activation-gap/)
 - **Warm start at a tight budget.** With momentum on, 12 cold iterations held the eight-box stack to 0.66 mm without chatter, while 4 warm iterations chattered; compare both before turning warm start on. [Tutorial](/tutorials/contact-warmstart/)
 
 Elsewhere momentum helped or did nothing: stacks, mass ratios and four-bar loops converge further at the same sweep count (a four-bar at 12 iterations held its gap to 1.8 mm, against 5.5 mm without). Re-tune sweep counts at the new default rather than turning momentum off to recover old timings.

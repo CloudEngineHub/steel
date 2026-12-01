@@ -3,8 +3,8 @@ source = "steel-webgpu tools/scenes.py trebuchet() @ ad03e49"
 default = "steel"
 
 [check]
-# Arguments `python -m shelf check` passes in test mode.
-args = []
+# Run through the impact and let displaced bricks settle.
+args = ["--num-frames", "600"]
 
 [gallery]
 short = "A counterweight trebuchet hurls a boulder at a brick wall."

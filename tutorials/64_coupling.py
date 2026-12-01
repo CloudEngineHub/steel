@@ -13,9 +13,8 @@ from newton.solvers.experimental.coupled import SolverCoupledProxy
 
 from replay import Recorder
 
-# At 1/960 s the coupled exchange launches a box landing on the cloth; 1/1920 s lands it.
-DT = 1.0 / 1920.0
-SUBSTEPS = 64  # 30 Hz frames
+DT = 1.0 / 960.0
+SUBSTEPS = 32  # 30 Hz frames
 HX = 0.06  # half length of a chain link
 
 
@@ -100,10 +99,14 @@ def make_solver(model, rigid_bodies, coupled):
                 particles=list(range(model.particle_count)),
             ),
         ],
-        # XPBD sees each Steel body as a proxy with Steel's effective mass; impulses flow back
+        # XPBD sees each Steel body as a proxy with Steel's effective mass; impulses flow back.
+        # Staggered: the proxy starts where Steel's step ended. The default, lagged with one
+        # iteration, can bounce a box off the cloth: https://github.com/skild-ai/newton/issues/65
         coupling=SolverCoupledProxy.Config(
             proxies=[
-                SolverCoupledProxy.Proxy(source="steel", destination="xpbd", bodies=rigid_bodies)
+                SolverCoupledProxy.Proxy(
+                    source="steel", destination="xpbd", bodies=rigid_bodies, mode="staggered"
+                )
             ]
         ),
     )

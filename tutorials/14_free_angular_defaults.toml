@@ -58,9 +58,9 @@ free_body_constraint_max for it."""
 [[concept.consider]]
 term = "Interactions"
 text = """\
-Free-body contacts only; articulated links use steel:min_torsional_patch_radius. Requires CUDA, \
-the serial solve with the immediate response, the interleaved row schedule, fixed_normal \
-friction and no contact compliance; other options raise NotImplementedError."""
+Free-body contacts only; articulated links use steel:min_torsional_patch_radius. Works with \
+either solve mode and contact response; requires CUDA, the interleaved row schedule, \
+fixed_normal friction and no contact compliance; other options raise NotImplementedError."""
 
 [[concept.consider]]
 term = "Accuracy"
