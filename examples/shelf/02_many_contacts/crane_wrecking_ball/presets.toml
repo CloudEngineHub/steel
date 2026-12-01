@@ -31,7 +31,9 @@ status = "untested"
 [steel]
 status = "works"
 sim = { substeps = 4 }
-solver = { solve_mode = "colored", iterations = 16, articulated_contact_response = "propagation" }
+# At 4 substeps and 10 sweeps, both CUDA settings hold the counterweight through the strike
+# and bring down all six upper floors.
+solver = { solve_mode = "colored", iterations = 10, articulated_contact_response = "propagation" }
 checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]

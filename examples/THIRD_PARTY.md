@@ -42,7 +42,7 @@ original mesh or URDF is absent.
 
 Newton-derived examples retain their original copyright and Apache-2.0 SPDX
 headers. The pinned Newton dependency is
-[4a09e805](https://github.com/skild-ai/newton/blob/4a09e805b777f7dc1ded2368dc700492ce65bb83/LICENSE.md).
+[e75e68ff](https://github.com/skild-ai/newton/blob/e75e68ff9767cf6233784159edd1cbe178cd61d5/LICENSE.md).
 
 The 27 Steel WebGPU ports (16 builder scenes and 11 exported scenes) identify
 **steel-webgpu as their direct source** in the source header and `presets.toml`.
@@ -92,7 +92,7 @@ assembling an asset cache. Keep the applicable notices with redistributed
 models or policies; the root code license does not replace them.
 
 The default newton-assets revision is
-`ac1f172b6f53915f9b81aa9ccd765ae792cc264c`. The DR Legs example overrides it with
+`ac1f172b6f53915f9b81aa9ccd765ae792cc264c`. The tabletop Panda helper pins the Franka model to `f8fb7abcbeba2318814a74f3eeb02780ad7925d6`, which carries the same model license. The DR Legs example overrides the default with
 `261cd1f429619d8ef4f546bd788ab9dea906b5e1`. Menagerie and IsaacGymEnvs references
 are pinned below and in the inventory.
 
@@ -140,22 +140,21 @@ by these examples, not unrelated IsaacGymEnvs assets.
 ## Newton dependency assets
 
 `newton.examples.get_asset()` resolves files inside the pinned Newton
-installation, not inside this project's packages. The dependency distributes
-its built-in example assets under its
-[Apache-2.0 repository license](https://github.com/skild-ai/newton/blob/4a09e805b777f7dc1ded2368dc700492ce65bb83/LICENSE.md).
-All 40 files in that asset directory are enumerated by path and Git blob ID
-in the inventory, and the Shelf call sites are listed separately. This includes
-bunny, bear, Crazyflie, RJ45, cloth, cartpole, quadruped, ant/humanoid and the
-procedural tabletop assets. The one exception to the repository license is
-`fanuc_palletizer/palletizer_trajectory.csv`, a FANUC trajectory that Newton
-distributes under CC BY 4.0 with its own notice; no Shelf example loads it.
-These dependency files are not copied into the Steel Shelf wheel or sdist.
+installation. The inventory lists all 40 built-in assets by path and Git blob
+ID and lists the Shelf call sites separately. Newton supplies these files at
+runtime. The Steel Shelf wheel and sdist exclude them.
+
+Three files in `fanuc_palletizer/` (LICENSE, README and trajectory CSV) carry
+[CC BY 4.0](https://github.com/skild-ai/newton/blob/e75e68ff9767cf6233784159edd1cbe178cd61d5/newton/examples/assets/fanuc_palletizer/LICENSE).
+FANUC authored the trajectory and Newton adapted it. The remaining files,
+including the root-level `palletizer_scene.usda`, use Newton's
+[Apache-2.0 repository license](https://github.com/skild-ai/newton/blob/e75e68ff9767cf6233784159edd1cbe178cd61d5/LICENSE.md).
 
 The tabletop assets (crane, mug, bolt, nut, washer, plate rack and plate) were
 created by the Skild AI team; the crane's base is procedural, and its 138
 visual-only detail meshes come from the detailed crane built for the Steel
 launch video scene. The
-[Pelican bicycle note](https://github.com/skild-ai/newton/blob/4a09e805b777f7dc1ded2368dc700492ce65bb83/newton/examples/assets/steel_tabletop/pelican_bicycle.md)
+[Pelican bicycle note](https://github.com/skild-ai/newton/blob/e75e68ff9767cf6233784159edd1cbe178cd61d5/newton/examples/assets/steel_tabletop/pelican_bicycle.md)
 credits original CAD by liinbor (LuckyIYI) of the Skild AI team under
 Apache-2.0 and links its permanent source tag. The Newton helpers separately load Franka and Menagerie robot models;
 those model notices are preserved above rather than inferred from Newton's code license.
