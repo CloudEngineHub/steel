@@ -28,8 +28,15 @@ A box on a table has four contact points, three rows each, acting on six degrees
 - Friction moves to at most two **anchors** at the ends of the region's principal axis, which share the region's pooled normal load.
 - Each anchor carries its tangential displacement across steps, from the SE(3) logarithm of both bodies' pose increments, and its rows add $\beta\,d/h$ so static friction holds position, not just zero velocity.
 - History is matched by body pair and geometry, independently of the collision pipeline's contact matching. An anchor is released when its region unloads, or when it is within 5% of the cone and slipping against it.
+- On a body pair that touches, only touching contacts may hold anchors; a pair whose contacts are all still apart keeps its nearest ones, so a speculative landing still gets friction. Anchors on separated contacts of a touching pair would spend the region's friction budget where nothing touches, and a small part pinched in a gripper could slide or spin.
 
 <PatchFigure n={5} />
+
+## Carried contacts
+
+Warm start, contact reports and the last `contact_f` of sleeping islands all need to know which contact this step is which contact last step. That is the collision pipeline's contact matching, separate from the anchors' own history: `CollisionPipeline(model, contact_matching="latest")` matches a contact whose midpoint moved less than `contact_matching_pos_threshold` (0.5 mm by default) in world space and whose normal turned less than the normal threshold, and `"sticky"` also follows contacts by their witness points on each body. Either mode makes the pipeline deterministic, with its shape-count limit, and fills `contacts.rigid_contact_match_index`.
+
+A grasp carried by a robot hand moves far more than half a millimetre between steps, so in world space its contacts stop matching and start cold. `contact_matching_body_frame=True` (integration branch) also matches a contact whose witness points stayed within the threshold in their own bodies' frames and whose normal turned less than the threshold in both frames: the contacts two bodies carry together keep their match while they move. It needs a non-disabled `contact_matching` and adds 48 bytes per contact slot (24 in sticky mode). Check what fraction of the contacts that matter has `rigid_contact_match_index >= 0` while the object moves; see [Should I turn on contact warm start?](/faq/#should-i-turn-on-contact-warm-start) for measured grasps.
 
 <Viz name="hold" n={6} title="Pushing a box sideways.">
 Turn the push and change its size. Each friction location solves the coupled disk update of the friction demo, after enough Gauss-Seidel sweeps to converge; the dashed circles are each location's friction disk. Below, what Steel measured on a box near its friction limit: point friction creeps, the anchors hold. <span class="tutinline">Tutorial: [Patch friction vs point friction](/tutorials/patch-friction/) · [Friction combine modes](/tutorials/friction-combine/) · [Global friction scale](/tutorials/friction-scale/)</span>
