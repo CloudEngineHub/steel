@@ -42,4 +42,5 @@ figure.viz .frame{display:grid;gap:10px}
 .capgrid legend{font:500 12px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:0 4px}
 .capgrid label{display:grid;gap:3px;font-size:13px;color:var(--muted)}
 .capgrid .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.capgrid label.capcheck{display:flex;align-items:center;gap:6px}
 .capwarn{margin:0;font-size:12.5px;color:var(--hot);border-left:2px solid var(--hot);padding-left:8px}

@@ -135,8 +135,9 @@ WHEN = {
                                    "to 256. If that drops rows, size from row_watermark: about 2x the requested "
                                    "mark while overflowing, then 1.3x a non-overflowing mark. An overflowing run "
                                    "can gain energy and diverge.",
-    "free_body_constraint_max": "Size from row_watermark under the immediate response. Very large values stop the "
-                                "immediate kernels from building; move such scenes to colored propagation.",
+    "free_body_constraint_max": "Size from row_watermark under the immediate response. Past the shared-memory limit "
+                                "the immediate sweep keeps running with these impulses in global memory, slower per "
+                                "sweep; colored propagation is usually faster for such large worlds.",
     "propagation_constraint_max": "Size from row_watermark under the propagation response.",
     "row_watermark": "On while tuning. Read constraint_row_watermarks() after a full episode.",
     "warn_constraint_overflow": "Turn off only when you check constraint_overflow yourself.",

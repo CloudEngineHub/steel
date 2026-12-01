@@ -1,8 +1,8 @@
 {
  "source": {
-  "commit": "b1b66ad4aa24fef3cbfb2e812eaec076605d43e3",
+  "commit": "7ab1594b9f7f3f5e1a0c6e87c5faefd021d3c9a5",
   "file": "newton/_src/solvers/steel/solver_steel.py",
-  "init_line": 2305
+  "init_line": 2303
  },
  "options": [
   {
@@ -19,7 +19,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2309
+   "line": 2307
   },
   {
    "name": "iterations",
@@ -35,7 +35,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2310
+   "line": 2308
   },
   {
    "name": "baumgarte",
@@ -51,7 +51,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2311
+   "line": 2309
   },
   {
    "name": "cfm",
@@ -67,7 +67,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2312
+   "line": 2310
   },
   {
    "name": "relaxation",
@@ -83,7 +83,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2313
+   "line": 2311
   },
   {
    "name": "update_mass_matrix_interval",
@@ -92,14 +92,14 @@
    "units": "",
    "step": false,
    "category": "Performance",
-   "doc": "<p>Rebuild and refactor the mass matrix every this many calls to <code>step</code>; <code>1</code> rebuilds it every step. Larger values reuse a stale factorization between rebuilds. A change of <code>dt</code> beyond a relative tolerance of <code>1e-6</code>, <code>reset</code> and <code>notify_model_changed</code> request a refresh of the affected articulations. The cadence is counted on the device, so a captured CUDA graph keeps it on every replay, whatever step it was captured at and however many steps it holds. The timestep associated with each factor is checked on the device, so replaying a graph after a step or graph with a different timestep refreshes the factor even between scheduled rebuilds.</p>",
+   "doc": "<p>Rebuild and refactor the mass matrix every this many calls to <code>step</code>; must be in <code>[1, 2**31 - 1]</code>. <code>1</code> rebuilds it every step. Larger values reuse a stale factorization between rebuilds. A change of <code>dt</code> beyond a relative tolerance of <code>1e-6</code>, <code>reset</code> and <code>notify_model_changed</code> request a refresh of the affected articulations. The refresh cadence advances on the device, including during CUDA graph replay, independently of the number of steps captured per graph. The timestep associated with each factor is checked on the device, so replaying a graph after a step or graph with a different timestep refreshes the factor even between scheduled rebuilds.</p>",
    "when": "Above 1 only for slowly moving articulations; the cadence is counted on the device, so any captured graph length works. It does not cure energy gain on fast, light chains: on the measured chains the stale matrix lost energy instead.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2314
+   "line": 2312
   },
   {
    "name": "enable_joint_limits",
@@ -115,7 +115,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2315
+   "line": 2313
   },
   {
    "name": "joint_limit_activation_gap",
@@ -134,7 +134,7 @@
     "default in Newton 1.8.0: float('inf')",
     "default in Newton main: float('inf')"
    ],
-   "line": 2316
+   "line": 2314
   },
   {
    "name": "enable_joint_velocity_limits",
@@ -150,7 +150,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2317
+   "line": 2315
   },
   {
    "name": "velocity_limit_activation_fraction",
@@ -166,7 +166,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2318
+   "line": 2316
   },
   {
    "name": "enable_joint_friction",
@@ -182,7 +182,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2319
+   "line": 2317
   },
   {
    "name": "articulation_constraint_max",
@@ -200,7 +200,7 @@
    "differences": [
     "default in Newton 1.8.0: 32"
    ],
-   "line": 2320
+   "line": 2318
   },
   {
    "name": "free_body_constraint_max",
@@ -210,13 +210,13 @@
    "step": false,
    "category": "Capacity and diagnostics",
    "doc": "<p>Capacity of free-body rows per world: free-body contact rows and free-body velocity-limit rows. Under the <code>\"propagation\"</code> response free-body contacts use the propagation rows, so it sizes only the velocity-limit rows. Rows beyond it are dropped and reported, see <code>constraint_overflow</code>. On CUDA, once these rows no longer fit the sweep's shared memory beside <code>articulation_constraint_max</code> and the world's response DOFs (about 12,000 in total), the sweep keeps their impulses in global memory: the results are the same, each sweep is slower, and <code>solve_mode=\"colored\"</code> with the <code>\"propagation\"</code> response is usually faster for such large worlds. The CUDA sweep indexes at most 8,388,608 rows per world; a larger value raises <code>ValueError</code> on CUDA.</p>",
-   "when": "Size from row_watermark under the immediate response. Very large values stop the immediate kernels from building; move such scenes to colored propagation.",
+   "when": "Size from row_watermark under the immediate response. Past the shared-memory limit the immediate sweep keeps running with these impulses in global memory, slower per sweep; colored propagation is usually faster for such large worlds.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2321
+   "line": 2319
   },
   {
    "name": "propagation_constraint_max",
@@ -232,7 +232,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2322
+   "line": 2320
   },
   {
    "name": "warn_constraint_overflow",
@@ -248,7 +248,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2323
+   "line": 2321
   },
   {
    "name": "row_watermark",
@@ -264,7 +264,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2324
+   "line": 2322
   },
   {
    "name": "drive_mode",
@@ -280,7 +280,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2325
+   "line": 2323
   },
   {
    "name": "fuse_joint_velocity_limits",
@@ -296,7 +296,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2326
+   "line": 2324
   },
   {
    "name": "enable_bilateral_preelimination",
@@ -312,7 +312,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2327
+   "line": 2325
   },
   {
    "name": "bilateral_preelimination_include_mimics",
@@ -328,7 +328,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2328
+   "line": 2326
   },
   {
    "name": "parallel_tree",
@@ -344,7 +344,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2329
+   "line": 2327
   },
   {
    "name": "reuse_kinematics",
@@ -360,7 +360,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2330
+   "line": 2328
   },
   {
    "name": "use_parallel_streams",
@@ -376,7 +376,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2331
+   "line": 2329
   },
   {
    "name": "double_buffer",
@@ -392,7 +392,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2332
+   "line": 2330
   },
   {
    "name": "friction_anchor_beta",
@@ -408,7 +408,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2333
+   "line": 2331
   },
   {
    "name": "contact_regularization",
@@ -424,7 +424,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2334
+   "line": 2332
   },
   {
    "name": "velocity_iterations",
@@ -440,7 +440,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2335
+   "line": 2333
   },
   {
    "name": "velocity_drive_mode",
@@ -456,7 +456,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2336
+   "line": 2334
   },
   {
    "name": "row_schedule",
@@ -472,7 +472,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2337
+   "line": 2335
   },
   {
    "name": "friction_mode",
@@ -488,7 +488,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2338
+   "line": 2336
   },
   {
    "name": "contact_warmstart",
@@ -504,7 +504,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2339
+   "line": 2337
   },
   {
    "name": "contact_warmstart_decay",
@@ -520,7 +520,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2340
+   "line": 2338
   },
   {
    "name": "enable_restitution",
@@ -536,7 +536,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2341
+   "line": 2339
   },
   {
    "name": "restitution_velocity_threshold",
@@ -552,7 +552,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2342
+   "line": 2340
   },
   {
    "name": "contact_speculative_scale",
@@ -568,7 +568,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2343
+   "line": 2341
   },
   {
    "name": "contact_gap_gate",
@@ -584,7 +584,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2344
+   "line": 2342
   },
   {
    "name": "contact_friction_scale",
@@ -600,7 +600,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2345
+   "line": 2343
   },
   {
    "name": "contact_friction_position_iterations",
@@ -616,7 +616,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2346
+   "line": 2344
   },
   {
    "name": "contact_friction_gap_max",
@@ -632,7 +632,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2347
+   "line": 2345
   },
   {
    "name": "contact_shared_anchor",
@@ -648,7 +648,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2348
+   "line": 2346
   },
   {
    "name": "contact_friction_shared_anchor",
@@ -664,7 +664,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2349
+   "line": 2347
   },
   {
    "name": "contact_torsion_device",
@@ -680,7 +680,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2350
+   "line": 2348
   },
   {
    "name": "contact_compliance",
@@ -696,7 +696,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2351
+   "line": 2349
   },
   {
    "name": "enable_sleeping",
@@ -712,7 +712,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2352
+   "line": 2350
   },
   {
    "name": "sleep_linear_threshold",
@@ -728,7 +728,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2353
+   "line": 2351
   },
   {
    "name": "sleep_angular_threshold",
@@ -744,7 +744,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2354
+   "line": 2352
   },
   {
    "name": "sleep_quiet_time",
@@ -760,7 +760,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2355
+   "line": 2353
   },
   {
    "name": "sleep_skip_constraints",
@@ -776,7 +776,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2356
+   "line": 2354
   },
   {
    "name": "articulated_contact_response",
@@ -792,7 +792,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2357
+   "line": 2355
   },
   {
    "name": "propagation_same_articulation_rows",
@@ -808,7 +808,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2358
+   "line": 2356
   },
   {
    "name": "propagation_cached_response",
@@ -824,7 +824,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2359
+   "line": 2357
   },
   {
    "name": "propagation_cached_response_body_max",
@@ -840,7 +840,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2360
+   "line": 2358
   },
   {
    "name": "propagation_color_order",
@@ -859,7 +859,7 @@
     "'rotating' not in Newton 1.8.0",
     "'rotating' not in Newton main"
    ],
-   "line": 2361
+   "line": 2359
   },
   {
    "name": "friction_combine",
@@ -868,14 +868,14 @@
    "units": "",
    "step": false,
    "category": "Contacts and friction",
-   "doc": "<p>How a contact combines its two shapes' friction coefficients: <code>\"average\"</code>, <code>\"min\"</code>, <code>\"multiply\"</code> or <code>\"max\"</code>, as PhysX's material combine modes. It applies to sliding friction (<code>shape_material_mu</code>); the free-body angular rows keep the larger coefficient of the pair under every mode. A contact with one shape keeps that shape's coefficient. Construction-only.</p>",
+   "doc": "<p>How a contact combines its two shapes' friction coefficients: <code>\"average\"</code>, <code>\"min\"</code>, <code>\"multiply\"</code> or <code>\"max\"</code>, as PhysX's material combine modes. It applies to sliding friction (<code>shape_material_mu</code>); the free-body angular rows keep the larger coefficient of the pair under every mode. A contact with one shape keeps that shape's coefficient. <code>\"multiply\"</code> saturates at the float32 range. Construction-only.</p>",
    "when": "Match the combine mode of the engine you are porting from (PhysX average, min, multiply or max).",
    "available": {
     "Newton 1.8.0": false,
     "Newton main": false
    },
    "differences": [],
-   "line": 2362
+   "line": 2360
   },
   {
    "name": "restitution_combine",
@@ -891,7 +891,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2363
+   "line": 2361
   },
   {
    "name": "free_rigid_torsional_friction",
@@ -900,14 +900,14 @@
    "units": "m",
    "step": false,
    "category": "Contacts and friction",
-   "doc": "<p>Experimental torsional coefficient [m] for every free-body contact, replacing the shapes' friction-mode gate and <code>shape_material_mu_torsional</code> for that coefficient only, times <code>contact_friction_scale</code>; <code>None</code> keeps the shape data. Meant for sweeps that cannot edit shape data. Construction-only.</p>",
+   "doc": "<p>Experimental torsional coefficient [m] for every free-body contact shape whose friction mode is not <code>NONE</code>, replacing the shapes' friction-mode gate and <code>shape_material_mu_torsional</code> for that coefficient only, times <code>contact_friction_scale</code>; <code>None</code> keeps the shape data. A <code>NONE</code> shape keeps no friction, but its coefficient is replaced as well. Meant for sweeps that cannot edit shape data. Construction-only.</p>",
    "when": "Sweeps over spin friction of free bodies without editing shapes.",
    "available": {
     "Newton 1.8.0": false,
     "Newton main": false
    },
    "differences": [],
-   "line": 2364
+   "line": 2362
   },
   {
    "name": "free_rigid_rolling_friction",
@@ -916,14 +916,14 @@
    "units": "m",
    "step": false,
    "category": "Contacts and friction",
-   "doc": "<p>Experimental rolling coefficient [m] for every free-body contact, replacing the shapes' friction-mode gate and <code>shape_material_mu_rolling</code> for that coefficient only, times <code>contact_friction_scale</code>; <code>None</code> keeps the shape data. Construction-only.</p>",
+   "doc": "<p>Experimental rolling coefficient [m] for every free-body contact shape whose friction mode is not <code>NONE</code>, replacing the shapes' friction-mode gate and <code>shape_material_mu_rolling</code> for that coefficient only, times <code>contact_friction_scale</code>; <code>None</code> keeps the shape data. Construction-only.</p>",
    "when": "Sweeps over rolling friction of free bodies without editing shapes.",
    "available": {
     "Newton 1.8.0": false,
     "Newton main": false
    },
    "differences": [],
-   "line": 2365
+   "line": 2363
   },
   {
    "name": "deterministic",
@@ -939,7 +939,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2366
+   "line": 2364
   },
   {
    "name": "nesterov_momentum",
@@ -957,7 +957,7 @@
    "differences": [
     "default in Newton main: False"
    ],
-   "line": 2367
+   "line": 2365
   },
   {
    "name": "drive_stiffness_theta",
@@ -973,7 +973,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2368
+   "line": 2366
   }
  ],
  "attributes": [

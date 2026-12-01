@@ -27,8 +27,8 @@ spacing = [0, 1.1, 0]
 name = "ShapeConfig(friction_mode=newton.ShapeFrictionMode...)"
 text = """\
 Per shape, default SLIDING; Model.shape_material_friction_mode after finalize. Steel reads it \
-for free-body contacts when the solver is built: CUDA, the serial solve with the immediate \
-response."""
+for free-body contacts when the solver is built: CUDA, the interleaved row schedule, \
+fixed_normal friction and no contact compliance, with either solve mode and contact response."""
 
 [metric]
 key = "spin"
@@ -55,8 +55,9 @@ constraint_overflow reports drops."""
 [[concept.consider]]
 term = "Interactions"
 text = """\
-Free-body contacts only, and only with the serial solve and the immediate response; other \
-options keep sliding friction. Articulated links take spin friction from \
+Free-body contacts only, with either solve mode and contact response; up to six rows per \
+contact instead of three. On CPU, with another row_schedule or solver friction_mode, or with \
+contact compliance, they keep sliding friction. Articulated links take spin friction from \
 steel:min_torsional_patch_radius, and Steel warns about rolling friction on them. Contacts \
 share a patch only if their coefficients match."""
 
