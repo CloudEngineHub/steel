@@ -15,7 +15,8 @@ npm run check-clips     # example clips play, keep an early seek, change speed, 
 
 Node 22.23.4 or newer (see `.nvmrc`). `check-figures`, `check-replay` and `check-clips` need a Chromium: `npx playwright-core install chromium`,
 or point `STEEL_CHROME` at one. Set `STEEL_SITE_BASE=/steel/` to build for a subpath,
-`INSIDE_STEEL_URL` to point the "Inside Steel" link at the hosted post, and `STEEL_ALLOWED_HOSTS` (comma
+`INSIDE_STEEL_URL` to point the "Inside Steel" link at the hosted post, `STEEL_METAL_URL` to link the
+Steel on Metal repository and show its install steps, and `STEEL_ALLOWED_HOSTS` (comma
 separated) to reach `npm run dev -- --host` or `npm run preview -- --host` by a machine name instead of
 localhost or an IP address.
 

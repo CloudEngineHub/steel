@@ -1,0 +1,34 @@
+---
+// SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
+// SPDX-License-Identifier: Apache-2.0
+/** Steel on Metal's install steps and first run, shown only when STEEL_METAL_URL is set at build time. */
+import { Code } from '@astrojs/starlight/components';
+
+const url = import.meta.env.STEEL_METAL_URL;
+const install = `git clone ${url}.git
+cd steel-metal
+swift build -c release --product SteelC
+pip install -e python`;
+const firstRun = `import steel_metal as sm
+
+model = sm.load("Tests/SteelAssetsTests/Fixtures/two_link_arm.urdf", fixed_base=True)
+sim = sm.Sim(model, worlds=1024, dt=1 / 60)
+sim.set_targets({"shoulder": 0.5})
+for _ in range(100):
+    sim.step()
+print(sim.joint_q.numpy()[0])`;
+---
+
+{
+	url ? (
+		<>
+			<p>From a clone, build the C library the Python package loads, then install the package in editable mode:</p>
+			<Code code={install} lang="bash" />
+			<p>Then, from the repository root, load the two-link arm from the test fixtures, run 1,024 copies of it and set the shoulder's position target to 0.5 rad (URDF joints load with position drives):</p>
+			<Code code={firstRun} lang="python" />
+			<p>The first simulation on a machine compiles the Metal shaders, which takes about 10 seconds; Metal's shader cache makes later runs start quickly.</p>
+		</>
+	) : (
+		<p>Install steps are available soon, when the repository is public.</p>
+	)
+}
