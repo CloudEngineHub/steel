@@ -14,11 +14,10 @@ DT = 1.0 / 240.0
 SUBSTEPS = 8
 
 
-def build(condim=3):
+def build(mode=newton.ShapeFrictionMode.SLIDING):
     builder = newton.ModelBuilder()
-    SolverSteel.register_custom_attributes(builder)
     cfg = newton.ModelBuilder.ShapeConfig(
-        density=800.0, mu=0.6, mu_torsional=0.01, mu_rolling=0.004
+        density=800.0, mu=0.6, mu_torsional=0.01, mu_rolling=0.004, friction_mode=mode
     )
     builder.add_ground_plane(cfg=cfg)
     spinner = builder.add_body(xform=wp.transform((0.0, 0.0, 0.08), wp.quat_identity()))
@@ -35,14 +34,13 @@ def build(condim=3):
     roller = builder.add_body(xform=wp.transform((-0.6, 0.35, 0.08), wp.quat_identity()))
     builder.add_shape_sphere(roller, radius=0.08, cfg=cfg)
     model = builder.finalize()
-    model.steel.condim.fill_(condim)
     # spin one ball about the vertical, roll the other at 1 m/s
     model.joint_qd.assign(np.array([0, 0, 0, 0, 0, 25.0, 1.0, 0, 0, 0, 0, 0], dtype=np.float32))
     return model
 
 
-def simulate(rec, label, condim=3, **options):
-    model = build(condim)
+def simulate(rec, label, mode=newton.ShapeFrictionMode.SLIDING, **options):
+    model = build(mode)
     solver = SolverSteel(model, **options)
     pipeline = newton.CollisionPipeline(model)
     contacts = pipeline.contacts()
@@ -62,8 +60,12 @@ def simulate(rec, label, condim=3, **options):
 
 if __name__ == "__main__":
     rec = Recorder()
-    simulate(rec, "condim 3, no override (default)")
-    simulate(rec, "per-shape steel:condim 6", condim=6)
+    simulate(rec, "SLIDING, no override (default)")
+    simulate(
+        rec,
+        "per-shape SLIDING_TORSIONAL_ROLLING",
+        mode=newton.ShapeFrictionMode.SLIDING_TORSIONAL_ROLLING,
+    )
     # one argument per coefficient, for every free-body contact, without touching shape data
     simulate(
         rec,

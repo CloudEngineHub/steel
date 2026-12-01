@@ -7,25 +7,28 @@ id = "angular-friction"
 title = "Spin and rolling friction"
 about = """\
 A ball spinning at 25 rad/s about the vertical and a ball rolling at 1 m/s. A ball touches the \
-ground at one point, so sliding friction alone stops neither. The per-shape attribute \
-steel:condim uses MuJoCo's convention: 3 is sliding only, 4 adds a spin row bounded by \
-μ_torsional times the normal load, and 6 also adds a rolling pair bounded by μ_rolling."""
+ground at one point, so sliding friction alone stops neither. Each shape's friction mode \
+selects the rows: SLIDING is sliding only, SLIDING_TORSIONAL adds a spin row bounded by \
+μ_torsional times the normal load, and SLIDING_TORSIONAL_ROLLING also adds a rolling pair \
+bounded by μ_rolling. These are MuJoCo's condim 3, 4 and 6."""
 look = [
-  "condim 3: both balls keep going.",
-  "condim 4: the spinning ball stops in about a second; the rolling ball keeps rolling.",
-  "condim 6: both stop.",
+  "SLIDING: both balls keep going.",
+  "SLIDING_TORSIONAL: the spinning ball stops in about a second; the rolling ball keeps rolling.",
+  "SLIDING_TORSIONAL_ROLLING: both stop.",
 ]
 try = [
   "Raise mu_rolling to 0.02 and watch the rolling ball stop sooner.",
-  "Give only the ground condim 6: a contact takes the larger coefficient of its two shapes.",
+  "Give only the ground SLIDING_TORSIONAL_ROLLING: a contact takes the components either shape enables.",
+  "Use SLIDING_ROLLING, which has no condim: rolling resistance without spin friction.",
 ]
 spacing = [0, 1.1, 0]
 
 [param]
-name = "steel:condim"
+name = "ShapeConfig(friction_mode=newton.ShapeFrictionMode...)"
 text = """\
-Per shape, 3, 4 or 6. Applies to free-body contacts; register it with \
-SolverSteel.register_custom_attributes(builder) and fill model.steel.condim."""
+Per shape, default SLIDING; Model.shape_material_friction_mode after finalize. Steel reads it \
+for free-body contacts when the solver is built: CUDA, the serial solve with the immediate \
+response."""
 
 [metric]
 key = "spin"
@@ -36,11 +39,12 @@ unit = "rad/s"
 name = "Spin and rolling friction"
 what = """\
 Sliding friction acts at the contact point, so it cannot stop a ball spinning about the \
-contact normal or rolling without slip. condim 4 adds a spin row bounded by μ_torsional·N, and \
-condim 6 adds two rolling rows bounded by μ_rolling·N, with N the patch's pooled normal load."""
+contact normal or rolling without slip. Torsional friction adds a spin row bounded by \
+μ_torsional·N and rolling friction two rolling rows bounded by μ_rolling·N, with N the patch's \
+pooled normal load."""
 here = """\
-With condim 3 the spinning ball still turns at 19.5 rad/s after 5 s; condim 4 stops it in \
-about 0.6 s, and condim 6 also stops the rolling ball in about 2 s."""
+With SLIDING the spinning ball still turns at 19.5 rad/s after 5 s; SLIDING_TORSIONAL stops it \
+in about 0.6 s, and SLIDING_TORSIONAL_ROLLING also stops the rolling ball in about 2 s."""
 
 [[concept.consider]]
 term = "Cost"
@@ -51,9 +55,11 @@ constraint_overflow reports drops."""
 [[concept.consider]]
 term = "Interactions"
 text = """\
-Read only for free bodies; articulated links use steel:min_torsional_patch_radius. Contacts \
+Free-body contacts only, and only with the serial solve and the immediate response; other \
+options keep sliding friction. Articulated links take spin friction from \
+steel:min_torsional_patch_radius, and Steel warns about rolling friction on them. Contacts \
 share a patch only if their coefficients match."""
 
 [[concept.consider]]
 term = "Use it when"
-text = "Balls, wheels and pucks that should come to rest. Keep condim 3 for boxes."
+text = "Balls, wheels and pucks that should come to rest. Keep SLIDING for boxes."

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Steel attributes from an MJCF file: geom adhesion and the friction triple carry into Steel."""
+"""Steel attributes from an MJCF file: adhesion, condim and the friction triple carry into Steel."""
 
 import newton
 import numpy as np
@@ -12,7 +12,8 @@ from replay import Recorder
 DT = 1.0 / 240.0
 SUBSTEPS = 8
 
-# A box under a ceiling and a ball rolling on the floor. friction="slide torsional rolling".
+# A box under a ceiling and a ball rolling on the floor. friction="slide torsional rolling";
+# condim selects which of them a contact applies.
 MJCF = """<mujoco>
   <worldbody>
     <geom name="floor" type="plane" size="2 2 0.1" friction="0.6 0.01 0.004"/>
@@ -21,7 +22,7 @@ MJCF = """<mujoco>
       <geom type="box" size="0.05 0.05 0.05" density="1000" gap="0.004"/>
     </body>
     <body name="ball" pos="0.5 0 0.08"><freejoint/>
-      <geom type="sphere" size="0.08" density="800" friction="0.6 0.01 0.004"/>
+      <geom type="sphere" size="0.08" density="800" friction="0.6 0.01 0.004" condim="{condim}"/>
     </body>
   </worldbody>
 </mujoco>"""
@@ -32,11 +33,12 @@ def build(adhesion, condim):
     # register first, so the importer fills model.steel.adhesion from the geom's adhesion attribute
     SolverSteel.register_custom_attributes(builder)
     builder.add_mjcf(
-        MJCF.format(adhesion=f'adhesion="{adhesion}" gap="0.004"' if adhesion else 'gap="0.004"')
+        MJCF.format(
+            adhesion=f'adhesion="{adhesion}" gap="0.004"' if adhesion else 'gap="0.004"',
+            condim=condim,
+        )
     )
     model = builder.finalize()
-    # steel:condim cannot be authored in MJCF; set it after import to use the friction triple
-    model.steel.condim.fill_(condim)
     qd = model.joint_qd.numpy()
     qd[6] = 1.0  # roll the ball at 1 m/s
     model.joint_qd.assign(qd)
@@ -66,7 +68,7 @@ def simulate(rec, label, adhesion, condim):
 
 if __name__ == "__main__":
     rec = Recorder()
-    simulate(rec, "MJCF without adhesion, condim 3", adhesion=0, condim=3)
+    simulate(rec, 'MJCF without adhesion, condim="3"', adhesion=0, condim=3)
     # 4 corner contacts x 20 N = 80 N against the box's 9.8 N weight
-    simulate(rec, 'MJCF adhesion="20", condim 6 after import', adhesion=20, condim=6)
+    simulate(rec, 'MJCF adhesion="20", condim="6"', adhesion=20, condim=6)
     rec.save()

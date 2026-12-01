@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Spin and rolling friction on free bodies with the per-shape steel:condim attribute."""
+"""Spin and rolling friction on free bodies, selected by each shape's friction mode."""
 
 import newton
 import numpy as np
@@ -14,11 +14,10 @@ DT = 1.0 / 240.0
 SUBSTEPS = 8
 
 
-def build(condim):
+def build(mode):
     builder = newton.ModelBuilder()
-    SolverSteel.register_custom_attributes(builder)
     cfg = newton.ModelBuilder.ShapeConfig(
-        density=800.0, mu=0.6, mu_torsional=0.01, mu_rolling=0.004
+        density=800.0, mu=0.6, mu_torsional=0.01, mu_rolling=0.004, friction_mode=mode
     )
     builder.add_ground_plane(cfg=cfg)
     spinner = builder.add_body(xform=wp.transform((0.0, 0.0, 0.08), wp.quat_identity()))
@@ -35,14 +34,13 @@ def build(condim):
     roller = builder.add_body(xform=wp.transform((-0.6, 0.35, 0.08), wp.quat_identity()))
     builder.add_shape_sphere(roller, radius=0.08, cfg=cfg)
     model = builder.finalize()
-    model.steel.condim.fill_(condim)
     # free-joint velocity is (linear, angular): spin one ball, roll the other
     model.joint_qd.assign(np.array([0, 0, 0, 0, 0, 25.0, 1.0, 0, 0, 0, 0, 0], dtype=np.float32))
     return model
 
 
-def simulate(rec, label, condim):
-    model = build(condim)
+def simulate(rec, label, mode):
+    model = build(mode)
     solver = SolverSteel(model)
     pipeline = newton.CollisionPipeline(model)
     contacts = pipeline.contacts()
@@ -62,7 +60,11 @@ def simulate(rec, label, condim):
 
 if __name__ == "__main__":
     rec = Recorder()
-    simulate(rec, "condim 3 (sliding only, default)", 3)
-    simulate(rec, "condim 4 (+ spin)", 4)
-    simulate(rec, "condim 6 (+ spin + rolling)", 6)
+    simulate(rec, "SLIDING (default)", newton.ShapeFrictionMode.SLIDING)
+    simulate(rec, "SLIDING_TORSIONAL (+ spin)", newton.ShapeFrictionMode.SLIDING_TORSIONAL)
+    simulate(
+        rec,
+        "SLIDING_TORSIONAL_ROLLING (+ spin + rolling)",
+        newton.ShapeFrictionMode.SLIDING_TORSIONAL_ROLLING,
+    )
     rec.save()
