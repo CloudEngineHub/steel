@@ -15,7 +15,7 @@ joint_q at zero, which would put the weight on the anchor, so the script sets th
 coordinates to the start offset."""
 look = [
   "DISTANCE joint, limits off: the weight ends 1.0 m from the anchor, on the floor.",
-  "DISTANCE joint with limits: the weight swings and stays within MAXD_TODO m.",
+  "DISTANCE joint with limits: the weight swings and stays within 0.400 m.",
   "Ball + slider: the weight swings and never exceeds 0.400 m.",
 ]
 try = [
@@ -45,7 +45,7 @@ anchor distance along the predicted end-of-step separation. Deeper in a tree the
 is a swivel plus a slider whose joint limit becomes a unilateral row."""
 here = """\
 Without limits the DISTANCE weight falls to 1.0 m from the anchor; with them it stays within \
-MAXD_TODO m, and the swivel-and-slider weight within 0.4 m."""
+0.400 m, and the swivel-and-slider weight within 0.4 m."""
 
 [[concept.consider]]
 term = "Cost"
