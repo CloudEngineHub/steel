@@ -87,8 +87,11 @@ rolling, so a cylinder on its side keeps going. One millimetre of rolling fricti
 
 <ClipPlayer src="/examples/nist_assembly/peg-closeup.mp4" poster="/examples/nist_assembly/peg-closeup.jpg" title="The 16 mm peg, without and with rolling friction" rate={0.5} />
 
-Both clips are seed 1703, world 0, run with `--deterministic`, at half speed. With rolling friction the lost boards
-drop from 23 to 2, and four iterations per substep are enough. See [Friction](/concepts/friction/) for how Steel
+Both clips are seed 1703, world 0, run with `--deterministic`, at half speed. The two presets also differ in
+iterations per substep (12 for `steel`, four for `steel_rolling`), so the table compares complete presets. To
+separate the friction from the iterations, I ran the same 128 boards with only rolling friction changed. At 12
+iterations the lost boards drop from 23 to 1, and the round peg goes from 18 of them to none. At four iterations
+they drop from 43 to 2, and the peg from 36 to none. See [Friction](/concepts/friction/) for how Steel
 builds the rolling rows.
 
 <Note>

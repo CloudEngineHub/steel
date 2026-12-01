@@ -57,9 +57,10 @@ Complete boards over every board's first 140 s episode; the remaining boards tim
 
 `steel_rolling` (the default) adds 1 mm of rolling friction to the loose parts
 (`ShapeFrictionMode.SLIDING_ROLLING`, `mu_rolling = 0.001`). Without it the 16 mm round peg, when it lands on its
-side, rolls off the edge of the workspace before the arm reaches it; that is most of the gap between the two
-presets. With rolling friction Steel needs only four iterations per substep. `steel` is plain Steel at
-12 iterations, kept to show that failure.
+side, rolls off the edge of the workspace before the arm reaches it. `steel` is plain Steel at 12 iterations,
+kept to show that failure; `steel_rolling` runs four. With only rolling friction changed, on the same 32 seeds of
+four boards, the boards lost go from 23 to 1 at 12 iterations (18 to 0 of them the round peg) and from 43 to 2 at
+four iterations (36 to 0).
 
 Both presets differ from the demo's own Steel settings (`iterations=8`, `baumgarte=0.05`, joint limits off,
 `free_body_constraint_max=4096`), which assembled about half the boards: joint limits on, Baumgarte 0.2,
