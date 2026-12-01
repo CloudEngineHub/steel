@@ -10,7 +10,8 @@ from newton.solvers import SolverSteel
 from replay import Recorder
 
 FRAME_DT = 1.0 / 30.0
-N, H = 10, 0.04
+# 12 boxes: at 48 sweeps per frame the stack falls at 2, 4 and 8 substeps and stands at 16 in every run tried
+N, H = 12, 0.04
 
 
 def build():
