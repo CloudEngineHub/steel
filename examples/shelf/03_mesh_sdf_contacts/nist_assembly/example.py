@@ -706,6 +706,9 @@ class Example:
         success = (assembled == NUM_PARTS) & ~failed
         timeout = self.episode_steps >= EPISODE_STEPS
         done = success | failed | timeout
+        if (self.test_mode or self.recorder is not None) and bool(done.any()):
+            # Before any outcome is kept or recorded, and before a masked reset clears the world's overflow flags.
+            self.check_capacity()
         first = ~self.first_done
         newly = self.assembled & (self.first_assembled < 0) & first[:, None]
         self.first_assembled[newly] = self.episode_steps[:, None].expand_as(newly)[newly]
@@ -728,9 +731,6 @@ class Example:
                     print(f"Episode {self.episodes} (world {e}): {int(assembled[e])}/10 assembled, "
                           f"{int(self.episode_steps[e]) * self.frame_dt:.1f}s; "
                           f"complete-board successes {self.successes}/{self.episodes}", flush=True)
-            if self.test_mode:
-                # A masked reset clears the world's overflow flags, so a dropped row must be caught before it.
-                self.check_capacity()
             self.reset_worlds(env_ids)
 
     def render(self):
@@ -759,18 +759,27 @@ class Example:
     def test_final(self):
         result = self.summary()
         print("NIST", json.dumps({k: v for k, v in result.items() if k in ("worlds", "done", "success", "timeout", "invalid", "success_rate")}), flush=True)
+        self.check_capacity()
         if self.recorder is not None:
             self.recorder.close()
-        self.check_capacity()
         assert result["done"] == self.world_count, f"Only {result['done']}/{self.world_count} first episodes finished."
         assert result["success"] >= self.check_min_success, (
             f"{result['success']}/{self.world_count} boards assembled; the check needs {self.check_min_success}."
         )
 
     def check_capacity(self):
-        """Raise if Steel dropped contacts or rows in any world since that world's last reset."""
-        if isinstance(self.solver, newton.solvers.SolverSteel):
+        """Raise if Steel dropped contacts or rows in any world since that world's last reset.
+
+        A recording then marks every world without a checked outcome as rejected.
+        """
+        if not isinstance(self.solver, newton.solvers.SolverSteel):
+            return
+        try:
             self.solver.check_constraint_capacity()
+        except RuntimeError as error:
+            if self.recorder is not None:
+                self.recorder.rejected = str(error).split(". ")[0]
+            raise
 
     @property
     def check_min_success(self) -> int:
@@ -922,6 +931,7 @@ class Recorder:
         self.done = torch.zeros(example.world_count, dtype=torch.bool, device=example.torch_device)
         self.ended_at = [None] * example.world_count
         self.closed = False
+        self.rejected = None  # the capacity error that invalidates every world without a checked outcome
         ex = example
         self.body_ids = torch.cat((ex.board_body[:, None], ex.robot_bodies, ex.socket_bodies, ex.held_bodies), dim=1)
         # Viewer body index of every model body (255: not drawn).
@@ -992,9 +1002,12 @@ class Recorder:
             duration = result["episode_steps"][e] * ex.frame_dt
             assembled = result["assembled"][e]
             if not ex.first_done[e]:
-                # The run stopped first; the world is still in its first episode.
+                # The run stopped, or a capacity check rejected the step, while the world was in its first episode.
                 duration = int(ex.episode_steps[e]) * ex.frame_dt
                 assembled = int(ex.assembled[e].sum())
+            if self.rejected is not None and not ex.first_done[e]:
+                outcome, label = "invalid", f"Rejected: {self.rejected}"
+            elif not ex.first_done[e]:
                 outcome, label = "partial", f"Unfinished: {assembled}/{NUM_PARTS} assembled"
             elif ex.first_success[e]:
                 outcome, label = "success", "Success"

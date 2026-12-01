@@ -14,7 +14,7 @@ import pytest
 torch = pytest.importorskip("torch")
 wp = pytest.importorskip("warp")
 newton = pytest.importorskip("newton")
-import newton.solvers  # noqa: E402
+pytest.importorskip("newton.solvers")
 
 EXAMPLE = Path(__file__).parents[1] / "shelf/03_mesh_sdf_contacts/nist_assembly/example.py"
 spec = importlib.util.spec_from_file_location("nist_assembly_example", EXAMPLE)
@@ -83,21 +83,54 @@ def test_play_mode_resets_without_checking():
 def test_recording_keeps_unfinished_worlds_as_partial(tmp_path):
     ex = _example(test_mode=True)
     ex._terminate_and_reset()
+    recorder = _recorder(ex, tmp_path)
+    frame = np.zeros((WORLDS, 1, 7), dtype=np.float32)
+    frame[..., 6] = 1.0
+    recorder.frames = [frame] * 10
+    recorder.ended_at = [0, None]
+    recorder.close()
+    runs = _runs(tmp_path)
+    lost, unfinished = runs["0"]["pub"]["steel_rolling"], runs["1"]["pub"]["steel_rolling"]
+    assert lost["outcome"] == "invalid" and lost["outcome_label"] == "Left workspace: round peg 16mm"
+    assert unfinished["outcome"] == "partial" and unfinished["outcome_label"] == "Unfinished: 3/10 assembled"
+    assert unfinished["duration"] == 0.4 and unfinished["assembled"] == 3 and unfinished["frames"] == 10
+
+
+def test_rejected_step_records_no_success(tmp_path):
+    ex = _example(test_mode=True)
+    ex.assembled[:] = True
+    ex.outside[:] = False
+    ex.invalid = ex.outside.any(dim=1)
+    recorder = _recorder(ex, tmp_path)
+    recorder.frames = [recorder._pose()] * 5
+    ex.recorder = recorder
+    ex.solver.overflow = True
+    with pytest.raises(RuntimeError, match="dropped rows"):
+        ex._terminate_and_reset()
+    recorder.close()  # what the atexit handler does after the run fails
+    outcomes = [run["pub"]["steel_rolling"]["outcome_label"] for run in _runs(tmp_path).values()]
+    assert outcomes == ["Rejected: Steel dropped rows"] * WORLDS
+    assert not bool(ex.first_success.any())
+
+
+def _recorder(ex, out):
     ex.assemblies = nist.select_assemblies(nist.SELECTION_SEED)
     ex.preset = SimpleNamespace(name="steel_rolling")
     ex.robot_bodies = torch.zeros((WORLDS, 0), dtype=torch.long)
     ex.socket_names, ex.seed, ex.selection_seed = [], 1703, 1701
     ex.model = SimpleNamespace(body_label=[])
+    ex.env_origin_t = torch.zeros((WORLDS, 3))
+    body_q = np.zeros((WORLDS, 7), dtype=np.float32)
+    body_q[:, 6] = 1.0
+    ex.state_0.body_q = wp.array(body_q, dtype=wp.float32, device="cpu")
     recorder = object.__new__(nist.Recorder)
-    recorder.out, recorder.ex, recorder.hz, recorder.source = tmp_path, ex, 25, "pub"
-    frame = np.zeros((WORLDS, 1, 7), dtype=np.float32)
-    frame[..., 6] = 1.0
-    recorder.frames = [frame] * 10
-    recorder.ended_at, recorder.closed = [0, None], False
+    recorder.out, recorder.ex, recorder.hz, recorder.source = out, ex, 25, "pub"
+    recorder.body_ids = torch.arange(WORLDS)[:, None]
+    recorder.frames, recorder.ended_at, recorder.closed, recorder.rejected = [], [None] * WORLDS, False, None
+    recorder.done = torch.zeros(WORLDS, dtype=torch.bool)
     recorder._write_glb = lambda path: None
-    recorder.close()
-    runs = json.loads((tmp_path / "manifest.json").read_text())["runs"]
-    lost, unfinished = runs["0"]["pub"]["steel_rolling"], runs["1"]["pub"]["steel_rolling"]
-    assert lost["outcome"] == "invalid" and lost["outcome_label"] == "Left workspace: round peg 16mm"
-    assert unfinished["outcome"] == "partial" and unfinished["outcome_label"] == "Unfinished: 3/10 assembled"
-    assert unfinished["duration"] == 0.4 and unfinished["assembled"] == 3 and unfinished["frames"] == 10
+    return recorder
+
+
+def _runs(out):
+    return json.loads((out / "manifest.json").read_text())["runs"]
