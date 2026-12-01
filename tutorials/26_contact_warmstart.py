@@ -27,8 +27,13 @@ def build():
 
 def simulate(rec, label, warmstart, iterations, decay=1.0):
     model = build()
+    # plain sweeps: CUDA's default momentum converges the cold stack and hides what warm start does
     solver = SolverSteel(
-        model, iterations=iterations, contact_warmstart=warmstart, contact_warmstart_decay=decay
+        model,
+        iterations=iterations,
+        contact_warmstart=warmstart,
+        contact_warmstart_decay=decay,
+        nesterov_momentum=False,
     )
     # warm start finds last step's impulses through the pipeline's contact matching
     pipeline = newton.CollisionPipeline(

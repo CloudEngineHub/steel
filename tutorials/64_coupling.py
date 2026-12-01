@@ -13,8 +13,9 @@ from newton.solvers.experimental.coupled import SolverCoupledProxy
 
 from replay import Recorder
 
-DT = 1.0 / 960.0
-SUBSTEPS = 32  # 30 Hz frames
+# At 1/960 s the coupled exchange launches a box landing on the cloth; 1/1920 s lands it.
+DT = 1.0 / 1920.0
+SUBSTEPS = 64  # 30 Hz frames
 HX = 0.06  # half length of a chain link
 
 

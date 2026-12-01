@@ -1,0 +1,102 @@
+---
+title: Steel on Metal
+description: Steel's articulation solver for Macs with Apple silicon, with Swift and Python APIs. What it supports, how it compares with Newton's Steel and how Newton options carry over.
+sidebar:
+  order: 5
+---
+
+import SteelMetalRepo from '~/components/SteelMetalRepo.astro';
+import SteelMetalInstall from '~/components/SteelMetalInstall.astro';
+
+Steel on Metal (<SteelMetalRepo />) is Steel's reduced-coordinate rigid-body and articulation solver written for Metal, for Macs with Apple silicon. It is a separate implementation from `SolverSteel` in Newton, with Swift and Python APIs. It simulates only (no renderer, no learning code), runs many worlds in parallel, and exposes the simulation state as zero-copy NumPy and MLX views, so a policy or a planner on the same machine reads observations and writes controls without copies.
+
+<p class="chips"><span class="chip"><b>steel_metal</b></span><span class="chip">Apple silicon</span><span class="chip">Swift and Python</span></p>
+
+Steel on Metal is the work of [@LuckyIYI](https://github.com/LuckyIYI).
+
+## When to use it
+
+Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and on the CPU, Steel on Metal on Apple silicon, and the [WebGPU implementation](https://github.com/skild-ai/steel-webgpu) in the browser.
+
+- **Newton's Steel** is the one to train with at scale: thousands of worlds per NVIDIA GPU, CUDA graph capture, Newton's collision pipeline with triangle-mesh and SDF contacts, coupling with Newton's other solvers, and the [examples](/examples/) and [tutorials](/tutorials/) on this site.
+- **Steel on Metal** is for work on a Mac: policy rollouts, sampling-based planning with branched worlds and snapshots, and developing scenes and controllers. An MLX policy reads the simulator's memory without copies and passes its actions in without a trip through the CPU. The same robot descriptions load (URDF, MJCF, USD text and exported Newton scenes), and a Newton option set carries over for the options it supports; see [Carrying over Newton options](#carrying-over-newton-options).
+
+## Requirements
+
+- A Mac with Apple silicon, macOS 14 or later.
+- Xcode or the Swift command-line tools. The package declares Swift tools version 5.10.
+- For Python: Python 3.10 or newer and NumPy 1.24 or newer; MLX 0.32 or newer for the MLX views.
+- Reduced (deformable) bodies need Metal 4, which comes with macOS 26.
+
+## Install and a first run
+
+<SteelMetalInstall />
+
+## What it supports
+
+- **Solver.** Reduced-coordinate articulations with Steel's options. The serial solve gives each world one SIMD group that sweeps its rows in order, for large batches of small worlds. The colored solve works on contacts of the same color in parallel within a world. The serial solve takes the `immediate` or `propagation` articulated contact response; the colored solve uses propagation. The serial solve also takes Nesterov momentum. A CPU reference solver checks the GPU paths.
+- **Joints.** Fixed, free, ball, prismatic, revolute and D6, with limits, velocity limits, augmented and row drives, passive springs, damping, armature, joint friction, mimic rows, and BALL, REVOLUTE and FIXED loop closures.
+- **Contacts.** Friction patches and anchors; the fixed-normal, bisection, De Saxcé and Coulomb-Newton friction updates; torsional and rolling friction, adhesion, restitution, warm start, material combine modes and island sleeping.
+- **Shapes and collision.** Spheres, boxes, capsules, cylinders, cones, ellipsoids, convex hulls and compounds, infinite planes and finite sheets, with the narrow phase on the GPU inside the step loop. Triangle meshes in URDF, MJCF and USD collide as their convex hulls.
+- **Scenes.** URDF, MJCF and a subset of USD text (`.usda`) load natively, and each import reports what it ignored or approximated. Newton scenes exported to a folder load too.
+- **Python.** `steel_metal` (`Model`, `Sim`, `load`) over a C library: masked reset, branching one world into many, snapshots that replay bitwise, a per-world failure policy, pipelined `step(wait=False)`, and per-world masses, frictions and drive gains for domain randomization.
+- **Swift.** The `Utils`, `Geometry`, `Scene`, `Collision`, `Solver` and `Assets` libraries, with `SteelMetalSolver(model:options: .newtonSteel)` in `Solver`.
+- **Reduced bodies.** Contactless reduced (deformable) bodies step on the same substep clock as the rigid articulations, from Swift. Contacts act on the rigid bodies only.
+- **Gradients.** A backward pass through a serial step (`sim.backward_tape()`), from the next pose and velocity to the state, drive targets and joint torques, with an MLX version. Newton's Steel has no gradients.
+
+### Feature parity with Newton's Steel
+
+| Area | Supported | Not yet |
+|---|---|---|
+| Solver modes | Serial with `immediate` or `propagation`, colored with `propagation`; Nesterov momentum on serial | `propagation_same_articulation_rows=True` |
+| Row order | `row_schedule="interleaved"`, `propagation_color_order="contact"` | The other row schedules and color orders |
+| Joints | FIXED, FREE, BALL, PRISMATIC, REVOLUTE, D6; limits, velocity limits, augmented and row drives, passive springs and damping, armature, joint friction | DISTANCE joints; `velocity_drive_mode="active"`; `drive_stiffness_theta` |
+| Constraints | Mimic rows, BALL, REVOLUTE and FIXED loop closures, imported MuJoCo joint equalities as mimics | Bilateral pre-elimination |
+| Contacts and friction | The four friction modes, patches and anchors, torsional and rolling friction, adhesion, restitution, warm start, combine modes | Contact matching, including body-frame matching; hydroelastic contact stiffness |
+| Shapes | Primitives, convex hulls, compounds, planes; meshes as convex hulls | Triangle-mesh, SDF and heightfield contacts |
+| Sleeping | Island sleeping with `sleep_skip_constraints=True` | `sleep_skip_constraints=False` |
+| Observables | Contact forces | Parent-joint wrenches (`body_parent_f`) |
+| Importers | URDF, MJCF, USD text, exported Newton scenes | Native USD composition and binary layers; a Python importer hook can read them with `usd-core` |
+| APIs | Python with NumPy, MLX and DLPack; Swift; C | — |
+
+The options in the "not yet" column are accepted at Newton's default and rejected with any other value, and DISTANCE joints and heightfields are rejected when the model is built, so a scene that depends on them fails at build time rather than running differently. Triangle meshes are the exception: they load as their convex hulls.
+
+## What can change between steps
+
+A few settings can be changed between steps; everything else is fixed when the simulation is built.
+
+- **Between steps:** the position iteration count (`sim.set_iterations`), gravity per world, a collider's friction and restitution (`update_shape_material`, which clears that collider's contact history), a DOF's armature, drive stiffness and damping, effort limit and dry friction (`update_joint_dof`), joint attachment frames (`update_link_frames`), and a body's mass and principal moments (`set_body_inertia`). The model edits take `world=i` for one world and otherwise edit every world. Drive targets, joint torques and body wrenches are inputs, read on every step. Edits persist through resets.
+- **Fixed at build:** the other solver settings (Baumgarte, relaxation, contact and friction gaps, warm-start decay, restitution speed, speculative scale, velocity drive mode), collider geometry and pose, prescribed bodies, body drag and speed caps, per-body gravity flags, mimic and closure parameters, joint axes, load-dependent joint friction, the center of mass and off-diagonal inertia, and adhesion, torsional and rolling coefficients. Build a new `Sim` to change them.
+
+Newton's Steel has a different list; see [CUDA graphs](/concepts/cuda-graphs/).
+
+## Agreement with Newton
+
+The two implementations were compared on exported Newton scenes against Newton's Steel on Warp's CPU device:
+
+| Scene | Serial Metal | Colored Metal |
+|---|---:|---:|
+| Driven four-bar, largest body-position difference over 720 substeps | 0.0325 mm | 0.000137 mm |
+| Damped hinge, largest joint-angle difference over 1,200 substeps | 5.96 × 10⁻⁸ rad | 5.96 × 10⁻⁸ rad |
+
+These are against Newton's CPU reference, not its CUDA kernels. Behavior that only exists on CUDA in Newton, such as Nesterov momentum and the non-default friction modes, has local tests in Steel on Metal but no matched Newton trace yet.
+
+## Carrying over Newton options
+
+`preset="newton"` in Python and `SteelMetalSolver(model:options: .newtonSteel)` in Swift select Newton's equations: semi-implicit Euler, Steel's contact bias, no warm start and Newton's default gains. Without the preset, Steel on Metal uses its own defaults, which differ. On top of the preset, these `Sim` keywords take `SolverSteel`'s options:
+
+| `SolverSteel` | `steel_metal.Sim` |
+|---|---|
+| `solve_mode` | `solve_mode` |
+| `articulated_contact_response` | `contact_response` |
+| `iterations`, `velocity_iterations` | `iterations`, `velocity_iterations` |
+| `friction_mode` | `friction_law` (same values) |
+| `nesterov_momentum` | `nesterov` |
+| `enable_sleeping` | `sleeping` |
+| `sleep_linear_threshold`, `sleep_angular_threshold` | `sleep_linear_speed`, `sleep_angular_speed` |
+| `deterministic=wp.DeterministicMode.RUN_TO_RUN` | `deterministic="run_to_run"` |
+| `contact_regularization`, `contact_warmstart`, `contact_warmstart_decay`, `friction_anchor_beta`, `contact_friction_position_iterations`, `contact_friction_gap_max`, `contact_gap_gate`, `joint_limit_activation_gap`, `fuse_joint_velocity_limits`, `free_rigid_torsional_friction`, `free_rigid_rolling_friction`, `contact_compliance`, `sleep_quiet_time`, `update_mass_matrix_interval`, `articulation_constraint_max`, `free_body_constraint_max`, `propagation_constraint_max` | same names |
+| `solver.reset(state, world_mask)` | `sim.reset_history(mask)` |
+| `solver.check_constraint_capacity()` | `sim.check_constraint_capacity()` |
+
+To carry over a whole tuned preset, including options without a `Sim` keyword such as `baumgarte` or `drive_mode`, export the Newton model to a scene folder with `export_model(model, folder, name=..., solver={...})` from the WebGPU implementation's `tools/newton_export.py`, passing the `SolverSteel` keywords as `solver`. Then `sm.load(folder)` and `sm.Sim(model, worlds, preset="scene")` take the folder's solver options; `Sim` still sets the timestep and iteration counts from its own arguments. An option Steel on Metal cannot map is rejected by name.

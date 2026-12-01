@@ -13,7 +13,7 @@ done worlds, write their start pose and a random toss, and run eval_fk and solve
 just those worlds. The whole frame is one captured CUDA graph, so nothing returns to the host."""
 look = [
   "The replay shows 16 of the worlds; boxes that leave the pad snap back with a new random toss.",
-  "45 episodes ended in 6 s across the 16 worlds.",
+  "46 episodes ended in 6 s across the 16 worlds.",
 ]
 try = [
   "Add a reward kernel next to find_done.",

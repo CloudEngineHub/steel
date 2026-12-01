@@ -23,8 +23,9 @@ check and `--seconds` to change the length. `shelf trial` has no time limit of i
 **Read the advice in order.** Fixes come in the tuning guide's section 3 order
 ([guide](../../../examples/docs/steel_tuning/guide.md)); an earlier one makes later numbers meaningless:
 
-1. construction errors with a known fix (loops under propagation, torsion without the device path, momentum outside
-   the serial sweep, a renamed option, a setting the example reads);
+1. construction errors with a known fix (loops under propagation, torsion without the device path, warm start with
+   a bisection friction mode, a renamed option, a setting the example reads); a torsion radius without a torsional
+   friction mode or a batch past 32-bit row indices comes back as a critical flag, since only the scene fixes it;
 2. dropped rows (`*_capacity`): any overflowing world-step fails the run, however it looks;
 3. scene bugs no setting fixes (critical flags): a start state written to `body_q`/`body_qd` only, shapes that
    overlap at rest, bodies that tunnel into static geometry, contacts with non-finite geometry;

@@ -136,10 +136,12 @@ AREA_OVERRIDE: dict[str, str] = {
 }
 
 # Upstream PRs that only touch tests or tooling.
-UPSTREAM_SKIP = {5230, 4962}
+# #5705 removes raise_constraint_overflow, which #5618 added and no release shipped.
+UPSTREAM_SKIP = {5230, 4962, 5705}
 
 # Plain rewrites for upstream titles whose user-visible change the title does not name.
 UPSTREAM_REWRITE = {
+    5618: "Size SolverSteel's articulation rows from the model (articulation_constraint_max=None)",
     5113: "Accept same-articulation propagation rows with the colored sweep",
 }
 

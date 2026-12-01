@@ -13,13 +13,13 @@ frame = 300
 [xpbd]
 status = "works"
 sim = { fps = 100, substeps = 10 }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [vbd]
 status = "works"
 sim = { fps = 100, substeps = 10 }
 solver = { iterations = 1, rigid_body_contact_buffer_size = 512 }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [mujoco]
 status = "untested"
@@ -42,14 +42,14 @@ status = "works"
 sim = { fps = 100, substeps = 2 }
 # propagation_constraint_max: the bags' belt and rail contacts need up to ~830 rows
 solver = { solve_mode = "matrix_free", iterations = 3, baumgarte = 1.0, articulated_contact_response = "propagation_colored", propagation_constraint_max = 4096 }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
 sim = { fps = 100, substeps = 4 }
 # collision_detector: the full bag set can briefly exceed 256 contacts at segment seams.
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, use_collision_detector = true, integrator = "moreau", collision_detector = { max_contacts_per_world = 384, max_contacts_per_pair = 4, max_triangle_pairs = 16384 }, dvi = { max_alternating_iterations = 1, bilateral_solve_interval = 1 } }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

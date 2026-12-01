@@ -38,7 +38,7 @@ status = "works"
 # propagation_colored (0.76 vs 1.66 ms) and the activation gap less again (0.70 ms). The port's 4 x 12 colored: 3.29 ms.
 sim = { fps = 60, substeps = 4 }
 solver = { solve_mode = "matrix_free", iterations = 1, articulated_contact_response = "immediate", enable_joint_limits = true, joint_limit_activation_gap = 0.1 }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

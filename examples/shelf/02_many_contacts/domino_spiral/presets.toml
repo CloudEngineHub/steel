@@ -15,28 +15,28 @@ status = "works"
 sim = { fps = 60, substeps = 10 }
 solver = { iterations = 20, enable_restitution = true }
 model = { ke = 1.0e4 }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [vbd]
 status = "works"
 sim = { fps = 60, substeps = 10 }
 solver = { iterations = 10 }
 model = { ke = 1.0e5 }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [mujoco]
 status = "works"
 sim = { fps = 60, substeps = 10 }
 solver = { njmax = 2048, nconmax = 1024, cone = "elliptic" }
 model = { ke = 1.0e4 }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "works"
 sim = { fps = 60, substeps = 100 }
 solver = { angular_damping = 0.0 }
 model = { ke = 1.0e4 }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [semi_implicit]
 status = "untested"
@@ -55,14 +55,14 @@ status = "works"
 # the default 30-domino scene runs the same (4.36 vs 4.35 ms).
 sim = { fps = 60, substeps = 6 }
 solver = { solve_mode = "matrix_free", iterations = 16, articulated_contact_response = "propagation_colored", propagation_constraint_max = 16384 }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
 sim = { fps = 60, substeps = 5 }
 solver = { use_collision_detector = true }
 model = { ke = 1.0e4 }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

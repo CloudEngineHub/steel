@@ -13,8 +13,8 @@ the midpoint, and contact_shared_anchor applies every contact row there, as Phys
 contact at one point. A box slides at 2 m/s across a resting slab, starting 3 cm deep in it; \
 one run starts just touching."""
 look = [
-  "The pitch rate of the sliding box peaks at 0.055 rad/s with separate witness points and 0.010 rad/s with either shared anchor; with no penetration it is 0.0004 rad/s.",
-  "The effect is small here and grows with depth and friction.",
+  "The pitch rate of the sliding box peaks at 0.0079 rad/s with separate witness points and 0.0007 rad/s with either shared anchor; with no penetration it is 0.0002 rad/s.",
+  "The effect is small here and grows with depth and friction; with nesterov_momentum=False it is about seven times larger (0.055 against 0.010 rad/s, separate run).",
 ]
 try = [
   "Start the box 5 cm deep.",
@@ -41,7 +41,7 @@ along the normal, as in deep penetration, the tangential forces on the two bodie
 couple of depth times force. Applying the rows at the midpoint removes that couple. The \
 penetration still comes from the witness points."""
 here = """\
-At 3 cm of overlap the spurious pitch rate fell from 0.055 to 0.010 rad/s with either option."""
+At 3 cm of overlap the spurious pitch rate fell from 0.0079 to 0.0007 rad/s with either option."""
 
 [[concept.consider]]
 term = "Cost"

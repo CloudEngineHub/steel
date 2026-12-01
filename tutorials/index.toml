@@ -148,7 +148,8 @@ recording environment has no USD runtime, so this tutorial is still to be record
 [[planned]]
 title = "MuJoCo equality constraints"
 text = """\
-Enabled MJCF equality constraints that the importer converts to loop joints or mimic rows."""
+MJCF <equality><joint polycoef> couplings, which Steel enforces directly as bilateral rows, \
+with enabled toggled mid-run, next to CONNECT and WELD rows converted to loop joints."""
 
 [[planned]]
 title = "State edits with carried kinematics"

@@ -38,7 +38,7 @@ status = "works"
 # "split", which newton f6fc82a8b removed (it runs "serial"); re-checked there at 1.12 ms.
 sim = { fps = 50, substeps = 2 }
 solver = { solve_mode = "serial", iterations = 48, articulated_contact_response = "immediate" }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

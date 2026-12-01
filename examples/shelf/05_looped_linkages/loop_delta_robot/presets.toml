@@ -39,7 +39,7 @@ status = "works"
 # "serial"); re-checked there at 0.72 ms.
 sim = { fps = 50, substeps = 2 }
 solver = { solve_mode = "serial", iterations = 28, articulated_contact_response = "immediate" }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

@@ -38,7 +38,7 @@ A kinematic body moves on a prescribed path and is not pushed back by contacts. 
 its joint an armature of 1e10, so it has no response, and holds its coordinates as written. \
 The script writes pose and velocity, then runs eval_fk so collision sees the same pose."""
 here = """\
-The paddle sweeps the ring of boxes outward (mean radius 0.32 → 0.40 m) and is not slowed."""
+The paddle sweeps the ring of boxes outward (mean radius 0.32 → 0.35 m) and is not slowed."""
 
 [[concept.consider]]
 term = "Accuracy"

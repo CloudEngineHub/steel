@@ -13,8 +13,8 @@ only worlds 1 and 3 are re-randomized, as a partial reset would, with world_mask
 worlds whose warm start is discarded. Robots with a heavy base and soft legs sink and fold; \
 the others keep standing."""
 look = [
-  "At 1 s: the heaviest, softest robots start to sink.",
-  "At 3 s: only worlds 1 and 3 change; world 1's new draw makes it fold.",
+  "At 1 s: the heaviest, softest robots start to sink; two of them fold by about 4 s.",
+  "At 3 s: only worlds 1 and 3 change; world 1 dips but stands.",
 ]
 try = [
   "Re-randomize a random half of the worlds every second.",
@@ -43,7 +43,9 @@ Notify with the matching flags after changing these model arrays so Steel refres
 derived data consistently. Some inputs are cached until notification; mass, inertia and drive \
 gains can also be picked up by periodic mass-matrix rebuilds, so their behavior without \
 notification depends on update_mass_matrix_interval."""
-here = "At 3 s: only worlds 1 and 3 change; world 1's new draw makes it fold."
+here = """\
+At 3 s only worlds 1 and 3 change: world 1 dips and stands, world 3 is unchanged, and worlds 0 \
+and 2 keep their 1 s draw and fold."""
 
 [[concept.consider]]
 term = "Cost"

@@ -12,7 +12,7 @@ short = "A double pendulum built with the ModelBuilder."
 [xpbd]
 status = "works"
 sim = { fps = 100, substeps = 10 }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [vbd]
 status = "untested"
@@ -36,13 +36,13 @@ status = "works"
 # limit rows, so iterations cost nothing; propagation_colored adds ~30 kernel launches per step for nothing here.
 sim = { fps = 100, substeps = 2 }
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "immediate" }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
 sim = { fps = 100, substeps = 2 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dvi = { bilateral_solver_type = "LLTBRCM", max_alternating_iterations = 8, bilateral_solve_interval = 8 } }
-checked = "2026-12-01, newton b1b66ad4a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

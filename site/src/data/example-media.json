@@ -1,6 +1,6 @@
 {
- "steel": "ca4295d",
- "newton": "f6fc82a8b06d036e1e6d02a61d77a2d300476e8d",
+ "steel": "64ce5a0",
+ "newton": "7ab1594b9f7f3f5e1a0c6e87c5faefd021d3c9a5",
  "gpu": "NVIDIA RTX PRO 6000 Blackwell",
  "examples": {
   "air_hockey": {

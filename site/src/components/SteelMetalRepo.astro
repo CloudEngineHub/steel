@@ -1,0 +1,8 @@
+---
+// SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
+// SPDX-License-Identifier: Apache-2.0
+/** The Steel on Metal repository: a link when STEEL_METAL_URL is set at build time, plain text otherwise. */
+const url = import.meta.env.STEEL_METAL_URL;
+---
+
+{url ? <a href={url}>skild-ai/steel-metal</a> : <span>skild-ai/steel-metal, public with this release</span>}

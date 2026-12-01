@@ -9,6 +9,7 @@ keeps the median, so drift on a shared GPU affects all options alike.
 usage: python tutorials/tools/timing.py OUT.json [group ...]
 """
 
+import gc
 import json
 import sys
 import time
@@ -137,12 +138,19 @@ class Case:
         self.contacts = self.pipeline.contacts()
         self.s0, self.s1, self.control = model.state(), model.state(), model.control()
         newton.eval_fk(model, model.joint_q, model.joint_qd, self.s0)
+        # free earlier cases first and keep the collector out of the window, so their memory
+        # cannot be released during construction and count against this solver
+        gc.collect()
         wp.synchronize()
         mem0 = wp.get_mempool_used_mem_current(wp.get_device())
-        self.solver = SolverSteel(model, **opts)
-        wp.synchronize()
-        # solver allocations at construction only; warm-up and graph capture are not counted
-        self.mem_mb = (wp.get_mempool_used_mem_current(wp.get_device()) - mem0) / 1e6
+        gc.disable()
+        try:
+            self.solver = SolverSteel(model, **opts)
+            wp.synchronize()
+            # solver allocations at construction only; warm-up and graph capture are not counted
+            self.mem_mb = (wp.get_mempool_used_mem_current(wp.get_device()) - mem0) / 1e6
+        finally:
+            gc.enable()
         for _ in range(warm_frames):
             self.frame()
         wp.synchronize()
@@ -253,18 +261,18 @@ GROUPS = {
     "warmstart": (
         stack,
         [
-            o("iterations=4", {"iterations": 4}),
+            o("iterations=4", {"iterations": 4, "nesterov_momentum": False}),
             o(
                 "iterations=4 + warm start",
-                {"iterations": 4, "contact_warmstart": True},
+                {"iterations": 4, "contact_warmstart": True, "nesterov_momentum": False},
                 {"contact_matching": "latest"},
             ),
             o(
                 "iterations=8 + warm start",
-                {"iterations": 8, "contact_warmstart": True},
+                {"iterations": 8, "contact_warmstart": True, "nesterov_momentum": False},
                 {"contact_matching": "latest"},
             ),
-            o("iterations=12"),
+            o("iterations=12", {"nesterov_momentum": False}),
         ],
     ),
     "regularization": (
