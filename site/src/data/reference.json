@@ -1,6 +1,6 @@
 {
  "source": {
-  "commit": "258adb69786ae2b84d3ac8aeb54ec0956192efaa",
+  "commit": "b1b66ad4aa24fef3cbfb2e812eaec076605d43e3",
   "file": "newton/_src/solvers/steel/solver_steel.py",
   "init_line": 2305
  },
@@ -124,7 +124,7 @@
    "units": "m or rad",
    "step": false,
    "category": "Joints and drives",
-   "doc": "<p>Distance from a finite position limit [m or rad] at which its row is created, when <code>enable_joint_limits</code> is set. <code>inf</code> creates the rows of every finite limit each step; a smaller gap creates a row only when <code>q &lt;= lower + gap</code> or <code>q &gt;= upper - gap</code>. <code>None</code> (the default) uses a speed-aware gap of <code>0.05 + 2 * dt * |v|</code> per DOF, where <code>v</code> is the joint's unconstrained velocity at the end of the step, after drives, gravity and parent motion; a DISTANCE joint uses its first DOF's gap and its anchor-distance rate. Limit rows are speculative and apply no impulse while the joint cannot reach its bound within the step, so the skipped rows are no-ops unless constraint impulses in the solve, such as contacts, accelerate the joint toward the bound by more than the margin in one step. Mimic and connect rows also act inside the solve, so both mimic ends, the tree joints between the two ends of each mimic or loop closure, and every joint below them always have their rows. Joints above a closure's common ancestor carry both ends and stay gated, which can miss a passive limited mount under opposed mimics. With <code>drive_mode=\"rows\"</code> the drives act inside the solve too, so <code>None</code> creates every limit row, as <code>inf</code> does. A bound at or beyond <code>MAXVAL</code>, the builder's unlimited default (<code>+/-1e10</code>), has no row. The constructor warns when the finite limits alone exceed the capacity. The value is validated even when joint limits are disabled.</p>",
+   "doc": "<p>Distance from a finite position limit [m or rad] at which its row is created, when <code>enable_joint_limits</code> is set. <code>inf</code> creates the rows of every finite limit each step; a smaller gap creates a row only when <code>q &lt;= lower + gap</code> or <code>q &gt;= upper - gap</code>. <code>None</code> (the default) uses a speed-aware gap of <code>0.05 + 2 * dt * |v|</code> per DOF, where <code>v</code> is the joint's unconstrained velocity at the end of the step, after drives, gravity and parent motion. DISTANCE joint rows use the gap without the speed term, 0.05 under <code>None</code>. Limit rows are speculative and apply no impulse while the joint cannot reach its bound within the step, so the skipped rows are no-ops unless constraint impulses in the solve, such as contacts, accelerate the joint toward the bound by more than the margin in one step. Mimic and connect rows also act inside the solve, so both mimic ends, the tree joints between the two ends of each mimic or loop closure, and every joint below them always have their rows. Joints above a closure's common ancestor carry both ends and stay gated, which can miss a passive limited mount under opposed mimics. With <code>drive_mode=\"rows\"</code> the drives act inside the solve too, so <code>None</code> creates every limit row, as <code>inf</code> does. A bound at or beyond <code>MAXVAL</code>, the builder's unlimited default (<code>+/-1e10</code>), has no row. The constructor warns when the finite limits alone exceed the capacity. The value is validated even when joint limits are disabled.</p>",
    "when": "A fixed gap such as 0.1 builds limit rows only near a limit and is often faster than the speed-aware default. Keep it above 2 * max|qd| * dt.",
    "available": {
     "Newton 1.8.0": true,
@@ -900,7 +900,7 @@
    "units": "m",
    "step": false,
    "category": "Contacts and friction",
-   "doc": "<p>Experimental torsional coefficient [m] for every free-body contact, replacing the shapes' friction-mode gate and <code>shape_material_mu_torsional</code> for that coefficient only; <code>None</code> keeps the shape data. Meant for sweeps that cannot edit shape data. Construction-only.</p>",
+   "doc": "<p>Experimental torsional coefficient [m] for every free-body contact, replacing the shapes' friction-mode gate and <code>shape_material_mu_torsional</code> for that coefficient only, times <code>contact_friction_scale</code>; <code>None</code> keeps the shape data. Meant for sweeps that cannot edit shape data. Construction-only.</p>",
    "when": "Sweeps over spin friction of free bodies without editing shapes.",
    "available": {
     "Newton 1.8.0": false,
@@ -916,7 +916,7 @@
    "units": "m",
    "step": false,
    "category": "Contacts and friction",
-   "doc": "<p>Experimental rolling coefficient [m] for every free-body contact, replacing the shapes' friction-mode gate and <code>shape_material_mu_rolling</code> for that coefficient only; <code>None</code> keeps the shape data. Construction-only.</p>",
+   "doc": "<p>Experimental rolling coefficient [m] for every free-body contact, replacing the shapes' friction-mode gate and <code>shape_material_mu_rolling</code> for that coefficient only, times <code>contact_friction_scale</code>; <code>None</code> keeps the shape data. Construction-only.</p>",
    "when": "Sweeps over rolling friction of free bodies without editing shapes.",
    "available": {
     "Newton 1.8.0": false,
