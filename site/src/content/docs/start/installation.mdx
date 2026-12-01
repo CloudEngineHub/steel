@@ -17,7 +17,7 @@ Why the branch: it carries Steel fixes and features days to weeks before they ar
 pip install "newton[examples] @ git+https://github.com/skild-ai/newton.git@4a09e805b7"
 ```
 
-To use only released features, install Newton 1.8.0 from PyPI with `pip install "newton[examples]==1.8.0"`. Newton 1.8.0 requires Python 3.10 or newer and the integration branch Python 3.11 or newer; both need `warp-lang` 1.17 or newer, and an NVIDIA GPU with CUDA for the fast paths and graph capture. The `examples` extra installs what the bundled examples and viewers need; the solver itself needs only Warp.
+To use only released features, install Newton 1.8.0 from PyPI with `pip install "newton[examples]==1.8.0"`. Newton 1.8.0 requires Python 3.10 or newer and `warp-lang` 1.17 or newer. The integration branch requires Python 3.11 or newer and `warp-lang` 1.19 or newer, which dropped CUDA 12: with the standard Warp wheels its GPU paths need an NVIDIA Turing or newer GPU (compute capability 7.5) and an R580 or newer driver, and older setups run on the CPU. Both need an NVIDIA GPU with CUDA for the fast paths and graph capture. The `examples` extra installs what the bundled examples and viewers need; the solver itself needs only Warp.
 
 From a clone, for development:
 
