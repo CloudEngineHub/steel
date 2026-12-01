@@ -40,7 +40,7 @@ status = "untested"
 status = "works"
 # 1 substep x 4 iterations, immediate response: fastest setting with peak and mean penetration below XPBD's at 10
 # substeps (0.77/0.13 mm vs 3.19/0.18 mm); 3 iterations raise the mean to XPBD's. The four feet of each quadruped
-# overflow the default 32 articulation rows per world (every world flags constraint_overflow), so 128. The URDF has no
+# overflow 32 articulation rows per world (every world flags constraint_overflow), so 128. The URDF has no
 # finite joint limits, so enable_joint_limits stays off.
 sim = { fps = 100, substeps = 1 }
 model = { default_joint_cfg = { target_ke = 2000.0, target_kd = 1.0 }, default_shape_cfg = { mu = 1.0 } }

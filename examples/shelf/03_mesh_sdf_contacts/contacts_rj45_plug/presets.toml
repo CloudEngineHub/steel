@@ -47,7 +47,7 @@ status = "untested"
 [steel_vbd]
 status = "works"
 # Steel owns the plug (D6) and the latch (revolute with its spring and limits), VBD the cable rod; plug and latch proxy
-# into VBD for cable contact. The mesh contacts need far more than the default 32 articulation rows; 512 is about
+# into VBD for cable contact. The mesh contacts need far more than 32 articulation rows; 512 is about
 # twice the measured peak. At 6 iterations the cable drifts off within a 10 s run.
 sim = { fps = 60, substeps = 6 }
 solver = { coupling_mode = "lagged", proxy_iterations = 1, mass_scale = 1.0 }

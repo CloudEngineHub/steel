@@ -37,7 +37,7 @@ reason = "the fingertips use Steel's steel:min_torsional_patch_radius shape attr
 [steel]
 status = "works"
 # articulation_constraint_max 64: without the gap gate below, the fingers' contact, friction and torsion rows need
-# 42 dense rows; at the default 32 Steel dropped 11 every step and the gold bar swung down like the grey one. With
+# 42 dense rows; at 32 rows Steel dropped 11 every step and the gold bar swung down like the grey one. With
 # the 5 mm gate the gold bar also holds level at 16 and 32 rows (newton f6fc82a8b); 64 stays as headroom.
 # 4 substeps x 8 iterations: the gold bar stays level, the grey one swings and loses energy as at 16 x 50
 # (its centre returns to 78, 76, 74 mm above the bottom in the first seconds; 16 x 50: 78, 77, 76). 2 substeps

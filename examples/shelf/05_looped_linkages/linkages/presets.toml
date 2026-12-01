@@ -36,7 +36,7 @@ status = "works"
 # their 0.8 rad swing and 1.037 s period, the copies hold -1 and 0.5 exactly, the crank turns at 2.0 rad/s and the
 # loop stays closed within 0.45 mm, as a 16 x 48 run (0.0 mm); 4 iterations open it to 1 mm.
 # The joints have no finite limits, so limit rows are off. A 2 cm contact gap (Newton's default 10 cm) drops the
-# speculative contacts between the pendulums 8 cm apart, which overflowed the 32 dense rows at the default gap.
+# speculative contacts between the pendulums 8 cm apart, which overflowed 32 dense rows at the default gap.
 sim = { fps = 60, substeps = 1 }
 solver = { solve_mode = "matrix_free", iterations = 6, articulated_contact_response = "immediate", enable_joint_limits = false }
 model = { rigid_gap = 0.02 }

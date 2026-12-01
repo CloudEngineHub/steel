@@ -56,7 +56,7 @@ status = "works"
 # the MuJoCo pairing at 10 substeps (1.19 vs 1.20 mm from the target, peak penetration 1.6 vs 2.3 mm). It also steps
 # the cable with VBD 4 times a frame instead of 10; at the same 10 substeps Steel is ~1 ms slower than MuJoCo
 # (19.1 vs 18.1 ms), and at 3 substeps the peak penetration doubles. Joint limits are enforced;
-# joint_limit_activation_gap = 0.1 rad adds a limit row only near its limit; at the default 32 rows contacts drop.
+# joint_limit_activation_gap = 0.1 rad adds a limit row only near its limit; at 32 rows contacts drop.
 sim = { fps = 60, substeps = 4 }
 solver = { coupling_mode = "lagged", proxy_iterations = 1, mass_scale = 1.0 }
 entries.steel.solver = { solve_mode = "matrix_free", iterations = 12, enable_joint_limits = true, joint_limit_activation_gap = 0.1, articulation_constraint_max = 64 }
