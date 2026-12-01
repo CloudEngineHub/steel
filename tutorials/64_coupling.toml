@@ -12,8 +12,8 @@ six-link chain and a stack of six boxes, and XPBD owns a cloth fixed along two e
 sees each Steel body as a proxy body with Steel's effective mass, and the contact impulses it \
 computes are fed back to Steel. The comparison run lets XPBD simulate everything."""
 look = [
-  "Both runs drop the boxes and the chain into the cloth, which sags about 30 cm and holds them.",
-  "Steel's chain joints stay exact (largest anchor gap 0.00006 mm); XPBD's joints open by up to 0.08 mm.",
+  "Both runs drop the boxes and the chain into the cloth, which sags up to about 30 cm and holds them.",
+  "Steel's chain joints stay exact (largest anchor gap 0.00006 mm); XPBD's joints open by up to 0.01 mm.",
   "The stack beside the cloth rests within 0.1 mm in both runs.",
 ]
 try = [
@@ -58,14 +58,16 @@ these rigid bodies well."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-Two solves per step plus the exchange: 14.6 vs 9.7 ms per eager step with XPBD alone (one \
+Two solves per step plus the exchange: 14.8 vs 9.8 ms per eager step with XPBD alone (one \
 world, printed by the script)."""
 
 [[concept.consider]]
 term = "Accuracy"
 text = """\
-Feedback lags by one solve, so stiff contact between the two sides can need smaller steps or \
-more proxy iterations."""
+Feedback lags by one solve, so stiff contact between the two sides needs small steps or more \
+proxy iterations. The scene steps at 1/1920 s: at 1/960 s the coupled exchange launched a box \
+landing on the cloth (a lone box rebounded 0.25 m and left the cloth), while XPBD alone kept \
+it."""
 
 [[concept.consider]]
 term = "Interactions"

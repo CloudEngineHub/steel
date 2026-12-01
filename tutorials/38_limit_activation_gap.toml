@@ -12,8 +12,8 @@ joint_limit_activation_gap decides how close to a bound a joint gets a limit row
 is speed-aware: a row appears within 0.05 + 2·h·|v| of a bound. inf makes rows for every \
 finite limit every step; 0 makes them only once a joint is already past its bound."""
 look = [
-  "Default and inf hold the lower joints to the same worst overshoot (2.12° vs 2.11°), but the default needs 11 limit rows at most and inf 24.",
-  "gap=0 creates rows too late: the worst overshoot grows to 14.4°, in the first steps.",
+  "Default and inf hold the lower joints to the same worst overshoot (3.33° vs 3.32°), but the default needs 12 limit rows at most and inf 24.",
+  "gap=0 creates rows too late: the worst overshoot grows to 5.2°.",
 ]
 try = [
   "Add contacts that push the joints toward their bounds and compare None with inf.",
@@ -45,14 +45,15 @@ the joint would cross the bound within the step. A row for a joint far from its 
 therefore does nothing but cost a row. The speed-aware gap skips those rows and keeps the ones \
 a joint can reach this step."""
 here = """\
-The default needs under half the rows of inf (11 vs 24) with the same overshoot; gap=0 \
-overshoots 14.4° instead of 2.1°. With nesterov_momentum=False the overshoots were 3.3° and \
-5.2° (separate run)."""
+The default needs half the rows of inf (12 vs 24) with the same overshoot; gap=0 overshoots \
+5.2° instead of 3.3°. The runs use plain sweeps (nesterov_momentum=False) so the overshoot \
+measures when a row appears; with the CUDA momentum default, the default and inf overshoot 2.1° \
+and gap=0 14.4° (separate run)."""
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-Fewer rows: 0.27 vs 0.34 ms per step at 1024 worlds (22%), 0.24 vs 0.28 ms in one world."""
+Fewer rows: 0.26 vs 0.32 ms per step at 1024 worlds (20%), 0.23 vs 0.27 ms in one world."""
 
 [[concept.consider]]
 term = "Failure modes"
@@ -76,6 +77,6 @@ group = "limit_gap"
 scene = "Scene: the twelve-link limited chain in each world."
 
 [timing.notes]
-"gap=None (default)" = "worst overshoot 2.12°, 11 rows"
-"gap=inf" = "2.11°, 24 rows"
-"gap=0" = "14.4°, 11 rows"
+"gap=None (default)" = "worst overshoot 3.33°, 12 rows"
+"gap=inf" = "3.32°, 24 rows"
+"gap=0" = "5.21°, 11 rows"
