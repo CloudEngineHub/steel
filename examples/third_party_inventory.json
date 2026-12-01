@@ -1152,10 +1152,10 @@
   },
   "warp_example_assets": {
     "dependency": "warp-lang",
-    "locked_version": "1.18.0",
-    "revision": "f2eaed82d8d03b37bf1014cc975954067fefcf16",
+    "locked_version": "1.19.0",
+    "revision": "dca5011a3fd9857756ccd9824c637ca6f8b436d6",
     "license": "Apache-2.0 under the Warp repository license; no separate square_cloth asset license listed",
-    "source_license": "https://github.com/NVIDIA/warp/blob/f2eaed82d8d03b37bf1014cc975954067fefcf16/LICENSE.md",
+    "source_license": "https://github.com/NVIDIA/warp/blob/dca5011a3fd9857756ccd9824c637ca6f8b436d6/LICENSE.md",
     "source_license_sha256": "47107323a174bfffeaffdc5b778152c3f9bdf66b2ecec4229542480d5937bcf9",
     "files": [
       {
