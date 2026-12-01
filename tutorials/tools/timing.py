@@ -236,11 +236,11 @@ GROUPS = {
     "nesterov": (
         stack,
         [
-            o("iterations=6", {"iterations": 6}),
-            o("iterations=6 + Nesterov", {"iterations": 6, "nesterov_momentum": True}),
-            o("iterations=12"),
-            o("iterations=12 + Nesterov", {"nesterov_momentum": True}),
-            o("iterations=24", {"iterations": 24}),
+            o("iterations=6, momentum off", {"iterations": 6, "nesterov_momentum": False}),
+            o("iterations=6, momentum on", {"iterations": 6, "nesterov_momentum": True}),
+            o("iterations=12, momentum off", {"nesterov_momentum": False}),
+            o("iterations=12 (default, momentum on)"),
+            o("iterations=24, momentum off", {"iterations": 24, "nesterov_momentum": False}),
         ],
     ),
     "substeps": (
