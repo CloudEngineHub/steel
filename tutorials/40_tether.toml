@@ -6,27 +6,30 @@
 id = "tether"
 title = "Tethers and distance joints"
 about = """\
-A 0.4 m tether two ways, both started 0.32 m from the anchor. A DISTANCE root joint with \
-max_distance=0.4 is simulated by Steel as a free joint: its distance limits are not enforced, \
-even with enable_joint_limits=True, so the weight falls to the floor. A massless swivel on a \
-ball joint plus a prismatic slider limited to [0, 0.4] m, with enable_joint_limits=True, holds \
-the range. add_joint_distance leaves joint_q at zero, which would put the weight on the anchor, \
-so the script sets the joint's position coordinates to the start offset."""
+A 0.4 m tether three ways, all started 0.32 m from the anchor. A DISTANCE root joint with \
+max_distance=0.4 moves like a free joint without joint limits, so the weight falls to the floor. \
+With enable_joint_limits=True Steel bounds the distance between the joint's anchors, and the \
+weight swings on a 0.4 m radius. A massless swivel on a ball joint plus a prismatic slider limited \
+to [0, 0.4] m does the same in joints Steel limits anywhere in a tree. add_joint_distance leaves \
+joint_q at zero, which would put the weight on the anchor, so the script sets the joint's position \
+coordinates to the start offset."""
 look = [
-  "DISTANCE joint: the weight ends 1.0 m from the anchor, on the floor.",
+  "DISTANCE joint, limits off: the weight ends 1.0 m from the anchor, on the floor.",
+  "DISTANCE joint with limits: the weight swings and stays within MAXD_TODO m.",
   "Ball + slider: the weight swings and never exceeds 0.400 m.",
 ]
 try = [
-  "Let the slider go slack by starting the weight at 0.2 m.",
-  "Add a second tethered weight hanging from the first.",
+  "Let the tether go slack by starting the weight at 0.2 m.",
+  "Hang a second weight from the first: a DISTANCE joint below the root raises, the ball and slider work.",
 ]
 spacing = [0, 0.9, 0]
 
 [param]
-name = "add_joint_ball + add_joint_prismatic(limit_lower=-L, limit_upper=0)"
+name = "add_joint_distance(max_distance=L) with enable_joint_limits=True"
 text = """\
-A swivel and a slider with a joint limit; give both a small armature, since the swivel is \
-massless."""
+On a joint that roots its articulation, a positive min_distance and a non-negative max_distance \
+are unilateral rows on the anchor distance; a zero max_distance holds the anchors together. \
+Elsewhere in a tree, use a ball joint and a limited slider, with a small armature on both."""
 
 [metric]
 key = "distance_m"
@@ -37,31 +40,28 @@ multi = ["distance_m", "limit_m"]
 [concept]
 name = "Tethers in reduced coordinates"
 what = """\
-A tether is a one-sided distance limit. Steel accepts DISTANCE joints only as root joints and \
-treats them like free joints, without the distance limit. In reduced coordinates the same \
-constraint is a swivel plus a slider whose joint limit becomes a unilateral row."""
+A tether is a one-sided distance limit. On a root DISTANCE joint Steel builds it as a row on the \
+anchor distance along the predicted end-of-step separation. Deeper in a tree the same constraint \
+is a swivel plus a slider whose joint limit becomes a unilateral row."""
 here = """\
-The DISTANCE weight falls to 1.0 m from the anchor; the swivel-and-slider weight stays at or \
-inside 0.4 m."""
+Without limits the DISTANCE weight falls to 1.0 m from the anchor; with them it stays within \
+MAXD_TODO m, and the swivel-and-slider weight within 0.4 m."""
 
 [[concept.consider]]
 term = "Cost"
-text = "Two joints and one limit row per tether."
+text = "One row per active bound, six for a zero max_distance; two joints and one limit row for the swivel and slider."
 
 [[concept.consider]]
 term = "Failure modes"
-text = "A massless swivel needs armature, or its DOFs have no inertia."
+text = """\
+With the child's center of mass away from its anchor, or bodies below the root, the anchor can \
+pass a bound by an amount a shorter step reduces. A massless swivel needs armature, or its DOFs \
+have no inertia."""
 
 [[concept.consider]]
 term = "Interactions"
-text = "Needs enable_joint_limits=True; slack tethers impose nothing."
+text = "Needs enable_joint_limits=True; slack tethers impose nothing. A DISTANCE joint below the root raises with limits on."
 
 [[concept.consider]]
 term = "Use it when"
-text = """\
-Cables, leashes and safety tethers in Steel. For DISTANCE joints with limits, use SolverXPBD \
-until the change below lands."""
-
-[[in_review]]
-pr = 23
-text = "Enforces min_distance and max_distance with enable_joint_limits=True on DISTANCE joints that root their articulation, and raises for limited DISTANCE joints elsewhere."
+text = "Cables, leashes and safety tethers in Steel: a DISTANCE joint for a free weight on a tether, the swivel and slider inside a robot."
