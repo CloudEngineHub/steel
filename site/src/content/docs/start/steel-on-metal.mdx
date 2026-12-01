@@ -24,7 +24,7 @@ Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and on the CPU
 ## Requirements
 
 - A Mac with Apple silicon, macOS 14 or later.
-- Xcode or the Swift command-line tools. The package declares Swift tools version 5.10.
+- Xcode 16 or later, or its command-line tools (Swift 6 and the macOS 15 SDK). The package declares Swift tools version 5.10 and uses the Swift 5 language mode.
 - For Python: Python 3.10 or newer and NumPy 1.24 or newer; MLX 0.32 or newer for the MLX views.
 
 ## Install and a first run
@@ -36,7 +36,7 @@ Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and on the CPU
 - **Solver.** Reduced-coordinate articulations with Steel's options. The serial solve gives each world one SIMD group that sweeps its rows in order, for large batches of small worlds. The colored solve works on contacts of the same color in parallel within a world. The serial solve takes the `immediate` or `propagation` articulated contact response; the colored solve uses propagation. The serial solve also takes Nesterov momentum. A CPU reference solver checks the GPU paths.
 - **Joints.** Fixed, free, ball, prismatic, revolute and D6, with limits, velocity limits, augmented and row drives, passive springs, damping, armature, joint friction, mimic rows, and BALL, REVOLUTE and FIXED loop closures.
 - **Contacts.** Friction patches and anchors; the fixed-normal, bisection, De Saxcé and Coulomb-Newton friction updates; torsional and rolling friction, adhesion, restitution, warm start, material combine modes and island sleeping.
-- **Shapes and collision.** Spheres, boxes, capsules, cylinders, cones, ellipsoids, convex hulls and compounds, infinite planes and finite sheets, with the narrow phase on the GPU inside the step loop. Triangle meshes collide through a signed distance field cooked from the mesh, with contact generation and reduction modeled on Newton's, in both solve modes. A mesh gets a distance field when it is built in Swift or loaded from USD text with `steel:sdfResolution`; meshes in URDF, MJCF and exported Newton scenes collide as their convex hulls.
+- **Shapes and collision.** Spheres, boxes, capsules, cylinders, cones, ellipsoids, convex hulls and compounds, infinite planes and finite sheets, with the narrow phase on the GPU inside the step loop. Triangle meshes collide through a signed distance field cooked from the mesh, with contact generation and reduction modeled on Newton's, in both solve modes. A mesh gets a distance field when it is added in Swift as `SceneDescription.Geometry.meshSDF` or loaded from USD text with `steel:sdfResolution`; meshes in URDF, MJCF and exported Newton scenes collide as their convex hulls.
 - **Scenes.** URDF, MJCF and a subset of USD text (`.usda`) load natively, and each import reports what it ignored or approximated. Newton scenes exported to a folder load too.
 - **Python.** `steel_metal` (`Model`, `Sim`, `load`) over a C library: masked reset, branching one world into many, snapshots that replay bitwise, a per-world failure policy, pipelined `step(wait=False)`, and per-world masses, frictions and drive gains for domain randomization.
 - **Swift.** The `Utils`, `Geometry`, `Scene`, `Collision`, `Solver` and `Assets` libraries, with `SteelMetalSolver(model:options: .newtonSteel)` in `Solver`.
