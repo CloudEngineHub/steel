@@ -2,29 +2,52 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * The tutorial replay: loads tutorials/recordings/<id>.json, rebuilds every recorded variant's shapes,
- * plays the body poses back with a scrubber, and draws the metric charts with a playhead.
+ * The replay: loads a recording (tutorials/recordings/<id>.json, or a gzip pack written by scripts/nist_replay.py),
+ * rebuilds every recorded variant's shapes, plays the body poses back with a scrubber in one or more panes, and
+ * draws the metric charts with a playhead. A pane can follow a body and show the recorded contacts.
  */
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { THREE, css, checkerTexture, onThemeChange, skyTexture, studioLights, studioRenderer } from '../stage3d';
 import { esc } from '../dom';
 
-interface Shape { b: number; t: number; s: number[]; x: number[]; v?: number[]; i?: number[] }
+interface Shape { b: number; t: number; s: number[]; x: number[]; v?: number[]; i?: number[]; m?: number; c?: string }
+interface PackedMesh { v: Int16Array; vq: number; vo: number[]; i: Uint16Array | Uint32Array }
 interface Particles { count: number; frames: string; radius: number; tris: number[] | null; X?: Float32Array }
+/** Per frame a count, then that many points and forces; `kind` (0 contact, 1 torsion, 2 rolling) is optional. */
+interface Contacts { fps: number; count: Uint16Array; p: Int16Array; f: Int16Array; kind?: Uint8Array; pos_q: number; force_q: number; start?: Uint32Array }
+interface PackedPoses { enc: 'dq16'; pos_q: number; data: Int16Array }
 interface Variant {
 	label: string; fps: number; ghost?: boolean; slot?: number | null; scene?: string | null; bodies: number; frames: number;
-	poses: string; shapes: Shape[]; metric: Record<string, number | null>[]; awake?: number[][] | null; particles?: Particles | null;
+	poses: string | PackedPoses; shapes: Shape[]; metric: Record<string, number | null>[]; awake?: number[][] | null; particles?: Particles | null;
+	names?: string[]; contacts?: Contacts | null; notes?: { t: number; text: string }[];
 	P?: Float32Array; U?: Uint32Array;
 }
 interface Chart { key?: string; label: string; unit?: string; multi?: string[]; alt?: { key: string; label: string; unit?: string }; log?: boolean; scene?: string }
-export interface ReplayMeta { metric?: Chart & { charts?: Chart[] }; spacing?: number[]; fit?: string; speed?: number }
-interface Doc extends ReplayMeta { variants: Variant[] }
+/** Contact drawing: arrows reach `length` m at `clamp` N (default: the 95th percentile force) and stop growing there. */
+interface ContactStyle { length?: number; clamp?: number; radius?: number }
+export interface ReplayMeta { metric?: Chart & { charts?: Chart[] }; spacing?: number[]; fit?: string; speed?: number; contacts?: ContactStyle }
+/** One pane, seen from `dir` at `distance` m; `follow` tracks `offset` (body frame) on a body with a smoothed camera. */
+export interface ReplayView {
+	label?: string;
+	dir?: number[];
+	distance?: number;
+	contacts?: boolean;
+	follow?: { variant?: number; body: string | number; offset?: number[]; smooth?: number };
+}
+interface Doc extends ReplayMeta { variants: Variant[]; meshes?: PackedMesh[] }
 interface Live {
 	v: Variant; root: THREE.Group; bodies: THREE.Group[]; bodyMats: Record<number, [THREE.MeshStandardMaterial | THREE.MeshBasicMaterial, THREE.Color][]>;
 	col: string; sleepCol: THREE.Color; slot: number; cloth: THREE.Mesh | THREE.Points | null; pair?: Live;
+	marks?: { dots: THREE.InstancedMesh; shafts: THREE.InstancedMesh; heads: THREE.InstancedMesh; frame: number };
+}
+interface Pane {
+	el: HTMLElement; view: ReplayView; camera: THREE.PerspectiveCamera; controls: OrbitControls; contacts: boolean;
+	note: HTMLElement | null; smoothed: THREE.Vector3 | null;
 }
 
 const VCOL = () => [css('--series-1'), css('--series-2'), css('--series-3'), css('--series-4')];
+const CONTACT_LAYER = 1;
 
 function decode(b64: string): Float32Array {
 	const bin = atob(b64);
@@ -33,9 +56,59 @@ function decode(b64: string): Float32Array {
 	return new Float32Array(buf.buffer);
 }
 
+/** A JSON recording, or a pack: gzip of u32 header length, header JSON, padding, payload that {o, n, t} refs point into. */
+async function load(src: string): Promise<Doc> {
+	const r = await fetch(src);
+	if (!r.ok) throw new Error(`HTTP ${r.status}`);
+	if (!/\.bin$/.test(new URL(src, location.href).pathname)) return r.json();
+	let bytes = new Uint8Array(await r.arrayBuffer());
+	// A host may already have undone the gzip through Content-Encoding.
+	if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+		bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+	}
+	const n = new DataView(bytes.buffer).getUint32(0, true);
+	const base = 4 + n;
+	const types = { i16: Int16Array, u16: Uint16Array, u32: Uint32Array, f32: Float32Array, u8: Uint8Array };
+	return JSON.parse(new TextDecoder().decode(bytes.subarray(4, base)), (_, x) =>
+		x && typeof x === 'object' && typeof x.o === 'number' && typeof x.t === 'string' ? new types[x.t as keyof typeof types](bytes.buffer, base + x.o, x.n) : x,
+	);
+}
+
+/** Int16 time deltas, channels (body, x y z qx qy qz qw) by frame, to float poses [frame, body, 7]. */
+function decodeDeltas(p: PackedPoses, B: number, F: number): Float32Array {
+	const out = new Float32Array(F * B * 7);
+	for (let b = 0; b < B; b++) {
+		for (let c = 0; c < 7; c++) {
+			const row = p.data.subarray((b * 7 + c) * F, (b * 7 + c + 1) * F);
+			const scale = c < 3 ? p.pos_q : 1 / 32767;
+			let acc = 0;
+			for (let f = 0; f < F; f++) {
+				acc = ((acc + row[f] + 32768) & 0xffff) - 32768;
+				out[(f * B + b) * 7 + c] = acc * scale;
+			}
+		}
+	}
+	for (let i = 0; i < F * B; i++) {
+		const k = i * 7 + 3;
+		const n = Math.hypot(out[k], out[k + 1], out[k + 2], out[k + 3]) || 1;
+		for (let c = 0; c < 4; c++) out[k + c] /= n;
+	}
+	return out;
+}
+
 // Newton GeoType ids.
-function geomFor(sh: Shape): THREE.BufferGeometry | null {
+function geomFor(sh: Shape, meshes?: PackedMesh[]): THREE.BufferGeometry | null {
 	const s = sh.s;
+	if (sh.m !== undefined && meshes) {
+		const m = meshes[sh.m];
+		const pos = new Float32Array(m.v.length);
+		for (let k = 0; k < m.v.length; k++) pos[k] = m.v[k] * m.vq + m.vo[k % 3];
+		const g = new THREE.BufferGeometry();
+		g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+		g.setIndex(new THREE.BufferAttribute(m.i, 1));
+		// Decimated meshes read better smooth, with hard edges kept above 35 degrees.
+		return toCreasedNormals(g, (35 * Math.PI) / 180);
+	}
 	switch (sh.t) {
 		case 3: return new THREE.SphereGeometry(s[0], 32, 20);
 		case 4: { const g = new THREE.CapsuleGeometry(s[0], 2 * s[1], 8, 20); g.rotateX(Math.PI / 2); return g; }
@@ -67,6 +140,7 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 	const scrub = q<HTMLInputElement>('.scrub');
 	const timeEl = q('.time');
 	const meta: ReplayMeta = JSON.parse(root.dataset.meta || '{}');
+	const views: ReplayView[] = JSON.parse(root.dataset.views || '[{}]');
 
 	const renderer = studioRenderer({ preserveDrawingBuffer: true });
 	if (!renderer) {
@@ -75,33 +149,93 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 	}
 	renderer.shadowMap.enabled = true;
 	renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+	// Several panes share one shadow map per frame.
+	renderer.shadowMap.autoUpdate = false;
+	renderer.setScissorTest(true);
 	stage.insertBefore(renderer.domElement, stage.firstChild);
-	// Vertical swipes scroll the page on touch screens; sideways drags orbit.
 	const scene = new THREE.Scene();
-	const camera = new THREE.PerspectiveCamera(38, 2, 0.01, 200);
-	camera.up.set(0, 0, 1);
-	const controls = new OrbitControls(camera, renderer.domElement);
-	controls.enableDamping = true;
-	renderer.domElement.style.touchAction = 'pan-y';
+	const panes: Pane[] = [...root.querySelectorAll<HTMLElement>('.pane')].map((el, i) => {
+		const camera = new THREE.PerspectiveCamera(38, 2, 0.01, 200);
+		camera.up.set(0, 0, 1);
+		const controls = new OrbitControls(camera, el);
+		controls.enableDamping = true;
+		// Vertical swipes scroll the page on touch screens; sideways drags orbit.
+		el.style.touchAction = 'pan-y';
+		const view = views[i] || {};
+		return { el, view, camera, controls, contacts: !!view.contacts, note: el.querySelector<HTMLElement>('.pnote'), smoothed: null };
+	});
+	const camera = panes[0].camera;
+	const overview = !panes[0].view.follow;
 	const sun = studioLights(scene);
 	sun.castShadow = true;
 	sun.shadow.mapSize.set(2048, 2048);
 	let world = new THREE.Group();
 	scene.add(world);
 
+	if (root.dataset.lazy !== undefined) {
+		await new Promise<void>((resolve) => {
+			const io = new IntersectionObserver((e) => {
+				if (!e[0].isIntersecting) return;
+				io.disconnect();
+				resolve();
+			}, { rootMargin: '400px 0px' });
+			io.observe(stage);
+		});
+	}
 	let doc: Doc;
 	try {
-		const r = await fetch(root.dataset.src!);
-		if (!r.ok) throw new Error(`HTTP ${r.status}`);
-		doc = { ...meta, ...(await r.json()) };
+		status.textContent = 'Loading the recording…';
+		doc = { ...meta, ...(await load(root.dataset.src!)) };
+		status.textContent = '';
 	} catch (e) {
 		status.textContent = `The recording could not load (${(e as Error).message}). Reload the page to try again.`;
 		return;
 	}
 	doc.variants.forEach((v) => {
-		v.P = decode(v.poses);
+		v.P = typeof v.poses === 'string' ? decode(v.poses) : decodeDeltas(v.poses, v.bodies, v.frames);
 		if (v.particles) v.particles.X = decode(v.particles.frames);
+		const c = v.contacts;
+		if (c) {
+			c.start = new Uint32Array(c.count.length + 1);
+			c.count.forEach((n, k) => (c.start![k + 1] = c.start![k] + n));
+		}
 	});
+	const hasContacts = doc.variants.some((v) => v.contacts);
+	const style = { length: 0.05, radius: 0.0022, ...doc.contacts };
+	if (hasContacts && !style.clamp) {
+		const mags: number[] = [];
+		doc.variants.forEach((v) => {
+			const c = v.contacts;
+			if (!c) return;
+			for (let k = 0; k < c.f.length; k += 3) mags.push(Math.hypot(c.f[k], c.f[k + 1], c.f[k + 2]) * c.force_q);
+		});
+		mags.sort((a, b) => a - b);
+		style.clamp = Math.max(1e-3, mags[Math.floor(0.95 * (mags.length - 1))] || 1);
+	}
+	panes.forEach((P) => {
+		const btn = P.el.querySelector<HTMLButtonElement>('.ctoggle');
+		if (!btn || !hasContacts) return;
+		btn.hidden = false;
+		// Clicks reach the button instead of starting an orbit on the pane.
+		btn.addEventListener('pointerdown', (e) => e.stopPropagation());
+		btn.addEventListener('click', () => {
+			P.contacts = !P.contacts;
+			showContacts(P);
+		});
+		showContacts(P);
+	});
+	function showContacts(P: Pane) {
+		P.camera.layers.set(0);
+		if (P.contacts) P.camera.layers.enable(CONTACT_LAYER);
+		P.el.querySelector('.ctoggle')?.setAttribute('aria-pressed', String(P.contacts));
+		const key = P.el.querySelector<HTMLElement>('.ckey');
+		if (!key) return;
+		key.hidden = !P.contacts;
+		const kinds = doc.variants.some((v) => v.contacts?.kind);
+		key.innerHTML =
+			`<i style="background:${css('--fg')}"></i>point <i style="background:${css('--hot-fill')}"></i>force, full length at ${style.clamp!.toPrecision(2)} N` +
+			(kinds ? ` <i style="background:${css('--series-3')}"></i>torsion <i style="background:${css('--series-4')}"></i>rolling` : '');
+	}
 
 	let variants: Live[] = [];
 	let t = 0, T = 1, playing = true, speed = doc.speed || 1, last = performance.now();
@@ -145,6 +279,7 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 			return slot === list[list.length - 1] ? cols[1] : compare[list.indexOf(slot) % 3];
 		};
 		const diverge = doc.variants.some((x) => x.ghost);
+		const meshGeo = new Map<number, THREE.BufferGeometry>();
 		doc.variants.forEach((v, k) => {
 			const slot = slotOf(v, k);
 			// With sleep flags, awake bodies are green so blue-gray can mean asleep.
@@ -166,9 +301,11 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 				}
 				const isStatic = sh.b < 0;
 				if (v.ghost && isStatic) return;
-				const geo = geomFor(sh);
+				let geo = sh.m !== undefined ? meshGeo.get(sh.m) : undefined;
+				if (!geo) geo = geomFor(sh, doc.meshes) ?? undefined;
 				if (!geo) return;
-				const shade = isStatic ? staticCol.clone() : col.clone().offsetHSL(0, 0, ((sh.b * 0.137) % 0.08) - 0.04);
+				if (sh.m !== undefined) meshGeo.set(sh.m, geo);
+				const shade = sh.c ? new THREE.Color(sh.c) : isStatic ? staticCol.clone() : col.clone().offsetHSL(0, 0, ((sh.b * 0.137) % 0.08) - 0.04);
 				const mat = v.ghost
 					? new THREE.MeshBasicMaterial({ color: new THREE.Color(css('--fg')), wireframe: true, transparent: true, opacity: 0.55 })
 					: new THREE.MeshStandardMaterial({ color: shade, roughness: 0.45, metalness: 0.05, side: sh.t === 8 ? THREE.DoubleSide : THREE.FrontSide });
@@ -201,7 +338,7 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 				cloth.frustumCulled = false;
 				vroot.add(cloth);
 			}
-			variants.push({ v, root: vroot, bodies, bodyMats, col: '#' + new THREE.Color(key).getHexString(), sleepCol, slot, cloth });
+			variants.push({ v, root: vroot, bodies, bodyMats, col: '#' + new THREE.Color(key).getHexString(), sleepCol, slot, cloth, marks: v.contacts ? contactMarks(v.contacts, vroot) : undefined });
 		});
 		// Pair each run with its ghost rerun to show per-body divergence.
 		variants.forEach((V) => {
@@ -243,7 +380,99 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 		drawCharts();
 	}
 
+	// Instanced dots and arrows for one variant's contacts, drawn through the geometry on the contact layer only.
+	function contactMarks(c: Contacts, parent: THREE.Group): Live['marks'] {
+		let most = 1;
+		c.count.forEach((n) => (most = Math.max(most, n)));
+		// Row kinds tint the arrows per instance, which multiplies the material colour.
+		const mat = (token: string) =>
+			new THREE.MeshBasicMaterial({ color: new THREE.Color(c.kind && token === '--hot-fill' ? '#ffffff' : css(token)), depthTest: false, transparent: true, opacity: 0.9 });
+		const r = style.radius;
+		const shaft = new THREE.CylinderGeometry(r * 0.45, r * 0.45, 1, 8).translate(0, 0.5, 0);
+		const head = new THREE.ConeGeometry(r * 1.3, r * 4, 12).translate(0, -r * 2, 0);
+		const make = (g: THREE.BufferGeometry, token: string) => {
+			const m = new THREE.InstancedMesh(g, mat(token), most);
+			m.count = 0;
+			m.frustumCulled = false;
+			m.renderOrder = 10;
+			m.layers.set(CONTACT_LAYER);
+			if (c.kind) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(most * 3), 3);
+			parent.add(m);
+			return m;
+		};
+		return { dots: make(new THREE.SphereGeometry(r, 12, 8), '--fg'), shafts: make(shaft, '--hot-fill'), heads: make(head, '--hot-fill'), frame: -1 };
+	}
+
+	const mtx = new THREE.Matrix4(), quat = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+	const pos = new THREE.Vector3(), dirV = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), scl = new THREE.Vector3();
+	function drawContacts(V: Live, time: number) {
+		const c = V.v.contacts, M = V.marks;
+		if (!c || !M) return;
+		const frame = Math.min(c.count.length - 1, Math.max(0, Math.round(time * c.fps)));
+		if (frame === M.frame) return;
+		M.frame = frame;
+		const kindCol = [new THREE.Color(css('--hot-fill')), new THREE.Color(css('--series-3')), new THREE.Color(css('--series-4'))];
+		let arrows = 0;
+		const n = c.count[frame], s0 = c.start![frame];
+		for (let k = 0; k < n; k++) {
+			const i = (s0 + k) * 3;
+			pos.set(c.p[i] * c.pos_q, c.p[i + 1] * c.pos_q, c.p[i + 2] * c.pos_q);
+			M.dots.setMatrixAt(k, mtx.makeTranslation(pos));
+			dirV.set(c.f[i], c.f[i + 1], c.f[i + 2]).multiplyScalar(c.force_q);
+			const mag = dirV.length();
+			if (mag < 1e-4) continue;
+			const len = (style.length * Math.min(mag, style.clamp!)) / style.clamp!;
+			quat.setFromUnitVectors(up, dirV.normalize());
+			M.shafts.setMatrixAt(arrows, mtx.compose(pos, quat, scl.set(1, len, 1)));
+			M.heads.setMatrixAt(arrows, mtx.compose(pos.clone().addScaledVector(dirV, len), quat, one));
+			if (c.kind) {
+				const kc = kindCol[c.kind[s0 + k]] || kindCol[0];
+				M.shafts.setColorAt(arrows, kc);
+				M.heads.setColorAt(arrows, kc);
+			}
+			arrows++;
+		}
+		M.dots.count = n;
+		M.shafts.count = M.heads.count = arrows;
+		[M.dots, M.shafts, M.heads].forEach((m) => {
+			m.instanceMatrix.needsUpdate = true;
+			if (m.instanceColor) m.instanceColor.needsUpdate = true;
+		});
+	}
+
 	function fitCamera() {
+		panes.forEach((P) => (P.view.follow ? fitFollow(P) : fitOverview(P)));
+		// The lights frame the whole scene even when every pane follows a body.
+		if (!panes.some((P) => !P.view.follow)) fitOverview(null);
+	}
+
+	function fitFollow(P: Pane) {
+		P.smoothed = followPoint(P);
+		if (!P.smoothed) return;
+		const d = P.view.distance ?? 0.4;
+		const dir = new THREE.Vector3(...((P.view.dir as [number, number, number]) || [0.35, -1, 0.75])).normalize();
+		P.camera.position.copy(P.smoothed).addScaledVector(dir, d);
+		P.camera.near = d / 100;
+		P.camera.far = d * 400;
+		P.camera.updateProjectionMatrix();
+		P.controls.target.copy(P.smoothed);
+		P.controls.update();
+	}
+
+	// The followed point at the current pose, in world coordinates.
+	function followPoint(P: Pane): THREE.Vector3 | null {
+		const F = P.view.follow!;
+		const V = variants[F.variant ?? 0];
+		if (!V) return null;
+		const b = typeof F.body === 'number' ? F.body : (V.v.names || []).indexOf(F.body);
+		const g = V.bodies[b];
+		if (!g) return null;
+		g.updateWorldMatrix(true, false);
+		return new THREE.Vector3(...((F.offset as [number, number, number]) || [0, 0, 0])).applyMatrix4(g.matrixWorld);
+	}
+
+	function fitOverview(P: Pane | null) {
+		const camera = (P ?? panes[0]).camera;
 		const c = fitBox.getCenter(new THREE.Vector3());
 		const s = fitBox.getSize(new THREE.Vector3());
 		const sp = doc.spacing || [0, 0.6, 0];
@@ -252,17 +481,19 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 		const aspect = camera.aspect || 2;
 		const halfW = Math.max(0.25, width * 0.55), halfH = Math.max(0.2, Math.max(s.z, depth * 0.5) * 0.62);
 		const fovV = (camera.fov * Math.PI) / 180;
-		const dist = Math.max(halfH / Math.tan(fovV / 2), halfW / (Math.tan(fovV / 2) * aspect)) * 1.15 + depth * 0.5;
+		const dist = P?.view.distance ?? Math.max(halfH / Math.tan(fovV / 2), halfW / (Math.tan(fovV / 2) * aspect)) * 1.15 + depth * 0.5;
 		const r = Math.max(halfW, halfH);
 		// A higher view looks into containers such as the determinism bins.
 		const lift = doc.fit === 'end' ? 1.1 : 0.42;
-		const dir = (alongY ? new THREE.Vector3(-1.0, -0.2, lift) : new THREE.Vector3(0.2, -1.0, lift)).normalize();
-		camera.position.copy(c).addScaledVector(dir, dist);
-		camera.near = dist / 200;
-		camera.far = dist * 40;
-		camera.updateProjectionMatrix();
-		controls.target.copy(c);
-		controls.update();
+		const dir = (P?.view.dir ? new THREE.Vector3(...(P.view.dir as [number, number, number])) : alongY ? new THREE.Vector3(-1.0, -0.2, lift) : new THREE.Vector3(0.2, -1.0, lift)).normalize();
+		if (P) {
+			camera.position.copy(c).addScaledVector(dir, dist);
+			camera.near = dist / 200;
+			camera.far = dist * 40;
+			camera.updateProjectionMatrix();
+			P.controls.target.copy(c);
+			P.controls.update();
+		}
 		sun.target.position.copy(c);
 		sun.position.copy(c).add(new THREE.Vector3(-0.4, -0.25, 0.85).multiplyScalar(7 * r));
 		scene.fog = new THREE.Fog(new THREE.Color(css('--stage')), dist * 6, dist * 25);
@@ -270,6 +501,8 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 		const e = r * 2.4;
 		sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = 0.1; sc.far = 20 * r + 10;
 		sc.updateProjectionMatrix();
+		// About one shadow texel of normal offset keeps large flat faces free of acne.
+		sun.shadow.normalBias = (2 * e) / sun.shadow.mapSize.x;
 	}
 
 	// Draws the poses at `time` without moving the playback clock `t`.
@@ -334,15 +567,23 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 			l.setAttribute('x1', String(x));
 			l.setAttribute('x2', String(x));
 		});
+		variants.forEach((V) => drawContacts(V, time));
+		const noteAt = (v: Variant) => (v.notes || []).filter((x) => x.t <= time + 1e-6).pop()?.text ?? '';
+		panes.forEach((P) => {
+			const k = P.view.follow?.variant ?? 0;
+			// The overview's status line already carries the first variant's notes.
+			if (P.note) P.note.textContent = overview && P !== panes[0] && k === 0 ? '' : noteAt(variants[k]?.v ?? doc.variants[0]);
+		});
 		const aw = variants.length && variants[0].v.awake ? variants[0].v : null;
 		if (aw) {
 			const m = aw.metric[Math.min(aw.metric.length - 1, Math.round(time * aw.fps))];
 			status.textContent = m ? `awake bodies: ${m.awake_bodies} of ${aw.bodies} · blue is asleep` : '';
-		} else status.textContent = '';
+		} else status.textContent = overview && variants.length && !panes[0].note ? noteAt(variants[0].v) : '';
 	}
 
 	const labels = q('.labels');
 	function buildLabels() {
+		if (!overview || panes.length > 1) return;
 		labels.innerHTML = variants
 			.map((V, i) =>
 				V.v.ghost ? '' : `<div class="vlabel" data-i="${i}"><i style="background:${V.col}"></i>${esc(V.pair ? V.v.label.replace(/, run 1$/, ' (solid A, wireframe B)') : V.v.label)}</div>`,
@@ -350,7 +591,7 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 			.join('');
 	}
 	function placeLabels() {
-		const w = stage.clientWidth, h = stage.clientHeight;
+		const w = panes[0].el.clientWidth, h = panes[0].el.clientHeight;
 		const placed: { x: number; y: number; w: number }[] = [];
 		labels.querySelectorAll<HTMLElement>('.vlabel').forEach((el) => {
 			const V = variants[+el.dataset.i!];
@@ -489,6 +730,7 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 		setPlaying(false);
 		t = (T * +scrub.value) / 1000;
 		setPose(t);
+		snapFollow();
 	});
 	const speedGroup = q('.speed');
 	const setSpeed = (s: number) => {
@@ -502,16 +744,33 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 		const b = (e.target as HTMLElement).closest('button');
 		if (b) setSpeed(+b.dataset.s!);
 	});
-	q('.recenter').addEventListener('click', () => fitCamera());
+	q('.recenter').addEventListener('click', () => {
+		world.updateMatrixWorld(true);
+		fitCamera();
+	});
 
 	const resize = () => {
 		const w = stage.clientWidth, h = stage.clientHeight;
 		if (!w || !h) return;
 		renderer.setSize(w, h, false);
-		camera.aspect = w / h;
-		camera.updateProjectionMatrix();
+		panes.forEach((P) => {
+			P.camera.aspect = P.el.clientWidth / Math.max(1, P.el.clientHeight);
+			P.camera.updateProjectionMatrix();
+		});
 	};
 	new ResizeObserver(resize).observe(stage);
+	// Jumps in time move a follow camera at once instead of gliding.
+	function snapFollow() {
+		world.updateMatrixWorld(true);
+		panes.forEach((P) => {
+			if (!P.view.follow || !P.smoothed) return;
+			const p = followPoint(P);
+			if (!p) return;
+			P.camera.position.add(p.clone().sub(P.smoothed));
+			P.smoothed.copy(p);
+			P.controls.target.copy(p);
+		});
+	}
 	let chartWidth = chartwrap.clientWidth;
 	new ResizeObserver(() => {
 		if (Math.abs(chartwrap.clientWidth - chartWidth) > 24) {
@@ -532,6 +791,7 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 		t = 0;
 		last = performance.now();
 		setPose(0);
+		snapFollow();
 		setPlaying(true);
 	}
 	// A page restored from the back/forward cache plays again from the start.
@@ -553,9 +813,29 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 			setPose(t);
 		}
 		if (visible) {
-			controls.update();
-			renderer.render(scene, camera);
-			placeLabels();
+			world.updateMatrixWorld(true);
+			const sw = stage.getBoundingClientRect();
+			renderer.shadowMap.needsUpdate = true;
+			panes.forEach((P) => {
+				if (P.view.follow && P.smoothed) {
+					const p = followPoint(P);
+					if (p) {
+						// Exponential smoothing in wall time, so the camera settles while paused.
+						const a = 1 - Math.exp(-dt / (P.view.follow.smooth ?? 0.25));
+						const step = p.sub(P.smoothed).multiplyScalar(a);
+						P.smoothed.add(step);
+						P.camera.position.add(step);
+						P.controls.target.copy(P.smoothed);
+					}
+				}
+				P.controls.update();
+				const r = P.el.getBoundingClientRect();
+				const x = r.left - sw.left, y = sw.bottom - r.bottom;
+				renderer.setViewport(x, y, r.width, r.height);
+				renderer.setScissor(x, y, r.width, r.height);
+				renderer.render(scene, P.camera);
+			});
+			if (overview) placeLabels();
 		}
 		requestAnimationFrame(tick);
 	}
