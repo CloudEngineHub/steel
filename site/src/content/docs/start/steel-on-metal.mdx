@@ -33,10 +33,10 @@ Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and on the CPU
 
 ## What it supports
 
-- **Solver.** Reduced-coordinate articulations with Steel's options. The serial solve gives each world one SIMD group that sweeps its rows in order, for large batches of small worlds. The colored solve works on contacts of the same color in parallel within a world. The serial solve takes the `immediate` or `propagation` articulated contact response; the colored solve uses propagation. The serial solve also takes Nesterov momentum. A CPU reference solver checks the GPU paths.
+- **Solver.** Reduced-coordinate articulations with Steel's options. The serial solve gives each world one SIMD group that sweeps its rows in order, for large batches of small worlds. The colored solve works on contacts of the same color in parallel within a world. The serial solve takes the `immediate` or `propagation` articulated contact response; the colored solve uses propagation. Nesterov momentum works with the serial `immediate` solve and the colored solve. A CPU reference solver checks the GPU paths.
 - **Joints.** Fixed, free, ball, prismatic, revolute and D6, with limits, velocity limits, augmented and row drives, passive springs, damping, armature, joint friction, mimic rows, and BALL, REVOLUTE and FIXED loop closures.
 - **Contacts.** Friction patches and anchors; the fixed-normal, bisection, De Saxcé and Coulomb-Newton friction updates; torsional and rolling friction, adhesion, restitution, warm start, material combine modes and island sleeping.
-- **Shapes and collision.** Spheres, boxes, capsules, cylinders, cones, ellipsoids, convex hulls and compounds, infinite planes and finite sheets, with the narrow phase on the GPU inside the step loop. Triangle meshes collide through a signed distance field cooked from the mesh, with contact generation and reduction modeled on Newton's, in both solve modes. A mesh gets a distance field when it is added in Swift as `SceneDescription.Geometry.meshSDF` or loaded from USD text with `steel:sdfResolution`; meshes in URDF, MJCF and exported Newton scenes collide as their convex hulls.
+- **Shapes and collision.** Spheres, boxes, capsules, cylinders, cones, ellipsoids, convex hulls and compounds, infinite planes and finite sheets, with the narrow phase on the GPU inside the step loop. Triangle meshes collide through a signed distance field cooked from the mesh, with contact generation and reduction modeled on Newton's, in both solve modes. A mesh gets a distance field when it is added in Swift as `SceneDescription.Geometry.meshSDF` or loaded from USD text with `steel:sdfResolution`; meshes in URDF and MJCF collide as their convex hulls.
 - **Scenes.** URDF, MJCF and a subset of USD text (`.usda`) load natively, and each import reports what it ignored or approximated. Newton scenes exported to a folder load too.
 - **Python.** `steel_metal` (`Model`, `Sim`, `load`) over a C library: masked reset, branching one world into many, snapshots that replay bitwise, a per-world failure policy, pipelined `step(wait=False)`, and per-world masses, frictions and drive gains for domain randomization.
 - **Swift.** The `Utils`, `Geometry`, `Scene`, `Collision`, `Solver` and `Assets` libraries, with `SteelMetalSolver(model:options: .newtonSteel)` in `Solver`.
@@ -46,18 +46,18 @@ Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and on the CPU
 
 | Area | Supported | Not yet |
 |---|---|---|
-| Solver modes | Serial with `immediate` or `propagation`, colored with `propagation`; Nesterov momentum on serial | `propagation_same_articulation_rows=True` |
+| Solver modes | Serial with `immediate` or `propagation`, colored with `propagation`; Nesterov momentum on serial `immediate` and colored | `propagation_same_articulation_rows=True`; Nesterov momentum with serial `propagation` |
 | Row order | `row_schedule="interleaved"`, `propagation_color_order="contact"` | The other row schedules and color orders |
 | Joints | FIXED, FREE, BALL, PRISMATIC, REVOLUTE, D6; limits, velocity limits, augmented and row drives, passive springs and damping, armature, joint friction | DISTANCE joints; `velocity_drive_mode="active"`; `drive_stiffness_theta` |
 | Constraints | Mimic rows, BALL, REVOLUTE and FIXED loop closures, imported MuJoCo joint equalities as mimics | Bilateral pre-elimination |
 | Contacts and friction | The four friction modes, patches and anchors, torsional and rolling friction, adhesion, restitution, warm start, combine modes | Contact matching, including body-frame matching; hydroelastic contact stiffness |
-| Shapes | Primitives, convex hulls, compounds, planes; triangle meshes through a signed distance field (Swift and USD text) | Heightfield contacts; mesh contacts for meshes from URDF, MJCF and exported Newton scenes |
+| Shapes | Primitives, convex hulls, compounds, planes; triangle meshes through a signed distance field (Swift and USD text) | Heightfield contacts; mesh contacts for meshes from URDF and MJCF |
 | Sleeping | Island sleeping with `sleep_skip_constraints=True` | `sleep_skip_constraints=False` |
 | Observables | Contact forces | Parent-joint wrenches (`body_parent_f`) |
 | Importers | URDF, MJCF, USD text, exported Newton scenes | Native USD composition and binary layers; a Python importer hook can read them with `usd-core` |
 | APIs | Python with NumPy, MLX and DLPack; Swift; C | — |
 
-The options in the "not yet" column are accepted at Newton's default and rejected with any other value, and DISTANCE joints and heightfields are rejected when the model is built, so a scene that depends on them fails at build time rather than running differently. Meshes from URDF, MJCF and exported Newton scenes are the exception: they load as their convex hulls.
+The options in the "not yet" column are accepted at Newton's default and rejected with any other value, and DISTANCE joints and heightfields are rejected when the model is built, so a scene that depends on them fails at build time rather than running differently. Meshes from URDF and MJCF are the exception: they load as their convex hulls.
 
 ## Agreement with Newton
 
