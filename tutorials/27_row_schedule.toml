@@ -13,7 +13,7 @@ the order PhysX uses for grasping: internal rows, then contacts, then velocity l
 its own launch. Two scenes at 4 iterations: a hinged arm resting on its lower limit under an 8 \
 g/cm³ box, and a gripper whose fingers squeeze with effort-limited drive rows."""
 look = [
-  "Arm: interleaved and phased let the hinge sink 3.2° past its stop at first and settle 1.6° past it; contact_then_internal holds the limit exactly, but the box falls through the arm to the floor.",
+  "Arm: interleaved and phased let the hinge sink 2.5° past its stop at first and settle 1.3° past it; contact_then_internal holds the limit exactly, but the box falls through the arm to the floor.",
   "Grasp: interleaved and phased hold the box within a few millimetres through the shake; contact_then_internal drops it (258 mm of slip).",
 ]
 try = [
@@ -86,6 +86,6 @@ group = "row_schedule"
 scene = "Scene: the hinged arm on its stop under the heavy box, 4 iterations."
 
 [timing.notes]
-"row_schedule=\"interleaved\"" = "1.6° past the stop, box held"
+"row_schedule=\"interleaved\"" = "1.3° past the stop, box held"
 "row_schedule=\"contact_then_internal\"" = "limit exact, box falls through"
 "row_schedule=\"phased\"" = "same as interleaved"
