@@ -59,15 +59,6 @@ Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and on the CPU
 
 The options in the "not yet" column are accepted at Newton's default and rejected with any other value, and DISTANCE joints and heightfields are rejected when the model is built, so a scene that depends on them fails at build time rather than running differently. Meshes from URDF, MJCF and exported Newton scenes are the exception: they load as their convex hulls.
 
-## What can change between steps
-
-A few settings can be changed between steps; everything else is fixed when the simulation is built.
-
-- **Between steps:** the position iteration count (`sim.set_iterations`), gravity per world, a collider's friction and restitution (`update_shape_material`, which clears that collider's contact history), a DOF's armature, drive stiffness and damping, effort limit and dry friction (`update_joint_dof`), joint attachment frames (`update_link_frames`), and a body's mass and principal moments (`set_body_inertia`). The model edits take `world=i` for one world and otherwise edit every world. Drive targets, joint torques and body wrenches are inputs, read on every step. Edits persist through resets.
-- **Fixed at build:** the other solver settings (Baumgarte, relaxation, contact and friction gaps, warm-start decay, restitution speed, speculative scale, velocity drive mode), collider geometry and pose, prescribed bodies, body drag and speed caps, per-body gravity flags, mimic and closure parameters, joint axes, load-dependent joint friction, the center of mass and off-diagonal inertia, and adhesion, torsional and rolling coefficients. Build a new `Sim` to change them.
-
-Newton's Steel has a different list; see [CUDA graphs](/concepts/cuda-graphs/).
-
 ## Agreement with Newton
 
 The two implementations were compared on exported Newton scenes against Newton's Steel on Warp's CPU device:
