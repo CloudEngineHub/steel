@@ -191,6 +191,9 @@ def test_scene_construction_errors_are_flagged_with_the_change():
         "SLIDING_TORSIONAL_ROLLING on shapes [3]; set ShapeConfig.friction_mode": "friction mode",
         "ValueError: SolverSteel: the dense rows would hold 3,000,000,000 elements at 8,192 worlds, past the "
         "2**31 - 1 limit of their 32-bit indices (366,211 per world, so at most 5,864 worlds fit).": "split the worlds",
+        "ValueError: SolverSteel: the Cholesky mass solve of a 200-DOF articulation needs 131072 bytes of shared "
+        "memory for its tiled triangular solve, but cuda:0 exposes 101376 bytes per block; use "
+        "mass_solve='articulated_body' (kernel_overrides) for articulations this large.": "articulated-body mass solve",
     }
     for err, hint in cases.items():
         advice = recommend_stability({"build_error": err, "settings": {}})
