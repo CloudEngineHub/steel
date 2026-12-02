@@ -462,6 +462,8 @@ class Example:
         if self.record_hz == 100:
             kinds = {self.solver.ObservableKind.CONTACT_F}
             self.observables = self.solver.observables(kinds=kinds, contacts=self.contacts)
+            # Each contact's force summed over a physics step's substeps; reading forces leaves the solve unchanged.
+            self.contact_f_sum = wp.zeros(self.observables.contact_f.shape[0], dtype=wp.vec3, device=self.device)
 
     # ----- buffers -----
 
@@ -663,13 +665,15 @@ class Example:
             outputs=[self.control.joint_target_q],
         )
         self.collision_pipeline.collide(self.state_0, self.contacts, dt=self.physics_dt)
+        if self.observables is not None:
+            self.contact_f_sum.zero_()
         for i in range(self.sim_substeps):
             wp.copy(self.state_0.body_f, self.gravcomp)
-            if self.observables is not None and i == self.sim_substeps - 1:
-                self.solver.step(self.state_0, self.state_1, self.control, self.contacts, self.sim_dt,
-                                 observables=self.observables)
-            else:
-                self.solver.step(self.state_0, self.state_1, self.control, self.contacts, self.sim_dt)
+            self.solver.step(self.state_0, self.state_1, self.control, self.contacts, self.sim_dt,
+                             observables=self.observables)
+            if self.observables is not None:
+                wp.launch(_add_contact_force, dim=self.contact_f_sum.shape[0], inputs=[self.observables.contact_f],
+                          outputs=[self.contact_f_sum])
             if self.sim_substeps % 2 == 1 and i == self.sim_substeps - 1:
                 self.state_0.assign(self.state_1)
             else:
@@ -820,6 +824,12 @@ def _set_targets(
     target[robot_q[w, 8]] = grip[w]
 
 
+@wp.kernel
+def _add_contact_force(contact_f: wp.array(dtype=wp.spatial_vector), total: wp.array(dtype=wp.vec3)):
+    c = wp.tid()
+    total[c] = total[c] + wp.spatial_top(contact_f[c])
+
+
 def _mesh_sdf(builder, shape, authored, max_resolution, narrow_band_range):
     """Give a collider a texture SDF; ``authored`` replaces any SDF settings, curved primitives become meshes first."""
     geo = builder.shape_type[shape]
@@ -915,11 +925,12 @@ class Recorder:
 
     Bodies are ordered board, the 11 Franka links, the fixtures (in part order) and the ten loose parts. Pose files
     are gzip of int16 per-frame deltas, channels (body, x y z qx qy qz qw) by frame, positions in units of
-    ``pos_q`` m and quaternions times 32767. At 100 Hz each frame is a physics step and a contact file holds per
-    frame a u16 count, then i16 points [N, 3] (``pos_q`` m), i16 forces [N, 3] (``force_q`` N) and u8 body pairs.
+    ``pos_q`` m and quaternions times 32767. At 100 Hz each frame is a physics step and a contact file holds, per
+    frame and per touching body pair, a u16 count, then i16 load centres [N, 3] (``pos_q`` m), i16 net contact
+    forces [N, 3] (``force_q`` N) and u8 viewer body pairs [N, 2], the force acting on the first body of the pair.
     """
 
-    POS_Q, FORCE_Q, CONTACTS_PER_FRAME = 5e-5, 4e-3, 64
+    POS_Q, FORCE_Q = 5e-5, 4e-3
 
     def __init__(self, out_dir, example, hz):
         self.out = Path(out_dir)
@@ -965,6 +976,10 @@ class Recorder:
             self.close()
 
     def _contact_frame(self):
+        """Each touching body pair's net force over the physics step and its load centre, keyed by world and pair.
+
+        The net force sums the normal and friction forces of the pair's contacts, averaged over the substeps; the load
+        centre is the force-weighted mean of the contact midpoints."""
         ex = self.ex
         c = ex.contacts
         n = int(c.rigid_contact_count.numpy()[0])
@@ -972,13 +987,28 @@ class Recorder:
         shape_body = ex.model.shape_body.numpy()
         b0, b1 = shape_body[s0], shape_body[s1]
         body_q = ex.state_0.body_q.numpy()
-        p0 = c.rigid_contact_point0.numpy()[:n].copy()
-        moving = b0 >= 0
-        p0[moving] = body_q[b0[moving], :3] + _rotate(body_q[b0[moving], 3:], p0[moving])
-        force = ex.observables.contact_f.numpy()[:n, :3] if ex.observables is not None else np.zeros((n, 3))
+        point = 0.5 * (_to_world(body_q, b0, c.rigid_contact_point0.numpy()[:n])
+                       + _to_world(body_q, b1, c.rigid_contact_point1.numpy()[:n]))
+        force = ex.contact_f_sum.numpy()[:n] / ex.sim_substeps  # on b0
         world = ex.model.shape_world.numpy()
         w = np.where(world[s0] >= 0, world[s0], world[s1])
-        return w, p0 - ex.env_origins[np.maximum(w, 0)], force, self.viewer_body[b0], self.viewer_body[b1]
+        a, b = self.viewer_body[b0], self.viewer_body[b1]
+        # The force goes on the later body in viewer order (parts last); undrawn bodies such as the ground come first.
+        rank_a, rank_b = np.where(a == 255, -1, a), np.where(b == 255, -1, b)
+        flip = rank_a < rank_b
+        on, by = np.where(flip, b, a), np.where(flip, a, b)
+        force = np.where(flip[:, None], -force, force)
+        keep = (w >= 0) & (on != 255) & ~((on == 0) & (by == 255))
+        key = (w[keep].astype(np.int64) * 256 + on[keep]) * 256 + by[keep]
+        keys, pair = np.unique(key, return_inverse=True)
+        mag = np.linalg.norm(force[keep], axis=1)
+        net = np.zeros((len(keys), 3))
+        np.add.at(net, pair, force[keep])
+        load = np.bincount(pair, mag, len(keys))
+        centre = np.stack([np.bincount(pair, mag * point[keep][:, k], len(keys)) for k in range(3)], -1)
+        live = load >= self.FORCE_Q
+        keys = keys[live]
+        return keys, centre[live] / load[live, None] - ex.env_origins[keys >> 16], net[live]
 
     def close(self):
         if self.closed or not self.frames:
@@ -1022,6 +1052,7 @@ class Recorder:
             if self.hz == 100:
                 run["contacts"], run["contacts_n"] = self._write_contacts(e, last), None
                 run["forces"] = ex.observables is not None
+                run["contacts_per"] = "pair"
             runs[str(e)] = {self.source: {arm: run}}
             episodes.append({"env": e, "group": f"{_ARM_LABEL.get(arm, arm)} - {outcome}",
                              "title": f"world {e} - {label}", "a": arm, "b": None, "caption": ""})
@@ -1045,13 +1076,12 @@ class Recorder:
 
     def _write_contacts(self, world, last):
         counts, pts, forces, pairs = [], [], [], []
-        for w, p, f, a, b in self.contacts[: last + 1]:
-            keep = np.nonzero((w == world) & ~((a == 0) & (b == 255)))[0]
-            keep = keep[np.argsort(-np.linalg.norm(f[keep], axis=-1))[: self.CONTACTS_PER_FRAME]]
-            counts.append(len(keep))
-            pts.append(p[keep])
-            forces.append(f[keep])
-            pairs.append(np.stack((a[keep], b[keep]), -1))
+        for keys, centre, net in self.contacts[: last + 1]:
+            mine = keys >> 16 == world
+            counts.append(int(mine.sum()))
+            pts.append(centre[mine])
+            forces.append(net[mine])
+            pairs.append(np.stack(((keys[mine] >> 8) & 255, keys[mine] & 255), -1))
         blob = (np.array(counts, "<u2").tobytes()
                 + np.clip(np.round(np.concatenate(pts) / self.POS_Q), -32767, 32767).astype("<i2").tobytes()
                 + np.clip(np.round(np.concatenate(forces) / self.FORCE_Q), -32767, 32767).astype("<i2").tobytes()
@@ -1110,6 +1140,14 @@ def _rotate(q, v):
     xyz, w = q[:, :3], q[:, 3:4]
     t = 2.0 * np.cross(xyz, v)
     return v + w * t + np.cross(xyz, t)
+
+
+def _to_world(body_q, body, point):
+    """Body-frame contact points in world frame; static shapes (body -1) are already there."""
+    out = point.copy()
+    moving = body >= 0
+    out[moving] = body_q[body[moving], :3] + _rotate(body_q[body[moving], 3:], point[moving])
+    return out
 
 
 def _write_pose(path, pos, quat, pos_q):
