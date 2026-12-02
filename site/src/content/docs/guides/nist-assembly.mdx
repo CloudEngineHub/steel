@@ -17,7 +17,7 @@ clearances of a fraction of a millimetre. A pretrained policy drives the arm at 
 <ReplayViewer
   src="/examples/nist_assembly/replay-rolling.bin"
   title="NIST assembly on Steel with rolling friction, seed 1703, world 0"
-  meta={{ contacts: { length: 0.03 } }}
+  meta={{ contacts: { length: 0.05 } }}
   lazy
   views={[
     { dir: [1, -0.8, 1.1], distance: 1.7, contacts: false },
@@ -27,9 +27,12 @@ clearances of a fraction of a millimetre. A pretrained policy drives the arm at 
 
 This is the whole 50 s episode of seed 1703, world 0, which assembles all ten parts. The left view shows the scene and
 the right one follows the gripper. Drag to orbit, right-drag to pan and scroll to zoom in either. **Contacts** shows
-the 32 strongest contacts of each policy step as dots, with the contact force as an arrow. The arrow grows with the
-force up to the value in the key and stays at that length above it. The robot, board and part meshes are decimated
-from the assets of Isaac Lab's NIST demo
+one arrow for each pair of bodies that touch: the net contact force between them from the solver, normal and friction
+force summed over the pair's contacts and averaged over 40 ms. The arrow is the force on the part
+(on the arm where the arm touches the board) and starts at the pair's load centre, the force-weighted mean of its
+contact points. Its length grows with the log of the force up to the value in the key. For display, each arrow is
+blended over two frames either side, so it holds steady while the solver moves load among a resting part's contacts.
+The robot, board and part meshes are decimated from the assets of Isaac Lab's NIST demo
 ([isaac-sim/IsaacLab#9177](https://github.com/isaac-sim/IsaacLab/pull/9177)).
 
 The example, [`nist_assembly`](/examples/nist_assembly/), is a standalone Newton port of the NIST demo
@@ -126,13 +129,14 @@ involves one of the loose parts. Every other shape keeps `SLIDING`.
 ## Replays
 
 `--record DIR` writes each world's first episode as a pose stream (every policy step, or with `--record-hz 100`
-every physics step plus the strongest contacts and their forces), a manifest and a `scene.glb`, the format of the
-NIST replay viewer. `--deterministic` sorts contacts and fixes the solve order; on the build and GPU the port was
+every physics step plus each touching body pair's net contact force and load centre), a manifest and a `scene.glb`,
+the format of the NIST replay viewer. `--deterministic` sorts contacts and fixes the solve order; on the build and GPU the port was
 checked on, two runs of a seed matched bitwise over the first 50 policy steps.
 
 The replays on this page are packed with
 [`site/scripts/nist_replay.py`](https://github.com/skild-ai/steel/blob/main/site/scripts/nist_replay.py), which
-decimates the meshes for display and keeps the poses at 50 Hz and the contacts at 25 Hz:
+decimates the meshes for display and keeps the poses at 50 Hz and the pair forces at 25 Hz, each the mean of the
+four physics steps around it:
 
 ```sh
 cd examples

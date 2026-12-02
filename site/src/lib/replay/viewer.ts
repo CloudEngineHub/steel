@@ -14,8 +14,14 @@ import { esc } from '../dom';
 interface Shape { b: number; t: number; s: number[]; x: number[]; v?: number[]; i?: number[]; m?: number; c?: string }
 interface PackedMesh { v: Int16Array; vq: number; vo: number[]; i: Uint16Array | Uint32Array }
 interface Particles { count: number; frames: string; radius: number; tris: number[] | null; X?: Float32Array }
-/** Per frame a count, then that many points and forces; `kind` (0 contact, 1 torsion, 2 rolling) is optional. */
-interface Contacts { fps: number; count: Uint16Array; p: Int16Array; f: Int16Array; kind?: Uint8Array; pos_q: number; force_q: number; start?: Uint32Array }
+/**
+ * Per frame a count, then that many points and forces; `kind` (0 contact, 1 torsion, 2 rolling) is optional. With `pair`
+ * (two body indices per entry) each entry is a touching pair's net force at its load centre.
+ */
+interface Contacts {
+	fps: number; count: Uint16Array; p: Int16Array; f: Int16Array; kind?: Uint8Array; pair?: Uint8Array; pos_q: number; force_q: number;
+	start?: Uint32Array;
+}
 interface PackedPoses { enc: 'dq16'; pos_q: number; data: Int16Array }
 interface Variant {
 	label: string; fps: number; ghost?: boolean; slot?: number | null; scene?: string | null; bodies: number; frames: number;
@@ -24,7 +30,10 @@ interface Variant {
 	P?: Float32Array; U?: Uint32Array;
 }
 interface Chart { key?: string; label: string; unit?: string; multi?: string[]; alt?: { key: string; label: string; unit?: string }; log?: boolean; scene?: string }
-/** Contact drawing: arrows reach `length` m at `clamp` N (default: the 95th percentile force) and stop growing there. */
+/**
+ * Contact drawing: arrows reach `length` m at `clamp` N (default: the 95th percentile force) and stop growing there; pair
+ * forces grow with the log of the force and default to the 99th percentile.
+ */
 interface ContactStyle { length?: number; clamp?: number; radius?: number }
 export interface ReplayMeta { metric?: Chart & { charts?: Chart[] }; spacing?: number[]; fit?: string; speed?: number; contacts?: ContactStyle }
 /** One pane, seen from `dir` at `distance` m; `follow` tracks `offset` (body frame) on a body with a smoothed camera. */
@@ -201,6 +210,10 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 		}
 	});
 	const hasContacts = doc.variants.some((v) => v.contacts);
+	const pairs = doc.variants.some((v) => v.contacts?.pair);
+	// Each pair's force and load centre, averaged with these weights over the frames around the shown one, for display only.
+	const HOLD = [1, 2, 3, 2, 1];
+	const held = new Map<number, { f: THREE.Vector3; p: THREE.Vector3; load: number }>();
 	const style = { length: 0.05, radius: 0.0022, ...doc.contacts };
 	if (hasContacts && !style.clamp) {
 		const mags: number[] = [];
@@ -210,7 +223,7 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 			for (let k = 0; k < c.f.length; k += 3) mags.push(Math.hypot(c.f[k], c.f[k + 1], c.f[k + 2]) * c.force_q);
 		});
 		mags.sort((a, b) => a - b);
-		style.clamp = Math.max(1e-3, mags[Math.floor(0.95 * (mags.length - 1))] || 1);
+		style.clamp = Math.max(1e-3, mags[Math.floor((pairs ? 0.99 : 0.95) * (mags.length - 1))] || 1);
 	}
 	panes.forEach((P) => {
 		const btn = P.el.querySelector<HTMLButtonElement>('.ctoggle');
@@ -233,7 +246,9 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 		key.hidden = !P.contacts;
 		const kinds = doc.variants.some((v) => v.contacts?.kind);
 		key.innerHTML =
-			`<i style="background:${css('--fg')}"></i>point <i style="background:${css('--hot-fill')}"></i>force, full length at ${style.clamp!.toPrecision(2)} N` +
+			(pairs
+				? `<i style="background:${css('--fg')}"></i>load centre <i style="background:${css('--hot-fill')}"></i>net force per pair, log scale to ${style.clamp!.toPrecision(2)} N`
+				: `<i style="background:${css('--fg')}"></i>point <i style="background:${css('--hot-fill')}"></i>force, full length at ${style.clamp!.toPrecision(2)} N`) +
 			(kinds ? ` <i style="background:${css('--series-3')}"></i>torsion <i style="background:${css('--series-4')}"></i>rolling` : '');
 	}
 
@@ -383,7 +398,9 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 	// Instanced dots and arrows for one variant's contacts, drawn through the geometry on the contact layer only.
 	function contactMarks(c: Contacts, parent: THREE.Group): Live['marks'] {
 		let most = 1;
-		c.count.forEach((n) => (most = Math.max(most, n)));
+		// A smoothed pair frame draws every pair of its window.
+		const span = c.pair ? HOLD.length : 1;
+		for (let k = 0; k < c.count.length; k++) most = Math.max(most, c.start![Math.min(c.count.length, k + span)] - c.start![k]);
 		// Row kinds tint the arrows per instance, which multiplies the material colour.
 		const mat = (token: string) =>
 			new THREE.MeshBasicMaterial({ color: new THREE.Color(c.kind && token === '--hot-fill' ? '#ffffff' : css(token)), depthTest: false, transparent: true, opacity: 0.9 });
@@ -411,6 +428,10 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 		const frame = Math.min(c.count.length - 1, Math.max(0, Math.round(time * c.fps)));
 		if (frame === M.frame) return;
 		M.frame = frame;
+		if (c.pair) {
+			drawPairs(c, M, frame);
+			return;
+		}
 		const kindCol = [new THREE.Color(css('--hot-fill')), new THREE.Color(css('--series-3')), new THREE.Color(css('--series-4'))];
 		let arrows = 0;
 		const n = c.count[frame], s0 = c.start![frame];
@@ -438,6 +459,44 @@ export async function mountReplay(root: HTMLElement): Promise<void> {
 			m.instanceMatrix.needsUpdate = true;
 			if (m.instanceColor) m.instanceColor.needsUpdate = true;
 		});
+	}
+
+	function drawPairs(c: Contacts, M: NonNullable<Live['marks']>, frame: number) {
+		held.clear();
+		let weights = 0;
+		HOLD.forEach((w, j) => {
+			const k = frame + j - (HOLD.length >> 1);
+			if (k < 0 || k >= c.count.length) return;
+			weights += w;
+			for (let e = c.start![k]; e < c.start![k + 1]; e++) {
+				const id = c.pair![2 * e] * 256 + c.pair![2 * e + 1];
+				let h = held.get(id);
+				if (!h) held.set(id, (h = { f: new THREE.Vector3(), p: new THREE.Vector3(), load: 0 }));
+				dirV.set(c.f[3 * e], c.f[3 * e + 1], c.f[3 * e + 2]).multiplyScalar(c.force_q);
+				const load = w * dirV.length();
+				h.f.addScaledVector(dirV, w);
+				h.p.addScaledVector(pos.set(c.p[3 * e], c.p[3 * e + 1], c.p[3 * e + 2]).multiplyScalar(c.pos_q), load);
+				h.load += load;
+			}
+		});
+		// Lengths follow log(1 + 64 F / clamp), so forces from about clamp / 64 up to clamp stay apart.
+		const scale = Math.log1p(64);
+		let dots = 0, arrows = 0;
+		held.forEach((h) => {
+			if (h.load <= 0) return;
+			pos.copy(h.p).divideScalar(h.load);
+			M.dots.setMatrixAt(dots++, mtx.makeTranslation(pos));
+			dirV.copy(h.f).divideScalar(weights);
+			const mag = dirV.length();
+			if (mag < 1e-4) return;
+			const len = style.length * Math.min(1, Math.log1p((64 * mag) / style.clamp!) / scale);
+			quat.setFromUnitVectors(up, dirV.normalize());
+			M.shafts.setMatrixAt(arrows, mtx.compose(pos, quat, scl.set(1, len, 1)));
+			M.heads.setMatrixAt(arrows++, mtx.compose(pos.clone().addScaledVector(dirV, len), quat, one));
+		});
+		M.dots.count = dots;
+		M.shafts.count = M.heads.count = arrows;
+		[M.dots, M.shafts, M.heads].forEach((m) => (m.instanceMatrix.needsUpdate = true));
 	}
 
 	function fitCamera() {
