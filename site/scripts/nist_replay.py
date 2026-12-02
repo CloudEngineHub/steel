@@ -118,8 +118,14 @@ def variant(folder: Path, world: int, label: str | None, shapes: list[dict], pac
     absolute = read_poses(folder / run["file"], bodies, run["frames"])  # [frames, bodies, 7] int
     first = int(round(args.start * fps))
     last = run["frames"] - 1 if args.end is None else min(run["frames"] - 1, int(round(args.end * fps)))
+    for hz in (args.pose_hz, args.contact_hz):
+        if hz <= 0 or fps % hz:
+            raise SystemExit(f"--pose-hz and --contact-hz must divide the recording's {fps} Hz, got {hz}")
     step = fps // args.pose_hz
     kept = absolute[first : last + 1 : step]
+    # Holds the final pose one sample longer when the episode ends between samples, so the last event stays on the clock.
+    if (last - first) % step:
+        kept = np.concatenate((kept, absolute[last : last + 1]))
     deltas = np.diff(kept, axis=0, prepend=0)
     deltas = ((deltas + 32768) % 65536 - 32768).astype(np.int16).transpose(1, 2, 0)
     out = {
@@ -132,7 +138,7 @@ def variant(folder: Path, world: int, label: str | None, shapes: list[dict], pac
         # The table top the parts drop onto.
         "shapes": [{"b": -1, "t": 1, "s": [0, 0, 0], "x": [0, 0, 0, 0, 0, 0, 1]}, *shapes],
         "metric": [],
-        "notes": notes(manifest, run, fps, args.start),
+        "notes": [n for n in notes(manifest, run, fps, args.start) if n["t"] <= (len(kept) - 1) / args.pose_hz + 1e-9],
     }
     if run.get("contacts"):
         out["contacts"] = contacts(
@@ -189,7 +195,7 @@ def notes(manifest, run, fps, start) -> list[dict]:
             text = f"{part} assembled · {done}/{len(manifest['parts'])}"
         else:
             text = f"{part} left the workspace"
-        out.append({"t": round((event["f"] + 1) / fps - start, 3), "text": text})
+        out.append({"t": round(event["f"] / fps - start, 3), "text": text})
     return out
 
 
