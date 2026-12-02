@@ -111,6 +111,13 @@ CONSTRUCTION_FLAGS = (
             "reduce the capacity the error names; the message gives how many worlds fit."
         ),
     ),
+    (
+        r"Cholesky mass solve of a \d+-DOF articulation needs \d+ bytes of shared memory",
+        (
+            "An articulation is too large for the Cholesky mass solve's tiled triangular solve on this GPU: build the "
+            "solver with the articulated-body mass solve (mass_solve='articulated_body'), as the error says."
+        ),
+    ),
 )
 
 

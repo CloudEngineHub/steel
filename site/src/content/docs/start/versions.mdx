@@ -26,7 +26,8 @@ Steel reaches users through three builds. New Steel work lands first on [skild-a
 | `propagation_color_order="rotating"`, body-frame contact matching | no | no | yes |
 | One-launch colored solve for few large worlds (automatic) | no | no | yes |
 | `drive_stiffness_theta` (symplectic augmented drives) | no | no | yes |
-| Last solved `contact_f` of sleeping islands | no | no | yes |
+| Last solved `contact_f` of sleeping islands | no | yes | yes |
+| Sparse direct loop-closure solve, with contact rows (experimental) | no | no | yes |
 | MuJoCo-style tendons | no | no | in review |
 
 The [configuration reference](/reference/options/) marks every option that is not in Newton 1.8.0. The integration branch accepts every option Newton 1.8.0 accepts, with the same names. Its changed defaults are `joint_limit_activation_gap` and `nesterov_momentum`, which is on by default on CUDA; Newton main and the integration branch also size `articulation_constraint_max` from the model unless it is given. Both need Warp 1.19 or newer; see [Installation](/start/installation/) for the GPU and driver this requires.
