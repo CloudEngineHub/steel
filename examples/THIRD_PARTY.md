@@ -117,6 +117,7 @@ are pinned below and in the inventory.
 | `wonik_allegro` | BSD-2-Clause | [Full notice](licenses/runtime-assets/wonik_allegro.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/wonik_allegro/LICENSE) |
 | `MuJoCo Menagerie UR10e` | BSD-3-Clause | [Full notice](licenses/UR10e-BSD-3-Clause.txt) · [Pinned source](https://github.com/google-deepmind/mujoco_menagerie/blob/f054586a8e90465d49ee5be15335c4a0c7f57caf/universal_robots_ur10e/LICENSE) |
 | `IsaacGymEnvs factory nut/bolt` | BSD-3-Clause | [Full notice](licenses/runtime-assets/IsaacGymEnvs-BSD-3-Clause.txt) · [Pinned source](https://github.com/isaac-sim/IsaacGymEnvs/blob/aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3/LICENSE.txt) |
+| `Isaac Lab NIST assets and alphaNIST policy` | Isaac Lab content terms (Isaac Sim License for assets not listed in Isaac Lab's `docs/licenses`) | [Notice](licenses/runtime-assets/isaaclab-nist.txt) · [Source](https://github.com/isaac-sim/IsaacLab/pull/9177) |
 
 ### Disney Research terms
 
@@ -136,6 +137,14 @@ The [factory acknowledgments](licenses/runtime-assets/IsaacGymEnvs-factory-ackno
 identify the nut and bolt as custom-designed assets distributed under the
 project's BSD-3-Clause terms. This declaration covers the nut/bolt folder used
 by these examples, not unrelated IsaacGymEnvs assets.
+
+### Isaac Lab NIST demo
+
+`nist_assembly/example.py` is a port of `examples/demos/nist.py` from
+[isaac-sim/IsaacLab#9177](https://github.com/isaac-sim/IsaacLab/pull/9177) (head `2a28cad06`) and keeps its
+BSD-3-Clause header ([full notice](licenses/IsaacLab-BSD-3-Clause.txt)). The example downloads the Franka, the
+NIST board, fixtures and parts and the alphaNIST policy (by ooctipus) from Isaac Lab's public content with
+`urllib`, caches them outside the repository and never bundles them.
 
 ## Newton dependency assets
 

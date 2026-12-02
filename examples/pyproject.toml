@@ -12,6 +12,10 @@ dependencies = [
     "tomlkit>=0.13",  # `shelf check` writes results into presets.toml, keeping comments
 ]
 
+[project.optional-dependencies]
+# nist_assembly runs a TorchScript policy.
+policy = ["torch>=2.7"]
+
 [project.scripts]
 shelf = "common.cli:main"
 

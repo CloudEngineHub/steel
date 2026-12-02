@@ -82,6 +82,8 @@ def call_site_signatures(sites):
 
 def check_sources():
     require(EXPECTED == {s['path'] for s in INVENTORY['bundled_scenes']}, 'Update the scene inventory')
+    for path in sorted((ROOT / 'licenses').rglob('*.txt')):
+        require(not (missing := truncated_license_texts(path.read_text())), (path.name, 'truncated license', missing))
     require(call_site_signatures(call_sites()) == call_site_signatures(INVENTORY['runtime_call_sites']),
             'Review new/changed runtime asset references; after review run '
             'python scripts/check_distribution_licenses.py --update-call-sites')
@@ -132,6 +134,21 @@ def check_sources():
                  and n.func.attr == 'download_external_git_folder']
         require(len(calls) == 1 and any(k.arg == 'ref' for k in calls[0].keywords), (name, 'download is not pinned'))
         require('aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3' in path.read_text(), (name, 'unexpected download revision'))
+
+
+# Each standard license text that starts in a notice must also reach its last line.
+LICENSE_TEXT_ENDS = {
+    'BSD': ('Redistribution and use in source and binary forms', 'EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE'),
+    'MIT': ('Permission is hereby granted, free of charge', 'OTHER DEALINGS IN THE SOFTWARE'),
+    'Apache-2.0': ('TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION', 'END OF TERMS AND CONDITIONS'),
+}
+
+
+def truncated_license_texts(text):
+    """Names of license texts in ``text`` that start more often than they reach their final line."""
+    flat = ' '.join(text.split())
+    return [name for name, (start, end) in LICENSE_TEXT_ENDS.items()
+            if flat.count(start) > flat.upper().count(end.upper())]
 
 
 def check(path):

@@ -435,6 +435,14 @@
    "preview_seconds": 5.0,
    "poster": 1.05
   },
+  "nist_assembly": {
+   "preset": "steel",
+   "speed": 2.0,
+   "clip_seconds": 10.0,
+   "preview_start": 10.6,
+   "preview_seconds": 5.0,
+   "poster": 13.1
+  },
   "nut_bolt_hydro": {
    "preset": "steel",
    "speed": 1.0,

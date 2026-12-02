@@ -526,6 +526,15 @@
       "notice": "licenses/runtime-assets/IsaacGymEnvs-BSD-3-Clause.txt",
       "notice_sha256": "68f7ce6ed43e93e5d6404a9b05f97c0864a32b373548dba93a2c262e81561931",
       "distribution": "runtime download; model files not bundled"
+    },
+    {
+      "asset": "isaaclab/nist (Factory/NIST, Robots/FrankaEmika/franka_panda.usda, PretrainedCheckpoints/rsl_rl/demo-alphaNIST.pt)",
+      "license": "LicenseRef-Isaac-Lab-content (Isaac Sim License for assets not listed in Isaac Lab docs/licenses)",
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab",
+      "revision": "Isaac Sim 6.2 asset release",
+      "notice": "licenses/runtime-assets/isaaclab-nist.txt",
+      "notice_sha256": "f32dd38959a8a27b20194d887381ce5f6007b85ae2d7ef53539fc88079375ff1",
+      "distribution": "runtime download by shelf/03_mesh_sdf_contacts/nist_assembly/example.py; model/policy files not bundled"
     }
   ],
   "builtin_newton_assets": {

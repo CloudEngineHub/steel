@@ -17,11 +17,24 @@ Skild AI.
 Copyright 2026 Skild AI. Licensed under Apache-2.0.
 
 Example media:
-site/public/examples/*/poster.jpg, preview.mp4 and clip.mp4 are recordings of
+site/public/examples/*/poster.jpg, preview.mp4 and clip.mp4, and the other
+clips and posters in site/public/examples/nist_assembly/, are recordings of
 the examples in examples/shelf, made by the Steel contributors.
 Copyright 2026 Skild AI and the Steel contributors. Licensed under Apache-2.0.
 The robot models and other assets they show keep their own licenses, listed in
 examples/THIRD_PARTY.md.
+
+Isaac Lab NIST demo port:
+examples/shelf/03_mesh_sdf_contacts/nist_assembly/example.py is a standalone
+Newton port of the NIST assembly demo (examples/demos/nist.py) in
+https://github.com/isaac-sim/IsaacLab/pull/9177, ported from its head commit
+2a28cad06.
+Copyright (c) 2022-2026, The Isaac Lab Project Developers.
+BSD-3-Clause; complete notice: examples/licenses/IsaacLab-BSD-3-Clause.txt.
+The demo and the alphaNIST policy are by ooctipus; the policy was trained in
+MuJoCo Warp. The policy and the robot, board and part assets are downloaded at
+run time from Isaac Lab's public content, are not bundled here and remain under
+their own terms (examples/licenses/runtime-assets/isaaclab-nist.txt).
 
 Trademarks:
 Skild, Skild AI and the Skild logo are trademarks of Skild AI and are not

@@ -1,0 +1,21 @@
+Isaac Lab NIST assembly assets and the alphaNIST policy (downloaded at run time)
+
+The nist_assembly example downloads these files when it first runs and does not
+bundle them:
+
+  Robots/FrankaEmika/franka_panda.usda and the layers it references
+  Factory/NIST/Taskboard/nistboard.usd
+  Factory/NIST/<part>.usd for the selected plugs, nuts, pegs and sockets
+  PretrainedCheckpoints/rsl_rl/demo-alphaNIST.pt
+
+from Isaac Lab's public content at
+https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab
+
+They are published by the Isaac Lab project and are not covered by this
+package's licenses. Isaac Lab's README states that assets not listed in its
+docs/licenses directory fall under the terms of the Isaac Sim License:
+https://github.com/isaac-sim/IsaacLab/blob/main/README.md#license
+https://github.com/isaac-sim/IsaacLab/blob/main/docs/licenses/dependencies/isaacsim-license.txt
+
+The alphaNIST policy was trained by ooctipus for the NIST demo in
+https://github.com/isaac-sim/IsaacLab/pull/9177.

@@ -9,11 +9,13 @@ with a solver preset for every solver that can run it.
 cable and soft-body scenes), recorded, and set in as a miniature. The camera passes from room to room
 through the shelves to `jenga`, `franka_shirt_fold_stack` and `crane_wrecking_ball`.*
 
-The shelf holds 81 examples. 45 are Newton's own examples from the pinned Newton revision (see *Setup*), sorted
+The shelf holds 82 examples. 45 are Newton's own examples from the pinned Newton revision (see *Setup*), sorted
 by the feature they exercise rather than by solver. 27 are scenes from
 [steel-webgpu](https://github.com/skild-ai/steel-webgpu) that Newton has no example for (see *Ported scenes*).
 The other 9 are the shelf's own: three closed-loop mechanisms and six scenes adapted from
-MuJoCo's `model/` directory (`mjorg_*`). Newton examples that simulate only cloth, soft bodies, MPM or particles,
+MuJoCo's `model/` directory (`mjorg_*`). `nist_assembly` is a standalone Newton port of the NIST assembly demo in
+[isaac-sim/IsaacLab#9177](https://github.com/isaac-sim/IsaacLab/pull/9177); it runs a pretrained policy and needs
+`uv sync --extra policy` for torch. Newton examples that simulate only cloth, soft bodies, MPM or particles,
 with no rigid or articulated part for Steel, are left out. More examples are being validated with Steel and will be
 added.
 Every Newton example runs exactly as it does in Newton, but its solver settings live in a `presets.toml` next to it
