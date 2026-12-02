@@ -1,23 +1,48 @@
 ---
 // SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
 // SPDX-License-Identifier: Apache-2.0
-/** The 3D replay of one tutorial recording: stage, playback bar and metric charts (src/lib/replay/viewer.ts). */
+/** The 3D replay of a recording: stage, playback bar and metric charts (src/lib/replay/viewer.ts). */
 import '../../styles/playbar.css';
+import type { ReplayView } from '../../lib/replay/viewer';
 
 interface Props {
 	src: string;
 	meta: object;
 	title: string;
+	/** Panes over one clock, side by side on wide screens; a pane with `follow` tracks a body. Default: one overview. */
+	views?: ReplayView[];
+	/** Fetch the recording only when the stage comes near the viewport. */
+	lazy?: boolean;
 }
-const { src, meta, title } = Astro.props;
+const { meta, title, views = [{}], lazy = false } = Astro.props;
+const prefix = import.meta.env.BASE_URL.replace(/\/$/, '');
+const src = Astro.props.src.startsWith('/') && prefix && !Astro.props.src.startsWith(prefix + '/') ? prefix + Astro.props.src : Astro.props.src;
+const multi = views.length > 1;
 ---
 
-<div class="replay playbar not-content" data-src={src} data-meta={JSON.stringify(meta)}>
-	<div class="stage" role="img" aria-label={`3D replay of the recorded tutorial: ${title}. Drag to orbit, scroll or pinch to zoom.`}>
-		<div class="labels"></div>
-		<div class="status" aria-live="polite"></div>
-		<div class="readout" hidden></div>
-		<div class="hint">drag to orbit · scroll to zoom</div>
+<div class="replay playbar not-content" data-src={src} data-meta={JSON.stringify(meta)} data-views={JSON.stringify(views)} data-lazy={lazy ? '' : undefined}>
+	<div
+		class:list={['stage', { multi }]}
+		style={multi ? `--panes: ${views.length}` : undefined}
+		role="img"
+		aria-label={`3D replay: ${title}. Drag to orbit, right-drag to pan, scroll or pinch to zoom.`}>
+		{
+			views.map((v, i) => (
+				<div class:list={['pane', { follow: !!v.follow }]} data-pane={i}>
+					{i === 0 && <div class="labels" />}
+					{i === 0 && <div class="status" aria-live="polite" />}
+					{i === 0 && <div class="readout" hidden />}
+					{v.label && <div class="ptitle">{v.label}<span class="pnote" /></div>}
+					{!multi && <div class="hint">drag to orbit · scroll to zoom</div>}
+					{v.contacts !== undefined && (
+						<button type="button" class="btn ctoggle" aria-pressed={String(v.contacts)} hidden>
+							Contacts
+						</button>
+					)}
+					{v.contacts !== undefined && <div class="ckey" hidden />}
+				</div>
+			))
+		}
 	</div>
 	<div class="bar">
 		<button type="button" class="btn play">Pause</button>
@@ -46,7 +71,31 @@ const { src, meta, title } = Astro.props;
 		min-height: 260px;
 		max-width: 100%;
 	}
-	.replay .stage canvas { display: block; width: 100%; height: 100%; }
+	.replay .stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+	.replay .pane { position: absolute; inset: 0; }
+	.replay .stage.multi { aspect-ratio: auto; display: grid; grid-template-columns: repeat(var(--panes), minmax(0, 1fr)); }
+	.replay .stage.multi .pane { position: relative; aspect-ratio: 4 / 3.4; }
+	.replay .stage.multi .pane + .pane { border-left: 1px solid var(--rule); }
+	@media (max-width: 760px) {
+		.replay .stage.multi { grid-template-columns: minmax(0, 1fr); }
+		.replay .stage.multi .pane { aspect-ratio: 16 / 11; }
+		.replay .stage.multi .pane + .pane { border-left: 0; border-top: 1px solid var(--rule); }
+	}
+	.replay .ptitle {
+		position: absolute;
+		left: 12px;
+		top: 10px;
+		right: 110px;
+		font: 500 12px/1.5 var(--mono);
+		color: var(--fg);
+		pointer-events: none;
+	}
+	.replay .pane:not(.follow):first-child .ptitle { top: 30px; }
+	.replay .pnote { display: block; color: var(--muted); }
+	.replay .ctoggle { position: absolute; right: 10px; bottom: 10px; min-height: 30px; padding: 4px 10px; font-size: 12px; }
+	.replay .ckey { position: absolute; left: 12px; right: 110px; bottom: 12px; font: 400 11.5px var(--mono); color: var(--muted); pointer-events: none; }
+	.replay .ckey i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 5px 0 10px; }
+	.replay .ckey i:first-child { margin-left: 0; }
 	.replay .labels { position: absolute; inset: 0; pointer-events: none; }
 	.replay .vlabel {
 		position: absolute;
@@ -64,7 +113,7 @@ const { src, meta, title } = Astro.props;
 	}
 	.replay .vlabel i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 	.replay .status { position: absolute; left: 12px; top: 10px; right: 12px; font: 500 12px var(--mono); color: var(--muted); }
-	.replay .hint { position: absolute; right: 12px; top: 10px; font: 400 12px var(--mono); color: var(--muted); }
+	.replay .hint { position: absolute; right: 12px; top: 10px; font: 400 12px var(--mono); color: var(--muted); pointer-events: none; }
 	.replay .readout { position: absolute; left: 12px; top: 34px; display: grid; gap: 6px; pointer-events: none; }
 	.replay .readout div {
 		font: 500 15px/1.3 var(--mono);

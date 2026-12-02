@@ -17,12 +17,19 @@ Skild AI.
 Copyright 2026 Skild AI. Licensed under Apache-2.0.
 
 Example media:
-site/public/examples/*/poster.jpg, preview.mp4 and clip.mp4, and the other
-clips and posters in site/public/examples/nist_assembly/, are recordings of
-the examples in examples/shelf, made by the Steel contributors.
+site/public/examples/*/poster.jpg, preview.mp4 and clip.mp4 are recordings
+of the examples in examples/shelf, made by the Steel contributors.
 Copyright 2026 Skild AI and the Steel contributors. Licensed under Apache-2.0.
 The robot models and other assets they show keep their own licenses, listed in
 examples/THIRD_PARTY.md.
+
+The replay files site/public/examples/nist_assembly/replay-*.bin are recordings
+of the nist_assembly example, made by the Steel contributors. They contain
+decimated display meshes of the Franka, NIST board, fixture and part assets of
+Isaac Lab's NIST assembly demo
+(https://github.com/isaac-sim/IsaacLab/pull/9177), from Isaac Lab's public
+content; credit for those assets goes to the Isaac Lab project, and they keep
+their own terms (examples/licenses/runtime-assets/isaaclab-nist.txt).
 
 Isaac Lab NIST demo port:
 examples/shelf/03_mesh_sdf_contacts/nist_assembly/example.py is a standalone

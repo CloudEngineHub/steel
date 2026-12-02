@@ -144,7 +144,9 @@ by these examples, not unrelated IsaacGymEnvs assets.
 [isaac-sim/IsaacLab#9177](https://github.com/isaac-sim/IsaacLab/pull/9177) (head `2a28cad06`) and keeps its
 BSD-3-Clause header ([full notice](licenses/IsaacLab-BSD-3-Clause.txt)). The example downloads the Franka, the
 NIST board, fixtures and parts and the alphaNIST policy (by ooctipus) from Isaac Lab's public content with
-`urllib`, caches them outside the repository and never bundles them.
+`urllib`, caches them outside the repository and never bundles them. The documentation site's NIST replays
+(`site/public/examples/nist_assembly/replay-*.bin`) carry decimated display meshes of the robot, board, fixtures and
+parts from the same Isaac Lab assets, credited to the Isaac Lab project; they keep the assets' terms.
 
 ## Newton dependency assets
 

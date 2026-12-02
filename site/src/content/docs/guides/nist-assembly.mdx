@@ -5,8 +5,8 @@ sidebar:
   order: 7
 ---
 
-import ClipPlayer from '~/components/examples/ClipPlayer.astro';
 import Note from '~/components/Note.astro';
+import ReplayViewer from '~/components/tutorials/ReplayViewer.astro';
 
 A Franka picks ten parts off a table and inserts them into a NIST task board: nuts threaded onto bolts, round and
 rectangular pegs into holes, a gear onto its shaft and USB-A, RJ45, D-sub and waterproof connectors into their
@@ -14,7 +14,23 @@ sockets. Every contact between a part and its fixture is a triangle mesh against
 clearances of a fraction of a millimetre. A pretrained policy drives the arm at 25 Hz and Steel steps the physics at
 100 Hz with eight substeps.
 
-<ClipPlayer src="/examples/nist_assembly/rolling-success.mp4" poster="/examples/nist_assembly/rolling-success.jpg" title="NIST assembly on Steel with rolling friction" rate={2} />
+<ReplayViewer
+  src="/examples/nist_assembly/replay-rolling.bin"
+  title="NIST assembly on Steel with rolling friction, seed 1703, world 0"
+  meta={{ contacts: { length: 0.03 } }}
+  lazy
+  views={[
+    { dir: [1, -0.8, 1.1], distance: 1.7, contacts: false },
+    { label: 'Following the gripper', follow: { body: 'panda_hand', offset: [0, 0, 0.1034] }, distance: 0.45, dir: [1, -1.1, 0.5], contacts: true },
+  ]}
+/>
+
+This is the whole 50 s episode of seed 1703, world 0, which assembles all ten parts. The left view shows the scene and
+the right one follows the gripper. Drag to orbit, right-drag to pan and scroll to zoom in either. **Contacts** shows
+the 32 strongest contacts of each policy step as dots, with the contact force as an arrow. The arrow grows with the
+force up to the value in the key and stays at that length above it. The robot, board and part meshes are decimated
+from the assets of Isaac Lab's NIST demo
+([isaac-sim/IsaacLab#9177](https://github.com/isaac-sim/IsaacLab/pull/9177)).
 
 The example, [`nist_assembly`](/examples/nist_assembly/), is a standalone Newton port of the NIST demo
 (`examples/demos/nist.py`) in [isaac-sim/IsaacLab#9177](https://github.com/isaac-sim/IsaacLab/pull/9177), ported from
@@ -83,11 +99,19 @@ the arm ever reaches it: about four in five of the lost boards in the table. Not
 rolling, so a cylinder on its side keeps going. One millimetre of rolling friction on the loose parts
 (`ShapeFrictionMode.SLIDING_ROLLING`, `mu_rolling = 0.001`) stops the same peg within a few centimetres:
 
-<ClipPlayer src="/examples/nist_assembly/same-reset.mp4" poster="/examples/nist_assembly/same-reset.jpg" title="Same reset, Steel and Steel with rolling friction" rate={0.5} />
+<ReplayViewer
+  src="/examples/nist_assembly/replay-peg.bin"
+  title="The 16 mm peg from the same reset, without and with rolling friction"
+  meta={{ speed: 0.5 }}
+  lazy
+  views={[
+    { label: 'Steel', follow: { variant: 0, body: 'held_04' }, distance: 0.35, dir: [0.4, 1, 0.8], contacts: true },
+    { label: 'Steel + rolling friction', follow: { variant: 1, body: 'held_04' }, distance: 0.35, dir: [0.4, 1, 0.8], contacts: true },
+  ]}
+/>
 
-<ClipPlayer src="/examples/nist_assembly/peg-closeup.mp4" poster="/examples/nist_assembly/peg-closeup.jpg" title="The 16 mm peg, without and with rolling friction" rate={0.5} />
-
-Both clips are seed 1703, world 0, run with `--deterministic`, at half speed. The two presets also differ in
+Both views follow the peg from the same reset, seed 1703, world 0, run with `--deterministic`, at half speed. Without
+rolling friction the episode ends at 2.56 s, when the peg leaves the workspace. The two presets also differ in
 iterations per substep (12 for `steel`, four for `steel_rolling`), so the table compares complete presets. To
 separate the friction from the iterations, I ran the same 128 boards with only rolling friction changed. At 12
 iterations the lost boards drop from 23 to 1, and the round peg goes from 18 of them to none. At four iterations
@@ -105,3 +129,15 @@ involves one of the loose parts. Every other shape keeps `SLIDING`.
 every physics step plus the strongest contacts and their forces), a manifest and a `scene.glb`, the format of the
 NIST replay viewer. `--deterministic` sorts contacts and fixes the solve order; on the build and GPU the port was
 checked on, two runs of a seed matched bitwise over the first 50 policy steps.
+
+The replays on this page are packed with
+[`site/scripts/nist_replay.py`](https://github.com/skild-ai/steel/blob/main/site/scripts/nist_replay.py), which
+decimates the meshes for display and keeps the poses at 50 Hz and the contacts at 25 Hz:
+
+```sh
+cd examples
+uv run shelf play nist_assembly --viewer null --world-count 4 --seed 1703 --deterministic \
+    --num-frames 3500 --record outputs/nist_1703_100 --record-hz 100
+uv run python ../site/scripts/nist_replay.py ../site/public/examples/nist_assembly/replay-rolling.bin \
+    --run "outputs/nist_1703_100:0:Steel + rolling friction"
+```
