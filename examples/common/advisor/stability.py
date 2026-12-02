@@ -115,7 +115,8 @@ CONSTRUCTION_FLAGS = (
         r"Cholesky mass solve of a \d+-DOF articulation needs \d+ bytes of shared memory",
         (
             "An articulation is too large for the Cholesky mass solve's tiled triangular solve on this GPU: build the "
-            "solver with the articulated-body mass solve (mass_solve='articulated_body'), as the error says."
+            'solver with the articulated-body mass solve, kernel_overrides={"mass_solve": "articulated_body"}, as the '
+            "error says."
         ),
     ),
 )
