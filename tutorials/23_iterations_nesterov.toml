@@ -10,8 +10,8 @@ A stack of eight 10 cm boxes. Each Gauss-Seidel sweep carries load only a short 
 stack, so the bottom of a tall stack converges last and the top sags when there are few \
 iterations. Nesterov momentum with restart speeds up exactly this slow, low-frequency error."""
 look = [
-  "6 iterations: the top sags about 4.5 mm with plain sweeps and 3.1 mm with momentum.",
-  "12 iterations: about 2.1 mm with plain sweeps; with momentum, the default on CUDA, about 0.65 mm.",
+  "6 iterations: the top sags about 4.8 mm with plain sweeps and 3.0 mm with momentum.",
+  "12 iterations: about 2.1 mm with plain sweeps; with momentum, the default on CUDA, about 0.66 mm.",
 ]
 try = ["Stack 16 boxes.", "Try iterations=24 without momentum."]
 spacing = [0, 0.35, 0]
@@ -35,12 +35,12 @@ stack's load path is the slow kind. Nesterov momentum starts each sweep from imp
 extrapolated along the previous change, and restarts the momentum whenever a sweep's \
 correction opposes the extrapolation (O'Donoghue-Candès restart), as MuJoCo's PGS does."""
 eq = "y = λₖ + βₖ (λₖ − λₖ₋₁),  βₖ = (k−1)/(k+2)"
-here = "Top sag falls from 4.5 to 3.1 mm at 6 iterations and from 2.1 to 0.65 mm at 12."
+here = "Top sag falls from 4.8 to 3.0 mm at 6 iterations and from 2.1 to 0.66 mm at 12."
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-Momentum adds little per step here (12 iterations at 1024 worlds: 1.65 ms off, 1.64 ms on) and \
+Momentum adds little per step here (12 iterations at 1024 worlds: 1.61 ms off, 1.59 ms on) and \
 8 bytes per row of history (about 4.5 MB at 1024 worlds), so at a fixed sweep count it buys \
 accuracy at almost no cost."""
 
@@ -63,8 +63,8 @@ group = "nesterov"
 scene = "Scene: the 8-box stack in each world, 8 steps of 1/240 s per frame."
 
 [timing.notes]
-"iterations=6, momentum off" = "sag 4.5 mm"
-"iterations=6, momentum on" = "sag 3.1 mm"
+"iterations=6, momentum off" = "sag 4.8 mm"
+"iterations=6, momentum on" = "sag 3.0 mm"
 "iterations=12, momentum off" = "sag 2.1 mm"
-"iterations=12 (default, momentum on)" = "sag 0.65 mm"
+"iterations=12 (default, momentum on)" = "sag 0.66 mm"
 "iterations=24, momentum off" = ""

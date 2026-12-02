@@ -46,7 +46,7 @@ iterations to 15.7, 23.1, 29.8 and 37.2 N, the split of a table with elastic leg
 
 [[concept.consider]]
 term = "Cost"
-text = "About 5%: 1.64 → 1.71 ms per step in 1024 worlds."
+text = "About 5%: 1.60 → 1.67 ms per step in 1024 worlds."
 
 [[concept.consider]]
 term = "Accuracy"

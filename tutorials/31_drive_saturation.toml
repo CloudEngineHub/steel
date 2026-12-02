@@ -45,7 +45,7 @@ default augmented drive overshoots more and settles in 1.8 s."""
 term = "Cost"
 text = """\
 One row per driven DOF, counted against articulation_constraint_max: about +50% per step on a \
-driven 6-link chain (0.34 → 0.50 ms in 1024 worlds)."""
+driven 6-link chain (0.33 → 0.49 ms in 1024 worlds)."""
 
 [[concept.consider]]
 term = "Interactions"
