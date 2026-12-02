@@ -146,7 +146,7 @@ BSD-3-Clause header ([full notice](licenses/IsaacLab-BSD-3-Clause.txt)). The exa
 NIST board, fixtures and parts and the alphaNIST policy (by ooctipus) from Isaac Lab's public content with
 `urllib`, caches them outside the repository and never bundles them. The documentation site's NIST replays
 (`site/public/examples/nist_assembly/replay-*.bin`) carry decimated display meshes of the robot, board, fixtures and
-parts, which keep the assets' terms.
+parts from the same Isaac Lab assets, credited to the Isaac Lab project; they keep the assets' terms.
 
 ## Newton dependency assets
 

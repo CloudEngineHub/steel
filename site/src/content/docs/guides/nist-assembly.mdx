@@ -28,7 +28,9 @@ clearances of a fraction of a millimetre. A pretrained policy drives the arm at 
 This is the whole 50 s episode of seed 1703, world 0, which assembles all ten parts. The left view shows the scene and
 the right one follows the gripper. Drag to orbit, right-drag to pan and scroll to zoom in either. **Contacts** shows
 the 32 strongest contacts of each policy step as dots, with the contact force as an arrow. The arrow grows with the
-force up to the value in the key and stays at that length above it.
+force up to the value in the key and stays at that length above it. The robot, board and part meshes are decimated
+from the assets of Isaac Lab's NIST demo
+([isaac-sim/IsaacLab#9177](https://github.com/isaac-sim/IsaacLab/pull/9177)).
 
 The example, [`nist_assembly`](/examples/nist_assembly/), is a standalone Newton port of the NIST demo
 (`examples/demos/nist.py`) in [isaac-sim/IsaacLab#9177](https://github.com/isaac-sim/IsaacLab/pull/9177), ported from
