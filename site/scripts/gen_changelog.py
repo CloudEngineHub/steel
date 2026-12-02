@@ -102,6 +102,9 @@ REWRITE = {
     "e75e68ff9": "Enable Nesterov momentum by default on CUDA sweeps (nesterov_momentum=None)",
     "345432035": "Build closure rows per row and size serial launches to the GPU",
     "9f6272a3e": "Add an opt-in articulated-body mass solve",
+    "22a34f901": "Add an experimental sparse direct loop-closure solve (closure_direct_factor=\"sparse\")",
+    "e5876676e": "Add contact rows to the sparse direct loop-closure solve (closure_direct_contacts=\"elim\")",
+    "1f0ad0983": "Speed up Nesterov momentum on large, densely coupled articulations such as closed loops",
 }
 
 # Merge commits of fork PRs: the PR author, since the merge commit names whoever merged it. A merge needs a REWRITE.
@@ -110,6 +113,9 @@ MERGE_AUTHOR = {
     "e75e68ff9": "LuckyIYI",
     "345432035": "vishal-2000",
     "9f6272a3e": "vishal-2000",
+    "22a34f901": "vishal-2000",
+    "e5876676e": "vishal-2000",
+    "1f0ad0983": "jaredmejia",
 }
 
 AREA_OVERRIDE: dict[str, str] = {
@@ -118,6 +124,9 @@ AREA_OVERRIDE: dict[str, str] = {
     "e75e68ff9": "Solver core",
     "345432035": "Performance",
     "9f6272a3e": "Solver core",
+    "22a34f901": "Joints and drives",
+    "e5876676e": "Joints and drives",
+    "1f0ad0983": "Performance",
     "#5201": "Performance",
     "#5200": "Performance",
     "#5175": "Performance",
@@ -136,8 +145,8 @@ AREA_OVERRIDE: dict[str, str] = {
 }
 
 # Upstream PRs that only touch tests or tooling.
-# #5705 removes raise_constraint_overflow, which #5618 added and no release shipped.
-UPSTREAM_SKIP = {5230, 4962, 5705}
+# #5705 removes raise_constraint_overflow, which #5618 added and no release shipped; #5749 follows up unreleased PRs.
+UPSTREAM_SKIP = {5230, 4962, 5705, 5749, 5773}
 
 # Plain rewrites for upstream titles whose user-visible change the title does not name.
 UPSTREAM_REWRITE = {
