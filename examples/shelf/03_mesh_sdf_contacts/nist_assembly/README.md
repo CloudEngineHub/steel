@@ -74,8 +74,8 @@ complete boards than the preset's `check_min_success`, or on dropped contact row
 ## Replays
 
 `--record DIR` writes every world's first episode for the NIST replay viewer: `manifest.json`, a pose stream per
-world (`pub/`, every policy step, or with `--record-hz 100` every physics step in `hr/` plus the strongest contacts
-and their forces) and `scene.glb`. `--deterministic` sorts contacts and fixes the solve order. On the build and
+world (`pub/`, every policy step, or with `--record-hz 100` every physics step in `hr/` plus each touching body
+pair's net contact force and load centre) and `scene.glb`. `--deterministic` sorts contacts and fixes the solve order. On the build and
 GPU the port was checked on, two runs of a seed matched bitwise over the first 50 policy steps.
 
 ## Provenance

@@ -6,7 +6,8 @@ usage: python scripts/nist_replay.py OUT.bin --run DIR:WORLD[:LABEL] [--run ...]
 
 DIR is a `shelf play nist_assembly --record DIR --record-hz 100` folder. Each --run becomes one variant, placed
 side by side. Meshes from DIR/scene.glb are decimated for display, poses are kept as int16 time deltas at
---pose-hz and the strongest --contacts contacts at --contact-hz. Needs numpy, trimesh and fast-simplification.
+--pose-hz and each touching body pair's net contact force and load centre at --contact-hz, averaged over the
+recorded steps each kept frame stands for. Needs numpy, trimesh and fast-simplification.
 
 The file is gzip of: u32 header length, the header JSON (the tutorial recording layout, with mesh, pose and
 contact arrays given as {"o": byte offset, "n": count, "t": type} into the payload), padding to 4 bytes, payload.
@@ -33,7 +34,6 @@ def main() -> None:
     p.add_argument("--end", type=float, default=None, help="last second kept (default: the longest run's end)")
     p.add_argument("--pose-hz", type=int, default=50)
     p.add_argument("--contact-hz", type=int, default=25)
-    p.add_argument("--contacts", type=int, default=32, help="strongest contacts kept per frame")
     p.add_argument("--faces", type=int, default=2400, help="face budget per drawn mesh")
     p.add_argument("--spacing", type=float, default=1.6, help="metres between runs along y")
     args = p.parse_args()
@@ -141,6 +141,8 @@ def variant(folder: Path, world: int, label: str | None, shapes: list[dict], pac
         "notes": [n for n in notes(manifest, run, fps, args.start) if n["t"] <= (len(kept) - 1) / args.pose_hz + 1e-9],
     }
     if run.get("contacts"):
+        if run.get("contacts_per") != "pair":
+            raise SystemExit(f"{folder} records single contacts; record it again for per-pair forces")
         out["contacts"] = contacts(
             folder / run["contacts"],
             run["frames"],
@@ -149,7 +151,6 @@ def variant(folder: Path, world: int, label: str | None, shapes: list[dict], pac
             fps // args.contact_hz,
             pos_q,
             force_q,
-            args.contacts,
             pack,
         )
         out["contacts"]["fps"] = args.contact_hz
@@ -162,26 +163,40 @@ def read_poses(path: Path, bodies: int, frames: int) -> np.ndarray:
     return a.transpose(2, 0, 1)
 
 
-def contacts(path, frames, first, last, step, pos_q, force_q, keep, pack) -> dict:
+def contacts(path, frames, first, last, step, pos_q, force_q, pack) -> dict:
+    """Per kept frame and body pair, the mean net force and load centre over the ``step`` recorded steps around it."""
     raw = gzip.decompress(path.read_bytes())
     counts = np.frombuffer(raw, "<u2", frames)
     total = int(counts.sum())
     off = frames * 2
-    pts = np.frombuffer(raw, "<i2", total * 3, off).reshape(-1, 3)
-    forces = np.frombuffer(raw, "<i2", total * 3, off + total * 6).reshape(-1, 3)
-    start = [0, *np.cumsum(counts).tolist()]
-    n, p, f = [], [], []
+    pts = np.frombuffer(raw, "<i2", total * 3, off).reshape(-1, 3).astype(np.float64)
+    forces = np.frombuffer(raw, "<i2", total * 3, off + total * 6).reshape(-1, 3).astype(np.float64)
+    pairs = np.frombuffer(raw, "u1", total * 2, off + total * 12).reshape(-1, 2)
+    key = pairs[:, 0].astype(np.int64) * 256 + pairs[:, 1]
+    start = np.concatenate(([0], np.cumsum(counts, dtype=np.int64)))
+    n, p, f, k = [], [], [], []
     for frame in range(first, last + 1, step):
-        sel = slice(start[frame], start[frame] + min(int(counts[frame]), keep))
-        n.append(sel.stop - sel.start)
-        p.append(pts[sel])
-        f.append(forces[sel])
+        lo = max(first, frame - (step - 1) // 2)
+        hi = min(last, frame - (step - 1) // 2 + step - 1)
+        rows = slice(start[lo], start[hi + 1])
+        keys, pair = np.unique(key[rows], return_inverse=True)
+        load = np.linalg.norm(forces[rows], axis=1)
+        weight = np.bincount(pair, load, len(keys))
+        net = np.stack([np.bincount(pair, forces[rows, a], len(keys)) for a in range(3)], -1) / (hi - lo + 1)
+        centre = np.stack([np.bincount(pair, load * pts[rows, a], len(keys)) for a in range(3)], -1)
+        live = np.abs(np.round(net)).max(axis=1) > 0
+        n.append(int(live.sum()))
+        p.append(np.round(centre[live] / weight[live, None]))
+        f.append(np.round(net[live]))
+        k.append(np.stack((keys[live] >> 8, keys[live] & 255), -1))
     return {
         "count": pack.add(np.array(n), "u16"),
         "pos_q": pos_q,
         "force_q": force_q,
         "p": pack.add(np.concatenate(p).reshape(-1), "i16"),
         "f": pack.add(np.concatenate(f).reshape(-1), "i16"),
+        # Two viewer bodies per entry; the force acts on the first.
+        "pair": pack.add(np.concatenate(k).reshape(-1), "u8"),
     }
 
 
