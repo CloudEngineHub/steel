@@ -19,9 +19,10 @@ Experimental support is coming soon: a differentiable Steel step is in progress.
 - ROD joints, and disabled joints in an articulation tree
 - `model.requires_grad=True`
 - mimic relationships across articulations or on BALL, FREE and DISTANCE joints, loop-closing joints other than BALL, REVOLUTE and FIXED, and loop closures between two dynamic articulations
+- enabled MuJoCo equality constraints other than joint equalities between two REVOLUTE or PRISMATIC joints of one articulation, unless the importer converted them to loop joints (`convert_mjc_equality_constraints=True` for CONNECT and WELD)
 - on CPU, the CUDA-only features listed under [Does Steel run on CPU?](#does-steel-run-on-cpu)
 
-Steel does not simulate tendons, and it ignores DISTANCE joint limits (`min_distance`, `max_distance`), also with `enable_joint_limits=True`. The MJCF importer does not read a geom's `condim` into `steel:condim`, which stays 3; set it after import.
+Steel does not simulate tendons. With `enable_joint_limits=True` it enforces the `min_distance` and `max_distance` of a DISTANCE joint that roots its articulation and raises for a DISTANCE joint deeper in a tree; without limits a DISTANCE joint moves like a free joint.
 
 ### Why are my joint limits ignored?
 
@@ -37,7 +38,11 @@ Yes. Heterogeneous worlds are supported and scheduled per world. Global bodies a
 
 ### Does Steel run on CPU?
 
-The core solve runs on CPU with world-serial portable kernels; `"colored"` sweeps in serial order there. Contact compliance, joint friction, Nesterov momentum and the non-default friction modes raise on CPU, as does sleeping with the colored sweep; contact torsion raises `ValueError`.
+The core solve runs on CPU with world-serial portable kernels; `"colored"` sweeps in serial order there. Contact compliance, joint friction, the non-default friction modes and an explicit `nesterov_momentum=True` raise on CPU, as does sleeping with the colored sweep; contact torsion raises `ValueError`. Momentum is on by default on CUDA and off on CPU, so CPU and CUDA runs of the same scene differ at a fixed iteration count; pass `nesterov_momentum=False` to compare them.
+
+### Does Steel run on a Mac?
+
+Newton's Steel runs on a Mac on the CPU only, since its GPU paths need CUDA. [Steel on Metal](/start/steel-on-metal/) is a separate implementation of the solver for Apple silicon GPUs, with Swift and Python APIs; its page lists what it supports next to Newton's Steel.
 
 ### How do I make two runs identical?
 
@@ -47,7 +52,7 @@ The core solve runs on CPU with world-serial portable kernels; `"colored"` sweep
 
 `contact_warmstart=True` starts each contact from the impulse it had last step, so the sweep begins near the answer instead of at zero. It helps where the same contacts persist and the iteration budget is the limit, and it does nothing, or harm, where contacts do not match from step to step.
 
-**Turn it on** for resting stacks at a tight iteration budget, and for grasps held with point friction (`friction_anchor_beta=0`). **Leave it off** for heavy-on-light stacks (use `nesterov_momentum` instead), for settling piles where resting jitter matters, and for anything carried fast unless contact matching keeps up.
+**Turn it on** for resting stacks at a tight iteration budget, and for grasps held with point friction (`friction_anchor_beta=0`). **Leave it off** for heavy-on-light stacks (Nesterov momentum, the CUDA default, does more there), for settling piles where resting jitter matters, and for anything carried fast unless contact matching keeps up.
 
 Measured with [`warmstart_experiment.py`](https://github.com/skild-ai/steel/blob/main/site/scripts/experiments/warmstart_experiment.py) on one RTX PRO 6000 Blackwell, 60 fps. Both arms use the same contact matching, so only the warm start differs:
 
@@ -69,7 +74,7 @@ What to expect otherwise: in these runs warm start changed the frame time by −
 
 **How to tell whether it helps.** Unmatched contacts start cold, so check the share of `contacts.rigid_contact_match_index >= 0` on the contacts that matter. A low match rate means fewer contacts reuse impulses; it does not by itself show incorrect matching or predict whether warm start helps (the equal-cube stack improved at 58–69% matched). Then A/B the task metric (sag, slip, twist, residual speed) at your world count, warm start off and on, with everything else identical. Body-frame matching (`contact_matching_body_frame=True`, integration branch) fixed the fast-carry case here; verify it on your scene.
 
-**Requirements and conflicts.** The collision pipeline needs contact matching (`contact_matching="latest"` or `"sticky"`); a step without it raises. Warm start is rejected with `enable_sleeping`, contact torsion, `contact_compliance`, `contact_friction_position_iterations` other than -1, and inside coupled solvers, and it keeps the dense mass factors. `contact_warmstart_decay` scales the carried impulses, and `contact_regularization=0.01` damps them if you see bursts.
+**Requirements and conflicts.** The collision pipeline needs contact matching (`contact_matching="latest"` or `"sticky"`); a step without it raises. Warm start is rejected with `enable_sleeping`, contact torsion, `contact_compliance`, `contact_friction_position_iterations` other than -1, the bisection friction modes, and inside coupled solvers, and it keeps the dense mass factors. `contact_warmstart_decay` scales the carried impulses, and `contact_regularization=0.01` damps them if you see bursts.
 
 ### How do I port a PhysX scene?
 

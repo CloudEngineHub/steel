@@ -13,7 +13,7 @@ short = "A lead screw: a prismatic nut joint mimics a revolute screw joint."
 status = "works"
 sim = { fps = 60, substeps = 4 }
 solver = { iterations = 10 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [vbd]
 status = "works"
@@ -21,18 +21,18 @@ status = "works"
 # this simple mechanism does not benefit from additional substeps.
 sim = { fps = 60, substeps = 1 }
 solver = { iterations = 2, rigid_joint_linear_ke = 1.0e6, rigid_joint_angular_ke = 1.0e6 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [mujoco]
 status = "works"
 sim = { fps = 60, substeps = 4 }
 solver = { iterations = 5, ls_iterations = 10, disable_contacts = true }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "works"
 sim = { fps = 60, substeps = 4 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [semi_implicit]
 status = "works"
@@ -40,7 +40,7 @@ sim = { fps = 60, substeps = 4 }
 # SemiImplicit treats the relationship as a penalty spring. These
 # gains are tuned for this mechanism's masses and 240 Hz time step.
 solver = { joint_mimic_ke = 5.0e4, joint_mimic_kd = 5.0e2 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [feather_pgs]
 status = "untested"
@@ -53,7 +53,7 @@ status = "works"
 # any pitch), so enable_joint_limits stays off (on costs 0.04 ms and changes nothing).
 sim = { fps = 60, substeps = 1 }
 solver = { solve_mode = "matrix_free", iterations = 2, articulated_contact_response = "immediate" }
-checked = "2026-11-04, newton 7565a26b1, NVIDIA GeForce RTX 3090"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

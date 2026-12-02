@@ -48,7 +48,7 @@ solver = { coupling_mode = "lagged", proxy_iterations = 1, collide_interval = 1 
 entries.mujoco.solver = { solver = "newton", integrator = "implicitfast", cone = "elliptic", iterations = 100, ls_iterations = 50, use_mujoco_contacts = false }
 # VBD: the low friction_epsilon (slip threshold) keeps the stack from creeping on the cloth.
 entries.vbd.solver = { iterations = 5, rigid_compliant_alm = true, friction_epsilon = 1.0e-3, particle_enable_self_contact = true, particle_self_contact_margin = 0.002, particle_self_contact_gap = 0.0, particle_topological_contact_filter_threshold = 1, particle_rest_shape_contact_exclusion_radius = 0.005, particle_vertex_contact_buffer_size = 16, particle_edge_contact_buffer_size = 20 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [steel_vbd]
 status = "works"
@@ -63,4 +63,4 @@ solver = { coupling_mode = "lagged", proxy_iterations = 1, collide_interval = 1 
 entries.steel.solver = { solve_mode = "matrix_free", iterations = 2, enable_joint_limits = true, articulation_constraint_max = 256 }
 # VBD: the low friction_epsilon (slip threshold) keeps the stack from creeping on the cloth.
 entries.vbd.solver = { iterations = 5, rigid_compliant_alm = true, friction_epsilon = 1.0e-3, particle_enable_self_contact = true, particle_self_contact_margin = 0.002, particle_self_contact_gap = 0.0, particle_topological_contact_filter_threshold = 1, particle_rest_shape_contact_exclusion_radius = 0.005, particle_vertex_contact_buffer_size = 16, particle_edge_contact_buffer_size = 20 }
-checked = "2026-11-04, newton 7565a26b1, NVIDIA GeForce RTX 3090"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"

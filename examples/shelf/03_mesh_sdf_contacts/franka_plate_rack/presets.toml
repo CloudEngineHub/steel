@@ -33,7 +33,7 @@ status = "works"
 sim = { substeps = 4 }
 # "propagation_colored" misses the rack slot in most runs (12 to 32 iterations); "immediate" places it.
 solver = { solve_mode = "serial", iterations = 12, articulated_contact_response = "immediate" }
-checked = "2026-11-09, newton c42985a6c, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

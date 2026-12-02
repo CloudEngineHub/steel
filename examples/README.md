@@ -33,7 +33,7 @@ uv run python -m shelf list
 ```
 
 Newton is pinned in `pyproject.toml` to a revision of [skild-ai/newton](https://github.com/skild-ai/newton), a
-Newton development fork, until the changes these examples need are in a Newton release. A GPU with CUDA is recommended; most examples also run on CPU.
+Newton development fork, until the changes these examples need are in a Newton release. A GPU with CUDA is recommended (the locked Warp 1.19 needs an NVIDIA Turing or newer GPU and an R580 or newer driver); most examples also run on CPU.
 
 ## Three ways to run an example
 
@@ -104,7 +104,7 @@ effect, from cheapest up:
 
 | tier | what Apply does | settings |
 | --- | --- | --- |
-| live | sets the attribute the solver or example reads every step | `sim.fps`, `sim.substeps`, and per solver: XPBD `iterations` and the three `*_relaxation`; VBD `iterations`, `friction_epsilon`; SemiImplicit `angular_damping`, `friction_smoothing`, `enable_tri_contact`, `joint_mimic_ke/kd`; Featherstone `update_mass_matrix_interval`; Style3D `iterations`, `linear_iterations`; Steel `iterations`, `enable_restitution`; MuJoCo `iterations`, `ls_iterations`, `tolerance`, `ls_tolerance`, `update_data_interval`; implicit MPM `max_iterations`, `tolerance`; coupled `rho`, `gamma`, `iterations`, `contact_matching_force_scale` |
+| live | sets the attribute the solver or example reads every step | `sim.fps`, `sim.substeps`, and per solver: XPBD `iterations` and the three `*_relaxation`; VBD `iterations`, `friction_epsilon`; SemiImplicit `angular_damping`, `enable_tri_contact`, `joint_mimic_ke/kd`; Featherstone `update_mass_matrix_interval`; Style3D `iterations`, `linear_iterations`; Steel `iterations`, `enable_restitution`; MuJoCo `iterations`, `ls_iterations`, `tolerance`, `ls_tolerance`, `update_data_interval`; implicit MPM `max_iterations`, `tolerance`; coupled `rho`, `gamma`, `iterations`, `contact_matching_force_scale` |
 | model | writes the Model array (entries still holding the old value) and calls `notify_model_changed` | `model.default_shape_cfg.*`, `model.default_joint_cfg.target_*`, `model.joint_target_ke/kd`, `model.soft_contact_*`, `model.cloth.tri_*` and `cloth.spring_*` |
 | swap | builds a new solver on the running model and states (only the warm start is lost) | every other `solver.*` and `entries.*.solver.*` key: capacities, modes, Kamino and coupled configs |
 | rebuild | constructs the example again | every other `model.*` key, `collision.*` except Kamino's `interval`, and the Steel tabletop demos, which build their solver inside Newton |

@@ -7,7 +7,7 @@ sidebar:
 
 import Viz from '~/components/Viz.astro';
 
-By default rows reserve slots with atomic counters, so the Gauss-Seidel order within a world can differ between runs, and chaotic scenes diverge. With `deterministic=wp.DeterministicMode.RUN_TO_RUN`, joint rows are reserved in articulation order and contacts are sorted by world and row family and given slots in contact-buffer order. Given identical inputs, including identically ordered contacts, repeated runs are bitwise identical on the same GPU model, driver and Warp build, eagerly and under graph replay. Steel fixes the order of its rows rather than making atomics deterministic; the mode adds a per-step contact sort and 24 bytes per contact slot, so measure its cost on your scene.
+By default rows reserve slots with atomic counters, so the Gauss-Seidel order within a world can differ between runs, and chaotic scenes diverge. With `deterministic=wp.DeterministicMode.RUN_TO_RUN`, joint rows are reserved in articulation order and contacts are sorted by world and row family and given slots in contact-buffer order. Given identical inputs, including identically ordered contacts, repeated runs are bitwise identical on the same GPU model, driver and Warp build, eagerly and under graph replay. CPU and CUDA runs differ even then: Nesterov momentum is on by default on CUDA and off on CPU, so pass `nesterov_momentum=False` when comparing the two. Steel fixes the order of its rows rather than making atomics deterministic; the mode adds a per-step contact sort and 24 bytes per contact slot, so measure its cost on your scene.
 
 ```python
 pipeline = newton.CollisionPipeline(model, deterministic=True)

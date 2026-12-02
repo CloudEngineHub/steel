@@ -26,8 +26,8 @@ spacing = [0, 0.6, 0]
 [param]
 name = "update_mass_matrix_interval"
 text = """\
-Rebuild every N steps (default 1). Under CUDA graph capture, N should divide the number of \
-captured steps."""
+Rebuild every N steps (default 1). The cadence is counted on the device, so a captured graph \
+of any length refreshes on the same steps as eager stepping."""
 
 [metric]
 key = "energy_change_pct"
@@ -51,7 +51,8 @@ below the start, so a longer interval is not more accurate here; 960 Hz steps ga
 
 [[concept.consider]]
 term = "Cost"
-text = "On this 6-DOF chain the saving was 4 to 7% per step; larger articulations save more."
+text = """\
+On this 6-DOF chain the saving was 3 to 5% per step; larger articulations save more."""
 
 [[concept.consider]]
 term = "Stability"
@@ -76,7 +77,3 @@ scene = "Scene: a driven 6-link chain in each world (target_ke 50, joint frictio
 "update_mass_matrix_interval=1" = "chain above: up to +46% swing energy"
 "update_mass_matrix_interval=4" = "chain above: -18% by 8 s"
 "update_mass_matrix_interval=16" = "chain above: -20% by 8 s"
-
-[[in_review]]
-pr = 19
-text = "Documents in the solver that fast, light chains gain energy from the explicit Coriolis and centrifugal forces of the step, and what reduces it."

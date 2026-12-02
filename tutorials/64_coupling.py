@@ -99,10 +99,14 @@ def make_solver(model, rigid_bodies, coupled):
                 particles=list(range(model.particle_count)),
             ),
         ],
-        # XPBD sees each Steel body as a proxy with Steel's effective mass; impulses flow back
+        # XPBD sees each Steel body as a proxy with Steel's effective mass; impulses flow back.
+        # Staggered: the proxy starts where Steel's step ended. The default, lagged with one
+        # iteration, can bounce a box off the cloth: https://github.com/skild-ai/newton/issues/65
         coupling=SolverCoupledProxy.Config(
             proxies=[
-                SolverCoupledProxy.Proxy(source="steel", destination="xpbd", bodies=rigid_bodies)
+                SolverCoupledProxy.Proxy(
+                    source="steel", destination="xpbd", bodies=rigid_bodies, mode="staggered"
+                )
             ]
         ),
     )

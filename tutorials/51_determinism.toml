@@ -13,7 +13,7 @@ the Gauss-Seidel order can change between runs and the chaotic pile amplifies th
 With deterministic=RUN_TO_RUN and a deterministic collision pipeline the recorded body poses \
 of the two runs are bitwise identical."""
 look = [
-  "Default: the first bodies turn green at about 0.3 s and the runs end about 20 cm apart.",
+  "Default: the first bodies turn green early and the runs end about 29 cm apart.",
   "RUN_TO_RUN: every body stays neutral; the readout shows 0, bitwise identical, for the whole run.",
 ]
 try = [
@@ -41,13 +41,14 @@ Rows are reserved with atomics by default, so their order, and with it the Gauss
 result, can differ between runs. RUN_TO_RUN reserves rows in a fixed order; with a \
 deterministic collision pipeline the same inputs give bitwise-identical results on the same \
 GPU and build."""
-here = "Two default pours end 20 cm apart; RUN_TO_RUN gives byte-identical recorded poses."
+here = """\
+Two default pours end 29 cm apart; RUN_TO_RUN gives byte-identical recorded poses."""
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-About 3.5% per step (1.64 → 1.70 ms in 1024 worlds) and about 5 MB more solver memory for 1024 \
-worlds."""
+About 4% per step in one world (1.02 → 1.06 ms) and none measurable at 1024 worlds (1.65 ms \
+both), with about 5 MB more solver memory for 1024 worlds."""
 
 [[concept.consider]]
 term = "Accuracy"
@@ -66,5 +67,5 @@ group = "determinism"
 scene = "Scene: the 8-box stack in each world, 8 steps of 1/240 s per frame."
 
 [timing.notes]
-"default" = "pours end 20 cm apart"
+"default" = "pours end 29 cm apart"
 "RUN_TO_RUN" = "bitwise identical"

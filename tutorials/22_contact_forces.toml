@@ -12,8 +12,8 @@ contact_regularization g relaxes each impulse toward zero with weight g/(1+g), w
 split unique at the cost of a tiny penetration. The forces come from the contact_f observable."""
 look = [
   "All variants carry the same total load (about 105 N).",
-  "Converged rigid PGS (48 iterations) stops at a split with one leg nearly unloaded (5.9 N); separate runs at 200 and 800 iterations give the same, so more iterations do not fix it.",
-  "Regularization 0.2 reaches the unique split an elastic table would have (15.7, 23.1, 29.7, 37.3 N) by 48 iterations; 0.02 at 12 iterations is partway there.",
+  "Converged rigid PGS (48 iterations) stops at a split with one leg nearly unloaded (5.7 N); more iterations do not fix it.",
+  "Regularization 0.2 reaches the unique split an elastic table would have (15.7, 23.1, 29.8, 37.2 N) by 48 iterations; 0.02 at 12 iterations is partway there.",
 ]
 try = [
   "Move the load to the table's center.",
@@ -41,13 +41,12 @@ split its sweep order produces. contact_regularization g relaxes each impulse to
 weight g/(1+g), like an implicit spring, which makes the split unique. cfm adds a small value \
 to every row's diagonal for the same reason in redundant rows."""
 here = """\
-Rigid PGS converges to a split with one leg at 5.9 N. Regularization 0.2 converges by 48 \
-iterations to 15.7, 23.1, 29.7 and 37.3 N, the split of a table with elastic legs, unchanged \
-at 800 iterations."""
+Rigid PGS converges to a split with one leg at 5.7 N. Regularization 0.2 converges by 48 \
+iterations to 15.7, 23.1, 29.8 and 37.2 N, the split of a table with elastic legs."""
 
 [[concept.consider]]
 term = "Cost"
-text = "About 5%: 1.64 → 1.73 ms per step in 1024 worlds."
+text = "About 5%: 1.64 → 1.71 ms per step in 1024 worlds."
 
 [[concept.consider]]
 term = "Accuracy"
@@ -74,5 +73,5 @@ group = "regularization"
 scene = "Scene: the 8-box stack in each world, 8 steps of 1/240 s per frame."
 
 [timing.notes]
-"contact_regularization=0" = "arbitrary split, one leg at 5.9 N"
+"contact_regularization=0" = "arbitrary split, one leg at 5.4 N"
 "contact_regularization=0.02" = "moves toward the unique split"

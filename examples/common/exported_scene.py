@@ -27,6 +27,12 @@ import newton
 from common.steel_scenes import DEFAULT_CAMERA, SceneExample, cfg
 
 ROOT = Path(__file__).resolve().parents[1]
+_CONDIM_FRICTION_MODES = {
+    1: newton.ShapeFrictionMode.NONE,
+    3: newton.ShapeFrictionMode.SLIDING,
+    4: newton.ShapeFrictionMode.SLIDING_TORSIONAL,
+    6: newton.ShapeFrictionMode.SLIDING_TORSIONAL_ROLLING,
+}
 
 
 def shared_assets() -> Path | None:
@@ -129,13 +135,13 @@ class ExportedScene:
                 ke=s["ke"], kd=s["kd"], gap=s["gap"], collision_group=s["group"],
             )  # fmt: skip
             custom = {}
-            if s.get("condim", 3) != 3:
-                custom["steel:condim"] = int(s["condim"])
+            # MuJoCo's condim selects the friction components; Steel applies them to free-body contacts
+            mode = int(_CONDIM_FRICTION_MODES[int(s.get("condim", 3))])
             if s.get("torsion_radius", 0.0) > 0.0 and "steel:min_torsional_patch_radius" in registered:
                 custom["steel:min_torsional_patch_radius"] = float(s["torsion_radius"])
-                if hasattr(newton, "ShapeFrictionMode"):
-                    # Newton versions with per-shape friction modes need the torsional mode for a torsion radius
-                    material.friction_mode = newton.ShapeFrictionMode.SLIDING_TORSIONAL
+                # a torsion radius needs a friction mode with torsional friction
+                mode |= int(newton.ShapeFrictionMode.SLIDING_TORSIONAL)
+            material.friction_mode = newton.ShapeFrictionMode(mode)
             color = wp.vec3(*[float(c) for c in s["color"]])
             xform = _transform(s["xf"])
             if s.get("plane"):

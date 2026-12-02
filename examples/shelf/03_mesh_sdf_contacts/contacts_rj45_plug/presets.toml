@@ -17,7 +17,7 @@ status = "untested"
 status = "works"
 sim = { fps = 60, substeps = 6 }
 solver = { iterations = 12, rigid_body_contact_buffer_size = 256 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [mujoco]
 status = "untested"
@@ -47,10 +47,10 @@ status = "untested"
 [steel_vbd]
 status = "works"
 # Steel owns the plug (D6) and the latch (revolute with its spring and limits), VBD the cable rod; plug and latch proxy
-# into VBD for cable contact. The mesh contacts need far more than the default 32 articulation rows; 512 is about
+# into VBD for cable contact. The mesh contacts need far more than 32 articulation rows; 512 is about
 # twice the measured peak. At 6 iterations the cable drifts off within a 10 s run.
 sim = { fps = 60, substeps = 6 }
 solver = { coupling_mode = "lagged", proxy_iterations = 1, mass_scale = 1.0 }
 entries.steel.solver = { solve_mode = "serial", iterations = 12, enable_joint_limits = true, articulation_constraint_max = 512 }
 entries.vbd.solver = { iterations = 12, rigid_body_contact_buffer_size = 256 }
-checked = "2026-11-11, newton f6fc82a8b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"

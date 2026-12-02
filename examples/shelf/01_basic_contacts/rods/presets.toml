@@ -40,7 +40,7 @@ status = "works"
 # No joints: limits off.
 sim = { fps = 60, substeps = 2 }
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "propagation_colored", friction_mode = "coulomb_newton", friction_anchor_beta = 0.0 }
-checked = "2026-11-10, newton f6fc82a8b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"
@@ -57,4 +57,4 @@ status = "works"
 # the browser's "Coupled friction" toggle off: friction_mode = "fixed_normal", everything else as [steel]
 sim = { fps = 60, substeps = 2 }
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "propagation_colored", friction_mode = "fixed_normal", friction_anchor_beta = 0.0 }
-checked = "2026-11-10, newton f6fc82a8b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"

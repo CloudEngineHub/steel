@@ -46,7 +46,7 @@ CATEGORIES = {
                               "contact_compliance", "free_rigid_torsional_friction", "free_rigid_rolling_friction"],
     "Joints and drives": ["enable_joint_limits", "joint_limit_activation_gap", "enable_joint_velocity_limits",
                           "velocity_limit_activation_fraction", "fuse_joint_velocity_limits", "enable_joint_friction",
-                          "drive_mode"],
+                          "drive_mode", "drive_stiffness_theta"],
     "Capacity and diagnostics": ["articulation_constraint_max", "free_body_constraint_max",
                                  "propagation_constraint_max", "row_watermark", "warn_constraint_overflow"],
     "Propagation response": ["propagation_same_articulation_rows", "propagation_cached_response",
@@ -74,8 +74,9 @@ WHEN = {
     "row_schedule": "Try \"phased\" for grasps tuned against PhysX. Avoid \"contact_then_internal\" when contacts "
                     "load a joint limit or drive: the load sinks through at any iteration count. Contact torsion, "
                     "compliance and the sparse mass factors need \"interleaved\".",
-    "nesterov_momentum": "Resting stacks with mass ratios of roughly 100:1 to 1000:1 and long chains, when more "
-                         "iterations alone are too slow. Serial sweep, immediate response, CUDA only.",
+    "nesterov_momentum": "On by default on CUDA; CPU runs plain sweeps. It helps resting stacks with mass ratios of "
+                         "roughly 100:1 to 1000:1 and long chains. Set False to compare the plain sweep across "
+                         "devices, and check accuracy and step time before lowering the sweep count.",
     "velocity_iterations": "Set 2 to 4 when position correction launches bodies (deep start overlaps). Must be 0 "
                            "with sleeping, compliance, and torsion under propagation.",
     "velocity_drive_mode": "Only matters with drive_mode=\"rows\" and velocity_iterations > 0.",
@@ -117,7 +118,7 @@ WHEN = {
     "free_rigid_torsional_friction": "Sweeps over spin friction of free bodies without editing shapes.",
     "free_rigid_rolling_friction": "Sweeps over rolling friction of free bodies without editing shapes.",
     "enable_joint_limits": "Set True whenever the model authors joint limits. Off, limits are not simulated. "
-                           "DISTANCE joint limits are ignored either way.",
+                           "DISTANCE joint limits hold only on articulation roots.",
     "joint_limit_activation_gap": "A fixed gap such as 0.1 builds limit rows only near a limit and is often faster "
                                   "than the speed-aware default. Keep it above 2 * max|qd| * dt.",
     "enable_joint_velocity_limits": "Set True when the task depends on joint velocity limits.",
@@ -127,11 +128,16 @@ WHEN = {
                              "several fast paths, so leave it off otherwise.",
     "drive_mode": "\"rows\" when drive torques must respect the effort limit exactly (torque-limited robots, "
                   "sim-to-real), or to solve drives together with contacts.",
-    "articulation_constraint_max": "Size from row_watermark: about 2x the requested mark while overflowing, then "
-                                   "1.3x a non-overflowing mark. Robots with limits or self-contacts often need "
-                                   "more than 32. An overflowing run can gain energy and diverge.",
-    "free_body_constraint_max": "Size from row_watermark under the immediate response. Very large values stop the "
-                                "immediate kernels from building; move such scenes to colored propagation.",
+    "drive_stiffness_theta": "0.0 integrates drive stiffness symplectically, as MuJoCo integrates position "
+                             "actuators, for mechanisms that flex on impact and should spring back without "
+                             "losing drive energy each step. Only with drive_mode=\"augmented\".",
+    "articulation_constraint_max": "The default None sizes it from joint rows and estimated dense contacts, 32 "
+                                   "to 256. If that drops rows, size from row_watermark: about 2x the requested "
+                                   "mark while overflowing, then 1.3x a non-overflowing mark. An overflowing run "
+                                   "can gain energy and diverge.",
+    "free_body_constraint_max": "Size from row_watermark under the immediate response. Past the shared-memory limit "
+                                "the immediate sweep keeps running with these impulses in global memory, slower per "
+                                "sweep; colored propagation is usually faster for such large worlds.",
     "propagation_constraint_max": "Size from row_watermark under the propagation response.",
     "row_watermark": "On while tuning. Read constraint_row_watermarks() after a full episode.",
     "warn_constraint_overflow": "Turn off only when you check constraint_overflow yourself.",
@@ -149,9 +155,10 @@ WHEN = {
     "sleep_angular_threshold": "Lower if slowly spinning bodies fall asleep. Raise (for example to 0.3) if resting "
                                "stacks stay awake with the default contact order.",
     "sleep_quiet_time": "Raise if islands fall asleep before they settle.",
-    "sleep_skip_constraints": "Set False when consumers read contact forces of sleeping bodies.",
-    "update_mass_matrix_interval": "Above 1 only for slowly moving articulations; it must divide the steps per "
-                                   "captured graph. It does not cure energy gain on fast, light chains: on the "
+    "sleep_skip_constraints": "Set False when consumers read contact forces of sleeping bodies and the pipeline has no "
+                              "contact matching; with matching, sleeping contacts report their last solved force.",
+    "update_mass_matrix_interval": "Above 1 only for slowly moving articulations; the cadence is counted on the "
+                                   "device, so any captured graph length works. It does not cure energy gain on fast, light chains: on the "
                                    "measured chains the stale matrix lost energy instead.",
     "parallel_tree": "Broad trees such as hands; time the full step before keeping it.",
     "reuse_kinematics": "Time it on your scene; call notify_state_changed after writing state outside step().",

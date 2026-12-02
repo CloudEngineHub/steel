@@ -19,7 +19,7 @@ status = "untested"
 status = "works"
 sim = { fps = 50, substeps = 4 }
 solver = { cone = "elliptic", impratio = 100, iterations = 100, ls_iterations = 50, nconmax = 45, njmax = 100 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -39,7 +39,7 @@ status = "works"
 # never reaches them (identical result with them on, 18% slower).
 sim = { fps = 50, substeps = 1 }
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "immediate", articulation_constraint_max = 128, enable_joint_limits = false }
-checked = "2026-11-04, newton 7565a26b1, NVIDIA GeForce RTX 3090"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
@@ -48,7 +48,7 @@ sim = { fps = 50, substeps = 4 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dvi = { max_alternating_iterations = 32, use_schur_complement = true, bilateral_solver_type = "LLTBRCM" } }
 # Newton test_examples.py tests the Kamino variant with these arguments.
 check = { args = ["--num-frames", "500", "--world-count", "1"] }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

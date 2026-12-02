@@ -46,7 +46,7 @@ sim = { fps = 60, substeps = 2 }
 solver = { admm_contacts = true, iterations = 12, rho = 45.0, gamma = 0.001, baumgarte = 0.1 }
 entries.semi_implicit.solver = { enable_tri_contact = false, joint_attach_ke = 2.5e4, joint_attach_kd = 4.0e2 }
 entries.xpbd.solver = { iterations = 6 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [mujoco_xpbd]
 status = "works"
@@ -55,7 +55,7 @@ sim = { fps = 60, substeps = 2 }
 solver = { admm_contacts = true, iterations = 12, rho = 45.0, gamma = 0.001, baumgarte = 0.1 }
 entries.mujoco.solver = { use_mujoco_contacts = false, disable_contacts = true }
 entries.xpbd.solver = { iterations = 6 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [steel_xpbd]
 status = "works"
@@ -75,4 +75,4 @@ entries.xpbd.solver = { iterations = 6 }
 # joint, so upright is unstable (time constant about 0.5 s) and small perturbations grow. Here, under
 # semi_implicit_xpbd and under mujoco_xpbd alike, it passes 5 degrees at 9.3-11.7 s and is upside down by 11-13 s,
 # after the check's 2 s.
-checked = "2026-11-04, newton 7565a26b1, NVIDIA GeForce RTX 3090"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"

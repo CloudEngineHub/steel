@@ -63,6 +63,8 @@ def simulate(rec, label, gap):
         enable_joint_limits=True,
         joint_limit_activation_gap=gap,
         row_watermark=True,
+        # plain sweeps: the overshoot then measures when a row appears, not momentum on new rows
+        nesterov_momentum=False,
     )
     pipeline = newton.CollisionPipeline(model)
     contacts = pipeline.contacts()

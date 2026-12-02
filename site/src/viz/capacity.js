@@ -2,16 +2,23 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /* Row estimate for one world: inputs grouped by source, rows per family as stacked bars against the default
-   capacities, and a schematic of the per-world row buffer. An upper-bound estimate, not a simulation. */
+   capacities, and a schematic of the per-world row buffer. An upper-bound estimate, not a simulation. The default
+   articulation capacity is sized at construction from the model: the rows its joints can take plus three rows per
+   estimated dense contact (four with contact torsion), between 32 and 256 unless the joint rows alone need more. */
 SteelViz.register("capacity", (root, lib) => {
   const { css, el, text } = lib;
   const num = (id, label, v) => `<label>${label}<input type="number" min="0" value="${v}" data-k="${id}"></label>`;
   const f = lib.frame(root, `
     <div class="capgrid">
+      <fieldset><legend>Model at construction</legend>
+        ${num("dof", "Articulated DOFs", 8)}
+        ${["el:enable_joint_limits:1", "ev:enable_joint_velocity_limits:0", "ef:enable_joint_friction:0", "ed:drive_mode=\"rows\":0", "et:a torsion radius on any shape:0"].map((x) => { const [k, l, v] = x.split(":"); return `<label class="capcheck"><input type="checkbox" data-k="${k}"${+v ? " checked" : ""}>${l}</label>`; }).join("")}
+        ${num("ec", "Estimated dense contacts", 8)}
+      </fieldset>
       <fieldset><legend>Contacts</legend>
         <label>Response<select data-k="resp"><option value="immediate">immediate</option><option value="propagation">propagation</option></select></label>
         ${num("ac", "On articulated bodies", 8)}${num("sc", "Within one articulation", 0)}${num("fc", "Free-body contacts", 4)}
-        <label>Free-body condim<select data-k="cd"><option value="0">3 (sliding)</option><option value="1">4 (+ spin)</option><option value="3">6 (+ spin, rolling)</option></select></label>
+        <label>Free-body friction mode<select data-k="cd"><option value="0">SLIDING</option><option value="1">SLIDING_TORSIONAL</option><option value="2">SLIDING_ROLLING</option><option value="3">SLIDING_TORSIONAL_ROLLING</option></select></label>
         ${num("tc", "With a torsion radius", 0)}
         <p class="capwarn" data-w="contacts" hidden></p>
       </fieldset>
@@ -35,19 +42,25 @@ SteelViz.register("capacity", (root, lib) => {
   const SRC = [["contacts", "--series-1"], ["torsion", "--series-4"], ["joint rows", "--series-3"], ["free-body limits", "--series-2"]];
 
   function compute() {
-    const g = (k) => { const e = f.querySelector(`[data-k=${k}]`); return e.tagName === "SELECT" ? e.value : Math.max(0, Math.floor(+e.value || 0)); };
+    const g = (k) => { const e = f.querySelector(`[data-k=${k}]`); return e.tagName === "SELECT" ? e.value : e.type === "checkbox" ? +e.checked : Math.max(0, Math.floor(+e.value || 0)); };
     const resp = g("resp"), extra = +g("cd"), ac = g("ac"), sc = g("sc"), fc = g("fc"), tc = g("tc");
-    const joint = g("lim") + 2 * g("vl") + g("jf") + g("dr") + g("mi") + 3 * g("lb") + 5 * g("lr") + 6 * g("lf");
+    const loops = g("mi") + 3 * g("lb") + 5 * g("lr") + 6 * g("lf");
+    const joint = g("lim") + 2 * g("vl") + g("jf") + g("dr") + loops;
     const freeLim = 6 * g("fl") + 6 * g("fa");
+    // articulation_constraint_max=None, sized from the model: every row its joints can take plus 3 rows (4 with
+    // contact torsion) per estimated dense contact, 32 to 256 unless the joint rows alone need more
+    const jointCap = g("dof") * (2 * g("el") + 2 * g("ev") + g("ef") + g("ed")) + loops;
+    const auto = jointCap > 256 ? jointCap : Math.min(256, Math.max(32, jointCap + g("ec") * (g("et") ? 4 : 3)));
+    // spin and rolling rows on free-body contacts: free-body rows under immediate, propagation rows under propagation
     const fam = resp === "immediate"
       ? [
-          { name: "articulation", cap: 32, opt: "articulation_constraint_max", parts: [3 * (ac + sc), tc, joint, 0] },
+          { name: "articulation", cap: auto, opt: "articulation_constraint_max", parts: [3 * (ac + sc), tc, joint, 0] },
           { name: "free body", cap: 512, opt: "free_body_constraint_max", parts: [fc * (3 + extra), 0, 0, freeLim] },
         ]
       : [
-          { name: "articulation", cap: 32, opt: "articulation_constraint_max", parts: [3 * sc, 0, joint, 0] },
+          { name: "articulation", cap: auto, opt: "articulation_constraint_max", parts: [3 * sc, 0, joint, 0] },
           { name: "free body", cap: 512, opt: "free_body_constraint_max", parts: [0, 0, 0, freeLim] },
-          { name: "propagation", cap: 544, opt: "propagation_constraint_max", parts: [3 * (ac + fc) + fc * extra, tc, 0, 0] },
+          { name: "propagation", cap: 512 + auto, opt: "propagation_constraint_max", parts: [3 * ac + fc * (3 + extra), tc, 0, 0] },
         ];
     fam.forEach((x) => (x.total = x.parts.reduce((s, v) => s + v, 0)));
     return { fam, resp, ac, fc, joint, freeLim };

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Contact sensors on Steel contacts, and what sleeping does to their readings."""
+"""Contact sensors on Steel contacts, and what sleeping and contact matching do to readings."""
 
 import newton
 import warp as wp
@@ -29,10 +29,10 @@ def build():
     return builder.finalize()
 
 
-def simulate(rec, label, **options):
+def simulate(rec, label, matching="disabled", **options):
     model = build()
     solver = SolverSteel(model, **options)
-    pipeline = newton.CollisionPipeline(model)
+    pipeline = newton.CollisionPipeline(model, contact_matching=matching)
     contacts = pipeline.contacts()
     # one sensor per tower base, split by counterpart: column 0 is the ground plane (shape 0)
     sensor = SensorContact(model, sensing_bodies="base*", counterpart_shapes=[0])
@@ -68,5 +68,12 @@ if __name__ == "__main__":
         "sleeping, sleep_skip_constraints=False",
         enable_sleeping=True,
         sleep_skip_constraints=False,
+    )
+    # with contact matching, sleeping islands report their last solved contact force
+    simulate(
+        rec,
+        'sleeping, contact_matching="latest"',
+        matching="latest",
+        enable_sleeping=True,
     )
     rec.save()

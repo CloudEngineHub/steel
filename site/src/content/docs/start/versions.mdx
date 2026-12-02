@@ -15,13 +15,18 @@ Steel reaches users through three builds. New Steel work lands first on [skild-a
 | Joint friction with load coefficient, drive rows | yes | yes | yes |
 | Sleeping, `RUN_TO_RUN` determinism, `body_parent_f`, `contact_f` | yes | yes | yes |
 | Passive joint springs (`joint_stiffness`) | no | yes | yes |
-| `nesterov_momentum` | no | yes | yes |
+| DISTANCE joint limits, MuJoCo joint equalities between two scalar joints | no | yes | yes |
+| `nesterov_momentum` | no | yes | yes, on by default on CUDA |
+| `articulation_constraint_max` sized from the model by default (`None`) | no (32) | yes | yes |
 | Speed-aware default for `joint_limit_activation_gap` | no (`inf`) | no (`inf`) | yes (`None`) |
-| Free-body rolling and spin friction (`steel:condim`, `free_rigid_*_friction`) | no | in review | yes |
+| Free-body rolling and spin friction from shape friction modes (`ShapeFrictionMode`) | no | yes | yes |
+| `free_rigid_torsional_friction`, `free_rigid_rolling_friction` | no | no | yes |
 | Contact adhesion (`steel:adhesion`) | no | no | yes |
 | `friction_combine`, `restitution_combine` | no | no | yes |
 | `propagation_color_order="rotating"`, body-frame contact matching | no | no | yes |
 | One-launch colored solve for few large worlds (automatic) | no | no | yes |
+| `drive_stiffness_theta` (symplectic augmented drives) | no | no | yes |
+| Last solved `contact_f` of sleeping islands | no | no | yes |
 | MuJoCo-style tendons | no | no | in review |
 
-The [configuration reference](/reference/options/) marks every option that is not in Newton 1.8.0. The integration branch accepts every option Newton 1.8.0 accepts, with the same names. Its only changed default is `joint_limit_activation_gap`.
+The [configuration reference](/reference/options/) marks every option that is not in Newton 1.8.0. The integration branch accepts every option Newton 1.8.0 accepts, with the same names. Its changed defaults are `joint_limit_activation_gap` and `nesterov_momentum`, which is on by default on CUDA; Newton main and the integration branch also size `articulation_constraint_max` from the model unless it is given. Both need Warp 1.19 or newer; see [Installation](/start/installation/) for the GPU and driver this requires.

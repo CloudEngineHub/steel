@@ -170,8 +170,8 @@ from the custom-licensed Disney robot downloads described above.
 
 The `cloth_twist` and `cloth_stiff_material_hanging` examples use
 `warp/examples/assets/square_cloth.usd` from the separately installed Warp
-package. The locked Warp 1.18.0 source distributes this asset under its
-[Apache-2.0 repository license](https://github.com/NVIDIA/warp/blob/f2eaed82d8d03b37bf1014cc975954067fefcf16/LICENSE.md);
+package. The locked Warp 1.19.0 source distributes this asset under its
+[Apache-2.0 repository license](https://github.com/NVIDIA/warp/blob/dca5011a3fd9857756ccd9824c637ca6f8b436d6/LICENSE.md);
 its separate-license directory lists no square-cloth exception. The pinned
 source blob and license hash are recorded in the inventory. Other installed
 Warp versions retain their supplied notices. None of these dependency assets

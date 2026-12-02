@@ -82,9 +82,8 @@ const headings = [
 	<p class="unsupported">
 		Not supported by Steel yet: tendons through native routes, ROD joints, particles and soft bodies (Steel simulates rigid bodies
 		and articulations; couple it with another solver for those), gradients, mimic joints across articulations, and loop closures
-		between two dynamic articulations, and limits on a root DISTANCE joint (Steel simulates it as a free joint and ignores its
-		minimum and maximum distance; use a ball joint and a limited prismatic joint, as in the <a href={`${base}/tutorials/tether/`}>tether
-		tutorial</a>).
+		between two dynamic articulations, and limits on a DISTANCE joint below the root of its articulation (Steel raises for
+		it; use a ball joint and a limited prismatic joint, as in the <a href={`${base}/tutorials/tether/`}>tether tutorial</a>).
 	</p>
 </StarlightPage>
 

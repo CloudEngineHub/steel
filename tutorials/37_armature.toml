@@ -72,7 +72,3 @@ term = "Use it when"
 text = """\
 Geared joints with known motor inertia. For light chains that gain energy, a smaller step comes \
 first; armature that dominates the links' inertia also works, at the cost of changing the model."""
-
-[[in_review]]
-pr = 19
-text = "Documents in the solver that fast, light chains gain energy from the explicit Coriolis and centrifugal forces of the step, and what reduces it."

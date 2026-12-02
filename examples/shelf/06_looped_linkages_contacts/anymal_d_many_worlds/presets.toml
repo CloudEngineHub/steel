@@ -32,18 +32,18 @@ status = "works"
 sim = { fps = 50, substeps = 5 }
 # 5 substeps x 12 iterations, immediate response: the fastest setting (RTX PRO 6000 sweep, 2026-11-04) whose
 # penetration is no worse than Kamino's (peak 3.0 mm vs 5.4 mm); 4 substeps reach 8 mm. The self-colliding ragdoll
-# needs more than 128 contact rows: at articulation_constraint_max 128 rows are dropped, and the default 32 makes
+# needs more than 128 contact rows: at articulation_constraint_max 128 rows are dropped, and 32 rows make
 # immediate (and split) blow up; propagation_colored needs no row budget but is ~30% slower here. Joint limits
 # are enforced as in Kamino; joint_limit_activation_gap = 0.1 rad adds a limit row only near its limit.
 solver = { solve_mode = "matrix_free", iterations = 12, articulated_contact_response = "immediate", enable_joint_limits = true, joint_limit_activation_gap = 0.1, articulation_constraint_max = 256 }
-checked = "2026-11-04, newton 7565a26b1, NVIDIA GeForce RTX 3090"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
 # substeps = frame_dt / 0.0025 s
 sim = { fps = 50, substeps = 8 }
 solver = { padmm = { warmstart_mode = "none" } }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

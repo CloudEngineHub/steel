@@ -39,8 +39,8 @@ gives a branched tree up to 32 threads instead of one; use_parallel_streams over
 factorization of different articulation sizes; double_buffer hides buffer clears; \
 reuse_kinematics skips recomputing the kinematics the last step already formed."""
 here = """\
-Trajectories are identical to the default. parallel_tree saved 9% per step at 1024 worlds \
-(0.59 vs 0.65 ms); the others were within 1–3%."""
+Trajectories are identical to the default. parallel_tree saved 3% per step at 1024 worlds \
+(0.586 vs 0.604 ms); the others were within 1%."""
 
 [[concept.consider]]
 term = "Cost"

@@ -17,8 +17,8 @@ SteelViz.register("torsion", (root, lib) => {
   let tab = "art";
   const TXT = {
     art: "Articulated bodies: a spin row per contact group bounded by r·(μN − sliding), with r the shape's steel:min_torsional_patch_radius. A ball on a slider and hinge spinning at 20 rad/s keeps spinning with r = 0 and stops quickly with a 1 or 5 cm radius.",
-    spin: "Free bodies (integration branch): steel:condim 4 adds a spin row bounded by μ_torsional·N. A ball touches at one point, so sliding friction alone never stops it spinning.",
-    roll: "Free bodies: steel:condim 6 adds a rolling pair bounded by μ_rolling·N. Without it a rolling ball keeps going once it rolls without slipping.",
+    spin: "Free bodies: a friction mode with torsional friction (SLIDING_TORSIONAL, MuJoCo condim 4) adds a spin row bounded by μ_torsional·N. A ball touches at one point, so sliding friction alone never stops it spinning.",
+    roll: "Free bodies: a friction mode with rolling friction (SLIDING_TORSIONAL_ROLLING, condim 6) adds a rolling pair bounded by μ_rolling·N. Without it a rolling ball keeps going once it rolls without slipping.",
   };
   function drawSchematic() {
     sch.innerHTML = "";

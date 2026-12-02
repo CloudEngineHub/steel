@@ -60,8 +60,8 @@ count."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-On the arm scene, phased was 3 to 4% slower per step than interleaved and \
-contact_then_internal 8 to 11% slower (1, 64 and 1024 worlds)."""
+On the arm scene, phased was 7% slower per step than interleaved and contact_then_internal 8 to \
+18% slower (1, 64 and 1024 worlds)."""
 
 [[concept.consider]]
 term = "Failure modes"
@@ -89,7 +89,3 @@ scene = "Scene: the hinged arm on its stop under the heavy box, 4 iterations."
 "row_schedule=\"interleaved\"" = "1.6° past the stop, box held"
 "row_schedule=\"contact_then_internal\"" = "limit exact, box falls through"
 "row_schedule=\"phased\"" = "same as interleaved"
-
-[[in_review]]
-pr = 20
-text = "Documents in the solver that contact_then_internal sinks a contact load carried by an internal row, at any iteration count."

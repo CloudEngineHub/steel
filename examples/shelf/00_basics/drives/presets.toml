@@ -38,7 +38,7 @@ status = "works"
 # 2.65 ms).
 sim = { fps = 60, substeps = 1 }
 solver = { solve_mode = "matrix_free", iterations = 1, articulated_contact_response = "immediate", enable_joint_velocity_limits = true, enable_joint_limits = false, drive_mode = "rows" }
-checked = "2026-11-10, newton f6fc82a8b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"
@@ -57,4 +57,4 @@ status = "works"
 # 16 x 32 augmented: 0.79), which is the difference the toggle shows.
 sim = { fps = 60, substeps = 1 }
 solver = { solve_mode = "matrix_free", iterations = 1, articulated_contact_response = "immediate", enable_joint_velocity_limits = true, enable_joint_limits = false, drive_mode = "augmented" }
-checked = "2026-11-10, newton f6fc82a8b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"

@@ -17,7 +17,7 @@ uv run python -m shelf list
 
 `uv sync` installs the Newton revision pinned in `pyproject.toml`, from
 [skild-ai/newton](https://github.com/skild-ai/newton), a Newton development fork, until the changes the
-examples need are in a Newton release. A CUDA GPU is recommended; most examples also run on CPU.
+examples need are in a Newton release. A CUDA GPU is recommended (Warp 1.19: Turing or newer, R580 or newer driver); most examples also run on CPU.
 If `VIRTUAL_ENV` points at another project, unset it first.
 
 ## Running an example

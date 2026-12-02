@@ -21,7 +21,7 @@ sim = { fps = 50, substeps = 10 }
 solver = { iterations = 100, ls_iterations = 50, njmax = 512, nconmax = 1024, use_mujoco_cpu = true, use_mujoco_contacts = true, enable_multiccd = true }
 # Applied to the solver's mj_model.opt after construction.
 model = { noslip_iterations = 1 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -45,7 +45,7 @@ collision = { every_substep = true }
 # on the ball need up to 244 rows per world. Joint limits off (not measured): the arms hold their targets well
 # inside their ranges and the wheels and rollers are continuous.
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "immediate", articulation_constraint_max = 384, enable_joint_friction = true, enable_joint_limits = false }
-checked = "2026-11-04, newton 7565a26b1, NVIDIA GeForce RTX 3090"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

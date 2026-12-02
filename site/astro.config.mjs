@@ -20,9 +20,11 @@ const site = process.env.STEEL_SITE_URL ?? 'https://steel.skild.ai';
 const socialImage = new URL(`${base.replace(/\/$/, '')}/social/steel-docs.png`, site).href;
 // The "Inside Steel" post is hosted separately; point the sidebar link at it.
 const insideSteelUrl = process.env.INSIDE_STEEL_URL ?? '/inside-steel/';
+// Steel on Metal's repository; while unset, pages name it without a link and omit its install steps.
+const steelMetalUrl = process.env.STEEL_METAL_URL ?? '';
 
 export default defineConfig({
-	vite: { server: { fs: { allow: ['..'] } } },
+	vite: { server: { fs: { allow: ['..'] } }, define: { 'import.meta.env.STEEL_METAL_URL': JSON.stringify(steelMetalUrl) } },
 	// Host names other than localhost that `npm run dev` / `npm run preview` answer, e.g. STEEL_ALLOWED_HOSTS=myhost.
 	server: { allowedHosts: (process.env.STEEL_ALLOWED_HOSTS ?? '').split(',').filter(Boolean) },
 	site,
@@ -87,6 +89,7 @@ export default defineConfig({
 						{ label: 'Versions and features', slug: 'start/versions' },
 						{ label: 'Installation', slug: 'start/installation' },
 						{ label: 'Quick start', slug: 'start/quick-start' },
+						{ label: 'Steel on Metal', slug: 'start/steel-on-metal' },
 					],
 				},
 				tutorialSidebar(),

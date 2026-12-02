@@ -5,7 +5,7 @@ click an example for its `presets.toml`. *other* lists coupled presets (several 
 scene) and `none` (examples that build no physics solver).
 
 ✅ works · ⚠️ unstable · — unsupported · · untested. **Bold** is the example's default.
-81 examples, 849 presets: 178 works, 3 unstable, 28 unsupported, 640 untested.
+81 examples, 849 presets: 179 works, 2 unstable, 28 unsupported, 640 untested.
 
 
 ## 00_basics
@@ -31,7 +31,7 @@ scene) and `none` (examples that build no physics solver).
 | Example | xpbd | vbd | mujoco | featherstone | semi_implicit | feather_pgs | steel | kamino | implicit_mpm | style3d | other |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [air_hockey](shelf/01_basic_contacts/air_hockey/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
-| [balance_bird](shelf/01_basic_contacts/balance_bird/presets.toml) | ✅ | ✅ | ✅ | ⚠️ | · | · | **✅** | ✅ | · | · |  |
+| [balance_bird](shelf/01_basic_contacts/balance_bird/presets.toml) | ✅ | ✅ | ✅ | ✅ | · | · | **✅** | ✅ | · | · |  |
 | [basic_conveyor](shelf/01_basic_contacts/basic_conveyor/presets.toml) | ✅ | ✅ | · | · | · | · | **✅** | ✅ | · | · |  |
 | [basic_conveyor_forces](shelf/01_basic_contacts/basic_conveyor_forces/presets.toml) | ✅ | ✅ | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [beer_pong](shelf/01_basic_contacts/beer_pong/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |

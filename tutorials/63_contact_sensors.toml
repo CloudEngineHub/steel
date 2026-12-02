@@ -8,12 +8,14 @@ title = "Contact sensors"
 about = """\
 Three 4-box towers. newton.sensors.SensorContact reads each base box's contact force from the \
 solver's contact_f observable, split by counterpart so column 0 is the ground. With sleeping \
-on, settled islands skip their contact rows, so their forces read zero; \
-sleep_skip_constraints=False keeps solving them."""
+on, settled islands skip their contact rows; without contact matching their forces then read \
+zero. sleep_skip_constraints=False keeps solving them, and a pipeline with \
+contact_matching="latest" carries their last solved force while they sleep."""
 look = [
   "Without sleeping the ground carries each 4-box tower: 39.5 N against 39.24 N of weight.",
   "With sleeping the reading drops to 0 at 0.53 s, when the towers fall asleep.",
-  "sleep_skip_constraints=False keeps 39.3 N while asleep.",
+  "sleep_skip_constraints=False keeps 39.1 N while asleep.",
+  "With contact_matching=\"latest\" the sleeping towers keep reading 39.2 N, their last solved force.",
 ]
 try = [
   "Add counterpart_bodies to split the force between the ground and the box above.",
@@ -37,17 +39,19 @@ multi = ["base_force_n", "tower_weight_n"]
 name = "Contact sensing and sleeping"
 what = """\
 SensorContact sums the solver's per-contact forces onto chosen bodies or shapes, optionally \
-per counterpart. Sleeping islands normally skip their contact rows to save work, so contact_f, \
-and the sensor, read zero under them; the contact is still there."""
+per counterpart. Sleeping islands normally skip their contact rows to save work. Without \
+contact matching their contact_f, and the sensor, read zero; the contact is still there. With \
+matching, each matched contact keeps the force it carried when its island fell asleep."""
 here = """\
-Sleeping drops the base reading from 39.5 N to 0; keeping the rows restores it. In the timing \
-below the sleeping towers step 5.3x faster, and keeping their rows gives that back."""
+Sleeping drops the base reading from 39.5 N to 0 without contact matching; keeping the rows, or \
+matching contacts, keeps it near the weight. In the timing below the sleeping towers step 5.3x \
+faster, and keeping their rows gives that back."""
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-One world: 1.43 ms per step awake, 0.27 ms asleep, 1.42 ms asleep with rows kept; 8 worlds: \
-1.69, 0.40 and 1.69 ms."""
+One world: 1.46 ms per step awake, 0.28 ms asleep, 1.57 ms asleep with rows kept; 8 worlds: \
+1.75, 0.41 and 1.83 ms."""
 
 [[concept.consider]]
 term = "Failure modes"
@@ -62,8 +66,8 @@ Any wake event restores the rows; contact_f also needs the contacts passed to ob
 [[concept.consider]]
 term = "Use it when"
 text = """\
-Keep sleep_skip_constraints=True when nothing reads forces on resting objects; set it False, \
-or leave sleeping off, when sensors drive decisions."""
+Keep sleep_skip_constraints=True and turn on contact matching when sensors read resting \
+objects; set it False, or leave sleeping off, when the forces must be solved every step."""
 
 [timing]
 group = "sensors_sleep"
@@ -72,4 +76,4 @@ scene = "Scene: the three 4-box towers in each world, timed after 4 s of settlin
 [timing.notes]
 "no sleeping" = "sensor reads 39.5 N"
 "enable_sleeping=True" = "sensor reads 0 while asleep"
-"sleeping, sleep_skip_constraints=False" = "sensor reads 39.3 N"
+"sleeping, sleep_skip_constraints=False" = "sensor reads 39.1 N"

@@ -64,7 +64,7 @@ def groups():
     perf = load("60_performance_options")
     friction = load("12_friction_iterations")
     prop = load("61_propagation_options")
-    limit_caps = {"enable_joint_limits": True}
+    limit_caps = {"enable_joint_limits": True, "nesterov_momentum": False}
     prop_base = dict(prop.BASE, articulation_constraint_max=256, free_body_constraint_max=256)
     return {
         "limit_gap": (

@@ -14,10 +14,10 @@ pip install "newton[examples] @ git+https://github.com/skild-ai/newton.git@main"
 To reproduce the shelf examples, install the fork at the commit pinned by the shelf:
 
 ```python
-pip install "newton[examples] @ git+https://github.com/skild-ai/newton.git@e75e68ff9767cf6233784159edd1cbe178cd61d5"
+pip install "newton[examples] @ git+https://github.com/skild-ai/newton.git@7ab1594b9f7f3f5e1a0c6e87c5faefd021d3c9a5"
 ```
 
-The Newton 1.8.0 release on PyPI requires Python 3.10 or newer and `warp-lang` 1.17 or newer. Install it with `pip install "newton[examples]==1.8.0"`. An NVIDIA GPU with CUDA enables the fast paths and graph capture. The solver itself needs only Warp. The `examples` extra installs the dependencies for the bundled examples and viewers.
+To use only released features, install Newton 1.8.0 from PyPI with `pip install "newton[examples]==1.8.0"`. Newton 1.8.0 requires Python 3.10 or newer and `warp-lang` 1.17 or newer. The integration branch requires Python 3.11 or newer and `warp-lang` 1.19 or newer, which dropped CUDA 12: with the standard Warp wheels its GPU paths need an NVIDIA Turing or newer GPU (compute capability 7.5) and an R580 or newer driver, and older setups run on the CPU. Both need an NVIDIA GPU with CUDA for the fast paths and graph capture. The `examples` extra installs what the bundled examples and viewers need; the solver itself needs only Warp.
 
 From a clone, for development:
 

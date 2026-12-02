@@ -46,11 +46,14 @@ therefore does nothing but cost a row. The speed-aware gap skips those rows and 
 a joint can reach this step."""
 here = """\
 The default needs half the rows of inf (12 vs 24) with the same overshoot; gap=0 overshoots \
-5.2° instead of 3.3°."""
+5.2° instead of 3.3°. The runs use plain sweeps (nesterov_momentum=False) so the overshoot \
+measures when a row appears; with the CUDA momentum default, the default and inf overshoot 2.1° \
+and gap=0 14.4° (separate run)."""
 
 [[concept.consider]]
 term = "Cost"
-text = "Fewer rows: 0.35 vs 0.41 ms per step at 1024 worlds (15%), 0.21 vs 0.25 ms in one world."
+text = """\
+Fewer rows: 0.26 vs 0.32 ms per step at 1024 worlds (20%), 0.23 vs 0.27 ms in one world."""
 
 [[concept.consider]]
 term = "Failure modes"

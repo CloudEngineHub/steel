@@ -25,7 +25,7 @@ Newton has several solvers that simulate articulated bodies. From their source a
 
 | Solver | Coordinates | Contacts and constraints | Joint types | Loop closures |
 |---|---|---|---|---|
-| **Steel**<br />`SolverSteel` | Reduced | Hard contacts with Coulomb friction; matrix-free projected Gauss-Seidel | All but ROD; DISTANCE moves as FREE | BALL, REVOLUTE and FIXED loop joints |
+| **Steel**<br />`SolverSteel` | Reduced | Hard contacts with Coulomb friction; matrix-free projected Gauss-Seidel | All but ROD; DISTANCE limits on articulation roots only | BALL, REVOLUTE and FIXED loop joints |
 | **MuJoCo Warp**<br />`SolverMuJoCo` | Reduced | MuJoCo soft constraints (`solref`, `solimp`); CG or Newton solver; pyramidal or elliptic cone | All but DISTANCE and ROD | FIXED, REVOLUTE, BALL and one- or three-axis angular D6 loop joints, as equality constraints |
 | **Featherstone**<br />`SolverFeatherstone` | Reduced | Penalty spring-damper contacts | All but ROD; DISTANCE moves as FREE | No |
 | **Kamino**<br />`SolverKamino` | Maximal | Hard contacts with friction and restitution as a complementarity problem; proximal ADMM by default | PRISMATIC, REVOLUTE, BALL, FIXED, FREE | Yes |
@@ -42,6 +42,8 @@ Newton has several solvers that simulate articulated bodies. From their source a
 | **XPBD** | In the same solver | No | CPU, CUDA | Yes |
 | **Semi-implicit** | In the same solver | Basic (diffsim examples) | CPU, CUDA | Yes |
 | **VBD** | In the same solver | No | CPU, CUDA | Yes |
+
+Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and the CPU, [Steel on Metal](/start/steel-on-metal/) on Apple silicon, and the [WebGPU implementation](https://github.com/skild-ai/steel-webgpu) in the browser.
 
 Newton marks Steel, Kamino and VBD experimental. Steel can be one entry of Newton's experimental coupled solvers, next to VBD or XPBD for cloth, cables and soft bodies; see [Coupling](/guides/coupling/). Model features Steel rejects at construction are listed in the [FAQ](/faq/#what-does-steel-reject-at-construction).
 

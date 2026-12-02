@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tethers: Steel ignores DISTANCE joint limits; a ball joint plus a limited slider holds them."""
+"""Tethers: a root DISTANCE joint with limits, or a ball joint plus a limited slider."""
 
 import math
 
@@ -35,7 +35,7 @@ def build(kind):
     if kind == "distance":
         weight = builder.add_link(xform=tf(*start))
         builder.add_shape_sphere(weight, radius=0.05)
-        # a DISTANCE root joint acts as a free joint in Steel: max_distance is not enforced
+        # with enable_joint_limits=True Steel bounds the anchor distance of a root DISTANCE joint
         joints = [
             builder.add_joint_distance(-1, weight, parent_xform=tf(*ANCHOR), max_distance=LENGTH)
         ]
@@ -66,9 +66,9 @@ def build(kind):
     return builder.finalize(), weight
 
 
-def simulate(rec, label, kind):
+def simulate(rec, label, kind, limits=True):
     model, weight = build(kind)
-    solver = SolverSteel(model, enable_joint_limits=True)
+    solver = SolverSteel(model, enable_joint_limits=limits)
     pipeline = newton.CollisionPipeline(model)
     contacts = pipeline.contacts()
     state_0, state_1, control = model.state(), model.state(), model.control()
@@ -87,6 +87,7 @@ def simulate(rec, label, kind):
 
 if __name__ == "__main__":
     rec = Recorder()
-    simulate(rec, "DISTANCE joint, max 0.4 m (ignored)", "distance")
+    simulate(rec, "DISTANCE joint, max 0.4 m, limits off", "distance", limits=False)
+    simulate(rec, "DISTANCE joint, max 0.4 m", "distance")
     simulate(rec, "ball + prismatic in [0, 0.4] m", "tether")
     rec.save()

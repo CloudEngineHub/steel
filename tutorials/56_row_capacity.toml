@@ -40,8 +40,8 @@ unit = "m"
 [concept]
 name = "Row capacity"
 what = """\
-Rows live in fixed per-world buffers: 32 rows for articulations and 512 for free bodies by \
-default. Rows that do not fit are dropped and the world is flagged in constraint_overflow, \
+Rows live in fixed per-world buffers: 512 rows for free bodies by default, and for \
+articulations a size the solver picks from the model at construction, 32 to 256 rows. Rows that do not fit are dropped and the world is flagged in constraint_overflow, \
 which a kernel can read during a captured run."""
 here = """\
 Nine falling boxes need about 310 free-body rows; a capacity of 200 drops contacts as they \
@@ -50,8 +50,9 @@ land."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-Memory grows with capacity × worlds: for 1024 eight-box worlds the solver allocates 152 MB at \
-128 rows, 215 MB at the default 512 and 467 MB at 2048; time barely changes."""
+Memory grows with capacity × worlds: for 1024 eight-box worlds the solver allocates 156 MB at \
+128 rows, 224 MB at the default 512 and 494 MB at 2048; time barely changes above the rows the \
+scene needs."""
 
 [[concept.consider]]
 term = "Failure modes"
@@ -78,7 +79,3 @@ scene = "Scene: the 8-box stack in each world, 8 steps of 1/240 s per frame."
 "free_body_constraint_max=128" = "drops rows on this stack"
 "free_body_constraint_max=512 (default)" = "fits"
 "free_body_constraint_max=2048" = "fits"
-
-[[in_review]]
-pr = 21
-text = "Documents in the solver which contacts keep their rows when a capacity overflows, and that a changing kept set can add energy."

@@ -43,7 +43,7 @@ status = "works"
 # so the immediate response (0.50 ms; 2 substeps 0.25 ms). The port's 4 x 12 colored: 1.62 ms.
 sim = { fps = 60, substeps = 4 }
 solver = { solve_mode = "matrix_free", iterations = 1, articulated_contact_response = "immediate", enable_joint_friction = true, enable_joint_limits = false }
-checked = "2026-11-10, newton f6fc82a8b, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "unsupported"

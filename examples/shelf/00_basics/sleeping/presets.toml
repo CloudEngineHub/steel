@@ -20,7 +20,7 @@ status = "untested"
 status = "works"
 sim = { fps = 60, substeps = 5 }
 solver = { enable_sleeping = true, sleep_tolerance = 0.05, iterations = 10, ls_iterations = 10, jacobian = "sparse", njmax = 4096, nconmax = 2048, update_data_interval = 0 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -50,7 +50,7 @@ status = "works"
 # passes; the thresholds are Steel's defaults.
 sim = { fps = 60, substeps = 5 }
 solver = { solve_mode = "matrix_free", iterations = 10, articulated_contact_response = "propagation_colored", enable_joint_limits = true, joint_limit_activation_gap = 0.1, articulation_constraint_max = 1024, propagation_constraint_max = 2048, enable_sleeping = true, sleep_linear_threshold = 0.05, sleep_angular_threshold = 0.15, sleep_quiet_time = 0.5 }
-checked = "2026-11-05, newton 7565a26b1, NVIDIA GeForce RTX 3090"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

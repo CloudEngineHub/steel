@@ -12,8 +12,8 @@ contacts whose gap is open wider than a distance a normal row only. The first sc
 on a slope at 90% of the friction limit (12 iterations); the second drops 27 boxes with a 3 cm \
 contact gap, so many reported contacts are still apart."""
 look = [
-  "Slope: friction in all 12 iterations slips 0.95 mm in 3 s; the last 4 only, 4.7 mm; the last 1, 30 mm; none, the boxes slide off.",
-  "Pile: contact_friction_gap_max=0 settles the same (top at 0.250 m) with 488 rows at most instead of 941.",
+  "Slope: friction in all 12 iterations slips 0.08 mm in 3 s; the last 4 only, 3.5 mm; the last 1, 34 mm; none, the boxes slide off.",
+  "Pile: contact_friction_gap_max=0 settles the same (top at 0.250 m) with 494 rows at most instead of 934.",
 ]
 try = [
   "Use a gap_max of -0.001 to drop friction from barely touching contacts too.",
@@ -53,19 +53,19 @@ removes friction rows at positive separation, saving rows but changing that resp
 contact_friction_position_iterations lets the normal rows settle first and solves friction \
 only at the end of the sweep."""
 here = """\
-gap_max=0 reduces this pile's peak rows from 941 to 488 while preserving its recorded final \
-top height of 0.250 m. Late friction lets the slope boxes creep."""
+gap_max=0 reduces this pile's peak rows from 934 to 494 while preserving its recorded final top \
+height of 0.250 m. Late friction lets the slope boxes creep."""
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-On the pile at 1024 worlds: 7.1 ms default, 5.5 ms with friction in the last 4 iterations, 4.5 \
+On the pile at 1024 worlds: 7.5 ms default, 6.2 ms with friction in the last 4 iterations, 4.8 \
 ms with gap_max=0."""
 
 [[concept.consider]]
 term = "Accuracy"
 text = """\
-Friction solved in few iterations does not converge: slip grows from 0.95 mm to 4.7 and 30 mm."""
+Friction solved in few iterations does not converge: slip grows from 0.08 mm to 3.5 and 34 mm."""
 
 [[concept.consider]]
 term = "Interactions"
@@ -84,6 +84,6 @@ group = "friction_iterations"
 scene = "Scene: the 27-box pile with a 3 cm contact gap in each world."
 
 [timing.notes]
-"default" = "941 rows"
-"contact_friction_position_iterations=4" = "slope slip 4.7 mm (separate scene)"
-"contact_friction_gap_max=0" = "488 rows, same pile"
+"default" = "934 rows"
+"contact_friction_position_iterations=4" = "slope slip 3.5 mm (separate scene)"
+"contact_friction_gap_max=0" = "494 rows, same pile"

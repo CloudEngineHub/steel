@@ -40,7 +40,7 @@ here = "The 1 N·m pendulum sticks at 12.7°, near asin(f / mgL); 0.3 N·m stops
 
 [[concept.consider]]
 term = "Cost"
-text = "One row per DOF with friction: +29 to 43% per step on a 6-link chain."
+text = "One row per DOF with friction: +36 to 48% per step on a 6-link chain."
 
 [[concept.consider]]
 term = "Interactions"

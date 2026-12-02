@@ -48,7 +48,8 @@ def simulate(rec, label, **options):
 
 if __name__ == "__main__":
     rec = Recorder()
-    simulate(rec, "iterations=12 (default)")
-    simulate(rec, "iterations=12, nesterov_momentum=True", nesterov_momentum=True)
-    simulate(rec, "iterations=48", iterations=48)
+    # momentum is on by default on CUDA, so the plain sweeps pass nesterov_momentum=False
+    simulate(rec, "iterations=12, momentum off", nesterov_momentum=False)
+    simulate(rec, "iterations=12 (default, momentum on)")
+    simulate(rec, "iterations=48, momentum off", iterations=48, nesterov_momentum=False)
     rec.save()

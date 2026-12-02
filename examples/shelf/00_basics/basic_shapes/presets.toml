@@ -14,14 +14,14 @@ status = "works"
 sim = { fps = 100, substeps = 5 }
 solver = { iterations = 5 }
 model = { default_shape_cfg = { mu_torsional = 0.01, mu_rolling = 3e-3 } }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [vbd]
 status = "works"
 sim = { fps = 100, substeps = 5 }
 solver = { iterations = 5 }
 model = { default_shape_cfg = { ke = 1.0e8, kd = 5.0e5 } }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [mujoco]
 status = "untested"
@@ -42,7 +42,7 @@ status = "works"
 # freeze this example's graph.
 sim = { fps = 100, substeps = 2 }
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "immediate" }
-checked = "2026-11-04, newton 7565a26b1, NVIDIA GeForce RTX 3090"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
@@ -50,7 +50,7 @@ sim = { fps = 100, substeps = 6 }
 collision = { interval = 2, speculative_contact_gap_max = 0.1 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dynamics = { cull_speculative_contacts = false }, dvi = { max_alternating_iterations = 2 } }
 model = { default_shape_cfg = { mu_torsional = 0.01, mu_rolling = 3e-3 } }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

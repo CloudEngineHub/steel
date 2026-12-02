@@ -1,5 +1,5 @@
 {
-  "review_date": "2026-11-11",
+  "review_date": "2026-11-30",
   "scope": "Steel Shelf tracked source, documentation media, built wheel and sdist, and the runtime asset references at this revision. Dependencies and user-supplied optional files are not vendored.",
   "package_license_expression": "Apache-2.0 AND BSD-3-Clause",
   "newton_revision": "e75e68ff9767cf6233784159edd1cbe178cd61d5",
@@ -1156,10 +1156,10 @@
   },
   "warp_example_assets": {
     "dependency": "warp-lang",
-    "locked_version": "1.18.0",
-    "revision": "f2eaed82d8d03b37bf1014cc975954067fefcf16",
+    "locked_version": "1.19.0",
+    "revision": "dca5011a3fd9857756ccd9824c637ca6f8b436d6",
     "license": "Apache-2.0 under the Warp repository license; no separate square_cloth asset license listed",
-    "source_license": "https://github.com/NVIDIA/warp/blob/f2eaed82d8d03b37bf1014cc975954067fefcf16/LICENSE.md",
+    "source_license": "https://github.com/NVIDIA/warp/blob/dca5011a3fd9857756ccd9824c637ca6f8b436d6/LICENSE.md",
     "source_license_sha256": "47107323a174bfffeaffdc5b778152c3f9bdf66b2ecec4229542480d5937bcf9",
     "files": [
       {
@@ -1172,7 +1172,7 @@
   },
   "migration": {
     "source": "Steel Shelf, migrated into examples/",
-    "newton_license_check": "LICENSE.md blob unchanged between c42985a6 and f6fc82a8; newton-assets default remains f8fb7ab."
+    "newton_license_check": "LICENSE.md blob unchanged between c42985a6 and 4a09e805b; the newton-assets default moved from f8fb7ab to ac1f172b, which leaves every LICENSE file listed here unchanged."
   },
   "additional_bundled_assets": [
     {
