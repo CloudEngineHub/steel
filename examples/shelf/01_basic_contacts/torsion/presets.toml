@@ -48,7 +48,7 @@ status = "works"
 # contact_torsion_device: the colored response carries the fingertips' torsion rows only on the device path.
 sim = { fps = 60, substeps = 4 }
 solver = { solve_mode = "matrix_free", iterations = 8, articulated_contact_response = "propagation_colored", contact_torsion_device = true, articulation_constraint_max = 64, contact_gap_gate = 0.005 }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "unsupported"

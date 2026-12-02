@@ -43,7 +43,7 @@ status = "works"
 # mimic (cfeff10) the pinch is 3.0-4.3 mm deep (8 x 8: 2.6 mm at 3.6 ms; 8 x 16: 1.1 mm at 4.3 ms), same task result.
 sim = { fps = 60, substeps = 4 }
 solver = { solve_mode = "matrix_free", iterations = 16, articulated_contact_response = "immediate", enable_joint_limits = true, joint_limit_activation_gap = 0.1, enable_joint_velocity_limits = false, articulation_constraint_max = 128, free_body_constraint_max = 128 }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"
