@@ -13,25 +13,25 @@ short = "A procedural toy bird balances on a narrow pedestal."
 status = "works"
 sim = { fps = 60, substeps = 10 }
 solver = { iterations = 10 }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [vbd]
 status = "works"
 sim = { fps = 60, substeps = 10 }
 solver = { iterations = 10 }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [mujoco]
 status = "works"
 sim = { fps = 60, substeps = 10 }
 solver = { njmax = 2048, nconmax = 1024, cone = "elliptic" }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "works"
 sim = { fps = 60, substeps = 50 }
 solver = { angular_damping = 0.0 }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [semi_implicit]
 status = "untested"
@@ -46,13 +46,13 @@ status = "works"
 # the tip; more iterations change nothing; the colored response costs 45% more on one free body.
 sim = { fps = 60, substeps = 2 }
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "immediate" }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
 sim = { fps = 60, substeps = 5 }
 solver = { use_collision_detector = true }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

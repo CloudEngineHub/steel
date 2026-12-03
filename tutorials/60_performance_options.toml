@@ -40,7 +40,7 @@ factorization of different articulation sizes; double_buffer hides buffer clears
 reuse_kinematics skips recomputing the kinematics the last step already formed."""
 here = """\
 Trajectories are identical to the default. parallel_tree saved 3% per step at 1024 worlds \
-(0.586 vs 0.604 ms); the others were within 1%."""
+(0.581 vs 0.599 ms); the others were within 1%."""
 
 [[concept.consider]]
 term = "Cost"

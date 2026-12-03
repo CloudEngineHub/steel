@@ -48,7 +48,7 @@ At 98% of the friction limit, point friction creeps 0.88 mm in 10 s; the patch h
 [[concept.consider]]
 term = "Cost"
 text = """\
-Here patches were cheaper than point friction: 1.0 vs 1.3 ms per step in one world, 1.6 vs 1.7 \
+Here patches were cheaper than point friction: 1.0 vs 1.3 ms per step in one world, 1.59 vs 1.64 \
 ms in 1024 worlds, since two anchors replace two rows per contact."""
 
 [[concept.consider]]

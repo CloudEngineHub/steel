@@ -53,7 +53,7 @@ and gap=0 14.4° (separate run)."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-Fewer rows: 0.26 vs 0.32 ms per step at 1024 worlds (20%), 0.23 vs 0.27 ms in one world."""
+Fewer rows: 0.25 vs 0.31 ms per step at 1024 worlds (20%), 0.23 vs 0.27 ms in one world."""
 
 [[concept.consider]]
 term = "Failure modes"

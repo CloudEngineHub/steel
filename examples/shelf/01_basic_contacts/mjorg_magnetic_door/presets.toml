@@ -39,7 +39,7 @@ model = { rigid_gap = 0.005 }
 # At 8 substeps and 10 sweeps, the light tug holds, the hard tug opens the door 135 degrees,
 # and the latch closes again with either CUDA momentum setting.
 solver = { iterations = 10, enable_joint_limits = true, articulation_constraint_max = 256 }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

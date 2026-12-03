@@ -37,7 +37,7 @@ status = "works"
 # 8 x 1 comes within 2% of 16 x 50 at twice the cost. No joints: limits off.
 sim = { fps = 60, substeps = 4 }
 solver = { solve_mode = "matrix_free", iterations = 2, articulated_contact_response = "propagation_colored" }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

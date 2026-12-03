@@ -40,7 +40,7 @@ status = "works"
 # limit is 1e6. Rows: at most 54 used.
 sim = { fps = 60, substeps = 2 }
 solver = { solve_mode = "matrix_free", iterations = 8, articulated_contact_response = "immediate", enable_joint_limits = true, joint_limit_activation_gap = 0.1, enable_joint_velocity_limits = false, contact_warmstart = true, articulation_constraint_max = 128, free_body_constraint_max = 128 }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

@@ -44,7 +44,7 @@ Every reset happens inside the captured graph; a world that drops rows is treate
 [[concept.consider]]
 term = "Cost"
 text = """\
-Per world-step: 23.7 µs at 16 worlds, 1.9 at 256, 0.54 at 1024, 0.16 at 4096 and 0.10 at 16384 \
+Per world-step: 23.8 µs at 16 worlds, 1.9 at 256, 0.54 at 1024, 0.17 at 4096 and 0.10 at 16384 \
 worlds (1.6 ms per step for all 16384); solver memory 1.5 GB at 16384 worlds."""
 
 [[concept.consider]]
@@ -66,4 +66,4 @@ group = "rl"
 scene = "Scene: the tossed-box task; one row per world count (time per step of all worlds)."
 
 [timing.notes]
-"frame graph: 8 steps, done and reset" = "per world-step: 23.7 µs (16 worlds) → 0.10 µs (16384 worlds)"
+"frame graph: 8 steps, done and reset" = "per world-step: 23.8 µs (16 worlds) → 0.10 µs (16384 worlds)"

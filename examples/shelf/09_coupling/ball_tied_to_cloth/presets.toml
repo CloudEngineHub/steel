@@ -45,7 +45,7 @@ sim = { fps = 60, substeps = 8 }
 solver = { iterations = 2, rho = 50, gamma = 0.1, baumgarte = 0.01, joint_proximal_bodies = true }
 entries.mujoco.solver = { use_mujoco_contacts = false, njmax = 32 }
 entries.vbd.solver = { iterations = 8 }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino_vbd]
 status = "works"
@@ -53,7 +53,7 @@ sim = { fps = 60, substeps = 8 }
 solver = { iterations = 2, rho = 50, gamma = 0.1, baumgarte = 0.01, joint_proximal_bodies = true }
 entries.kamino.solver = { use_collision_detector = false, use_fk_solver = false, dynamics = { preconditioning = true }, padmm = { max_iterations = 120, primal_tolerance = 1.0e-5, dual_tolerance = 1.0e-5, compl_tolerance = 1.0e-5, rho_0 = 0.1, use_acceleration = true, warmstart_mode = "containers" } }
 entries.vbd.solver = { iterations = 8 }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [steel_vbd]
 status = "works"
@@ -67,4 +67,4 @@ solver = { iterations = 2, rho = 50, gamma = 0.1, baumgarte = 0.01, joint_proxim
 # iterations do not change the result (1, 4 and 12 measured identical) and cost under 1%.
 entries.steel.solver = { solve_mode = "matrix_free" }
 entries.vbd.solver = { iterations = 8 }
-checked = "2026-12-01, newton 7ab1594b9, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
