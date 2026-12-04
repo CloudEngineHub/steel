@@ -185,9 +185,18 @@ def apply(example, changes: dict[str, Any], preset: presets.Preset) -> str:
     if needs:
         raise NeedsRebuild(f"{', '.join(needs)} is read while the scene is built")
 
+    swapping = any(t == "swap" for t in tiers.values())
     used = "live"
     try:
-        if any(t == "swap" for t in tiers.values()):
+        # Update model arrays/scalars before a solver swap so the new solver constructs from the
+        # updated model (and without notifying the outgoing solver, which may reject transitions
+        # such as enabling restitution on a sparse-mass-factor Steel solver).
+        for key, value in changes.items():
+            if tiers[key] == "model":
+                _, _, rest = key.partition(".")
+                _set_model(example, rest, value, old, notify=not swapping)
+                used = "model"
+        if swapping:
             # the new solver is built from ``preset``, so its kwargs already carry the changes;
             # live solver keys of the same solver are covered by the swap as well
             _swap(example, preset)
@@ -196,11 +205,8 @@ def apply(example, changes: dict[str, Any], preset: presets.Preset) -> str:
             section, _, rest = key.partition(".")
             if tiers[key] == "live" and section in ("sim", "collision"):
                 _set_timing(example, rest, value, preset)
-            elif tiers[key] == "live" and used != "swap":
+            elif tiers[key] == "live" and not swapping:
                 _set_solver(example, rest, value, old)
-            elif tiers[key] == "model":
-                _set_model(example, rest, value, old)
-                used = used if used == "swap" else "model"
         example.preset = preset
         recapture(example)
     except NeedsRebuild:
@@ -247,13 +253,14 @@ def _set_solver(example, name: str, value: Any, preset: presets.Preset | None) -
         getattr(solver.mjw_model.opt, attr).fill_(value)
 
 
-def _set_model(example, name: str, value: Any, old: presets.Preset | None) -> None:
+def _set_model(example, name: str, value: Any, old: presets.Preset | None, notify: bool = True) -> None:
     import newton
 
     model = example.model
     if name in MODEL_SCALARS:
         setattr(model, name, value)
-        _notify(example, newton.ModelFlags.MODEL_PROPERTIES)
+        if notify:
+            _notify(example, newton.ModelFlags.MODEL_PROPERTIES)
         return
     array_name, column, flag, default_source = MODEL_ARRAYS[name]
     array = getattr(model, array_name, None)
@@ -267,7 +274,8 @@ def _set_model(example, name: str, value: Any, old: presets.Preset | None) -> No
         raise NeedsRebuild(f"no entry of {array_name} holds the previous value {previous!r}")
     view[mask] = value
     array.assign(data)
-    _notify(example, getattr(newton.ModelFlags, flag))
+    if notify:
+        _notify(example, getattr(newton.ModelFlags, flag))
 
 
 def _previous_value(old: presets.Preset | None, name: str, default_source: str | None) -> Any:
@@ -299,14 +307,21 @@ def _notify(example, flags) -> None:
 
 def _swap(example, preset: presets.Preset) -> None:
     """Build the example's solver again from ``preset`` on the same model and states."""
-    example.preset = preset
     if hasattr(example, "build_solver"):
-        example.build_solver()
+        old = getattr(example, "preset", None)
+        example.preset = preset
+        try:
+            example.build_solver()
+        except Exception:
+            if old is not None:
+                example.preset = old
+            raise
         return
     reason = _not_plain(example)
     if reason:
         raise NeedsRebuild(f"{reason}; give the example a build_solver() method to swap its solver live")
     example.solver = preset.make_solver(example.model)
+    example.preset = preset
 
 
 # --------------------------------------------------------------------------- construction record
