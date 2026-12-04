@@ -9,12 +9,17 @@ args = ["--num-frames", "2", "--set", "solver.proxy_iterations=1"]  # original: 
 [gallery]
 short = "Rigid boxes and a pendulum chain meet a cloth sheet and soft bodies."
 
+# model.rigid_gap [m] is the contact gap for a shape that does not set ShapeConfig.gap.
+# 0.01 m: a box can meet another body inside one substep.
+# particle_self_contact_gap covers cloth particles only.
+
 [xpbd]
 status = "untested"
 
 [vbd]
 status = "works"
 sim = { fps = 60, substeps = 8 }
+model = { rigid_gap = 0.01 }
 solver = { iterations = 10, friction_epsilon = 0.01, particle_enable_self_contact = true, particle_self_contact_margin = 0.01, particle_self_contact_gap = 0.0 }
 check = { args = ["--num-frames", "2"] }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
@@ -46,6 +51,7 @@ status = "untested"
 [mujoco_vbd]
 status = "works"
 sim = { fps = 60, substeps = 8 }
+model = { rigid_gap = 0.01 }
 solver = { coupling_mode = "lagged", proxy_iterations = 1, mass_scale = 1.0, collide_interval = 1 }
 entries.mujoco.solver = { use_mujoco_contacts = false, njmax = 200 }
 entries.vbd.solver = { iterations = 10, friction_epsilon = 0.01, particle_enable_self_contact = true, particle_self_contact_margin = 0.01, particle_self_contact_gap = 0.0 }
@@ -54,6 +60,7 @@ checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Ed
 [kamino_vbd]
 status = "works"
 sim = { fps = 60, substeps = 8 }
+model = { rigid_gap = 0.01 }
 solver = { coupling_mode = "lagged", proxy_iterations = 1, mass_scale = 1.0, collide_interval = 1 }
 entries.kamino.solver = { use_collision_detector = false, use_fk_solver = false, dynamics = { preconditioning = true }, padmm = { max_iterations = 120, primal_tolerance = 1.0e-5, dual_tolerance = 1.0e-5, compl_tolerance = 1.0e-5, rho_0 = 0.1, use_acceleration = true, warmstart_mode = "containers" } }
 entries.vbd.solver = { iterations = 10, friction_epsilon = 0.01, particle_enable_self_contact = true, particle_self_contact_margin = 0.01, particle_self_contact_gap = 0.0 }
@@ -66,6 +73,7 @@ status = "works"
 # another between the once-per-frame collision passes. Cloth/soft penetration 20.7 / 0.52 mm vs 20.1 / 0.71.
 # 4 substeps doubles the box-box peak (37.9 mm); 4 iterations at 8 substeps raise the soft mean to 1.66 mm.
 sim = { fps = 60, substeps = 6 }
+model = { rigid_gap = 0.01 }
 solver = { coupling_mode = "lagged", proxy_iterations = 1, mass_scale = 1.0, collide_interval = 1 }
 # The pendulum's revolute joints have no limits, so enable_joint_limits has nothing to enforce.
 entries.steel.solver = { solve_mode = "matrix_free", iterations = 4 }

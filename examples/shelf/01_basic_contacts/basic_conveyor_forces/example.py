@@ -742,6 +742,7 @@ class Example:
         self.viewer = viewer
 
         builder = newton.ModelBuilder()
+        self.preset.apply_rigid_gap(builder)
         builder.add_ground_plane()
         self.straight_belts, self.turn_belts, self.tracked_bodies = self._build_scene(builder)
 

@@ -9,18 +9,21 @@ args = []
 [gallery]
 short = "Every collision shape the ModelBuilder offers, dropped together."
 
+# model.rigid_gap [m] is the contact gap for a shape that does not set ShapeConfig.gap.
+# 0.01 m: the shapes drop from 2 m.
+
 [xpbd]
 status = "works"
 sim = { fps = 100, substeps = 5 }
 solver = { iterations = 5 }
-model = { default_shape_cfg = { mu_torsional = 0.01, mu_rolling = 3e-3 } }
+model = { rigid_gap = 0.01, default_shape_cfg = { mu_torsional = 0.01, mu_rolling = 3e-3 } }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [vbd]
 status = "works"
 sim = { fps = 100, substeps = 5 }
 solver = { iterations = 5 }
-model = { default_shape_cfg = { ke = 1.0e8, kd = 5.0e5 } }
+model = { rigid_gap = 0.01, default_shape_cfg = { ke = 1.0e8, kd = 5.0e5 } }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [mujoco]
@@ -41,6 +44,7 @@ status = "works"
 # (0.78/0.019 mm vs 4.80/0.024 mm); 3 iterations raise the mean to 0.031 mm, 2 to 0.060 mm. Odd substep counts
 # freeze this example's graph.
 sim = { fps = 100, substeps = 2 }
+model = { rigid_gap = 0.01 }
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "immediate" }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
@@ -49,7 +53,7 @@ status = "works"
 sim = { fps = 100, substeps = 6 }
 collision = { interval = 2, speculative_contact_gap_max = 0.1 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dynamics = { cull_speculative_contacts = false }, dvi = { max_alternating_iterations = 2 } }
-model = { default_shape_cfg = { mu_torsional = 0.01, mu_rolling = 3e-3 } }
+model = { rigid_gap = 0.01, default_shape_cfg = { mu_torsional = 0.01, mu_rolling = 3e-3 } }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]

@@ -9,6 +9,9 @@ args = ["--num-frames", "2", "--set", "entries.mujoco.sim.substeps=1", "--set", 
 [gallery]
 short = "Rigid boxes fall into a granular MPM bed."
 
+# model.rigid_gap [m] is the contact gap for a shape that does not set ShapeConfig.gap.
+# 0.01 m: a box can meet the bed inside one substep.
+
 [xpbd]
 status = "untested"
 
@@ -43,6 +46,7 @@ status = "untested"
 status = "works"
 # One coupled step per frame; the rigid entry substeps inside it.
 sim = { fps = 100 }
+model = { rigid_gap = 0.01 }
 solver = { coupling_mode = "lagged", proxy_iterations = 1, mass_scale = 1.0 }
 entries.mujoco.sim = { substeps = 4 }
 entries.mujoco.solver = { use_mujoco_contacts = false, njmax = 100 }
@@ -53,6 +57,7 @@ checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Ed
 status = "works"
 # One coupled step per frame; the rigid entry substeps inside it.
 sim = { fps = 100 }
+model = { rigid_gap = 0.01 }
 solver = { coupling_mode = "lagged", proxy_iterations = 1, mass_scale = 1.0 }
 entries.kamino.sim = { substeps = 4 }
 entries.kamino.solver = { use_collision_detector = false, use_fk_solver = false, dynamics = { preconditioning = true }, padmm = { max_iterations = 120, primal_tolerance = 1.0e-5, dual_tolerance = 1.0e-5, compl_tolerance = 1.0e-5, rho_0 = 0.1, use_acceleration = true, warmstart_mode = "containers" } }
@@ -64,6 +69,7 @@ checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Ed
 status = "works"
 # One coupled step per frame; the rigid entry substeps inside it.
 sim = { fps = 100 }
+model = { rigid_gap = 0.01 }
 solver = { coupling_mode = "lagged", proxy_iterations = 1, mass_scale = 1.0 }
 # 2 rigid substeps x 4 Steel iterations: fastest setting that keeps the boxes stacked on the bed (21.2 ms/frame vs
 # MuJoCo's 22.0, the sand solve dominates); box penetration 15.2 / 1.18 mm peak / mean vs MuJoCo's 52.2 / 2.11, sand

@@ -42,6 +42,7 @@ class Example:
         quadruped = newton.ModelBuilder()
         if self.solver_type == "kamino":
             newton.solvers.SolverKamino.register_custom_attributes(quadruped)
+        self.preset.apply_rigid_gap(quadruped)
 
         # set default parameters for the quadruped
         quadruped.default_joint_cfg.armature = 0.01
@@ -73,6 +74,7 @@ class Example:
 
         # use "scene" for the entire set of worlds
         scene = newton.ModelBuilder()
+        self.preset.apply_rigid_gap(scene)
 
         # use the builder.replicate() function to create N copies of the world
         scene.replicate(quadruped, self.world_count)

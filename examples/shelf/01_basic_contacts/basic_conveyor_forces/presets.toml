@@ -13,18 +13,21 @@ args = []
 short = "A multi-belt conveyor circuit moves boxes with a velocity field instead of belt friction."
 frame = 300
 
+# model.rigid_gap [m] is the contact gap for a shape that does not set ShapeConfig.gap.
+# 0.01 m: a box can land on a belt inside one substep.
+
 [xpbd]
 status = "works"
 sim = { fps = 60, substeps = 2 }
 solver = { iterations = 4 }
-model = { shape_margin = 0.015 }
+model = { rigid_gap = 0.01, shape_margin = 0.015 }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [vbd]
 status = "works"
 sim = { fps = 60, substeps = 2 }
 solver = { iterations = 4, rigid_joint_linear_ke = 1.0e2, rigid_joint_angular_ke = 1.0e2, rigid_body_contact_buffer_size = 64 }
-model = { shape_margin = 0.05, rigid_contact_ke = 1.0e3, rigid_contact_kd = 1.0e0 }
+model = { rigid_gap = 0.01, shape_margin = 0.05, rigid_contact_ke = 1.0e3, rigid_contact_kd = 1.0e0 }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [mujoco]
@@ -35,7 +38,7 @@ sim = { fps = 60, substeps = 2 }
 # wedging against the guide walls.
 solver = { cone = "elliptic", impratio = 0.1, use_mujoco_contacts = false, njmax = 2000, nconmax = 1000 }
 # min_friction: just above mujoco.mjMINMU, below which mujoco_warp warns about NaN-prone contacts.
-model = { shape_margin = 0.015, min_friction = 1.1e-5 }
+model = { rigid_gap = 0.01, shape_margin = 0.015, min_friction = 1.1e-5 }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
@@ -57,14 +60,14 @@ sim = { fps = 60, substeps = 2 }
 # friction_combine = "min": a frictionless transported body leaves the belt contact frictionless, so only
 # the conveyor drives it (Steel averages the two shapes by default)
 solver = { solve_mode = "matrix_free", iterations = 2, baumgarte = 0.5, enable_joint_limits = true, articulated_contact_response = "propagation_colored", friction_combine = "min" }
-model = { shape_margin = 0.015 }
+model = { rigid_gap = 0.01, shape_margin = 0.015 }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
 sim = { fps = 60, substeps = 2 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dvi = { max_alternating_iterations = 4, bilateral_solve_interval = 4 } }
-model = { shape_margin = 0.015 }
+model = { rigid_gap = 0.01, shape_margin = 0.015 }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]

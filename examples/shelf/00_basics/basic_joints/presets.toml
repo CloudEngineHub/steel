@@ -9,14 +9,19 @@ args = []
 [gallery]
 short = "Joints of every type built with the ModelBuilder: ball, distance, prismatic, revolute and more."
 
+# model.rigid_gap [m] is the contact gap for a shape that does not set ShapeConfig.gap.
+# 0.01 m: a link can meet the ground inside one substep.
+
 [xpbd]
 status = "works"
 sim = { fps = 100, substeps = 10 }
+model = { rigid_gap = 0.01 }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [vbd]
 status = "works"
 sim = { fps = 100, substeps = 10 }
+model = { rigid_gap = 0.01 }
 solver = { iterations = 2, rigid_joint_linear_ke = 1.0e6, rigid_joint_angular_ke = 1.0e6 }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
@@ -38,12 +43,14 @@ status = "works"
 # (XPBD enforces it); without it the slider drops 0.2 m past the limit onto the ground and the step gets slower
 # (0.44 ms vs 0.30 ms) from the extra contacts. 2 iterations cost the same; odd substeps freeze this example's graph.
 sim = { fps = 100, substeps = 2 }
+model = { rigid_gap = 0.01 }
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "immediate", enable_joint_limits = true }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
 sim = { fps = 100, substeps = 8 }
+model = { rigid_gap = 0.01 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dvi = { bilateral_solver_type = "LLTBRCM", max_alternating_iterations = 5, bilateral_solve_interval = 5, inequality_sweeps_per_iteration = 1 } }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 

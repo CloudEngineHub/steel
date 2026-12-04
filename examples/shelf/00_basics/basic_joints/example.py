@@ -51,6 +51,7 @@ class Example:
         builder = newton.ModelBuilder()
         if self.solver_type == "kamino":
             newton.solvers.SolverKamino.register_custom_attributes(builder)
+        self.preset.apply_rigid_gap(builder)
 
         static_cfg = newton.ModelBuilder.ShapeConfig()
         static_cfg.density = 0.0

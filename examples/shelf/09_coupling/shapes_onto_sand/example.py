@@ -101,6 +101,7 @@ class Example:
 
         # setup rigid-body model builder
         builder = newton.ModelBuilder()
+        self.preset.apply_rigid_gap(builder)
         builder.default_shape_cfg.mu = 0.5
         self._emit_rigid_bodies(builder)
 

@@ -192,6 +192,17 @@ class Preset:
         """Set each ``model`` setting as an attribute of ``target`` (a Model or ModelBuilder)."""
         _apply(target, dict(self.model), f"{self.path} [{self.name}.model]")
 
+    def apply_rigid_gap(self, builder) -> None:
+        """Set ``builder.rigid_gap`` from ``model.rigid_gap``.
+
+        Call this method before you add shapes.
+        A shape with ``gap = None`` copies ``builder.rigid_gap``.
+        """
+        gap = self.model.get("rigid_gap")
+        if gap is None:
+            return
+        builder.rigid_gap = float(gap)
+
 
 def _apply(obj, settings: dict[str, Any], where: str) -> None:
     for key, value in settings.items():

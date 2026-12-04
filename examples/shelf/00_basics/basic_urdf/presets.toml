@@ -9,10 +9,13 @@ args = []
 [gallery]
 short = "A quadruped articulation loaded from URDF."
 
+# model.rigid_gap [m] is the contact gap for a shape that does not set ShapeConfig.gap.
+# 0.01 m: the quadruped lands on the ground, and Steel takes one substep per frame.
+
 [xpbd]
 status = "unstable"
 sim = { fps = 100, substeps = 10 }
-model = { default_joint_cfg = { target_ke = 2000.0, target_kd = 1.0 }, default_shape_cfg = { mu = 1.0 } }
+model = { rigid_gap = 0.01, default_joint_cfg = { target_ke = 2000.0, target_kd = 1.0 }, default_shape_cfg = { mu = 1.0 } }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 note = "check failed: ValueError: Test \"quadruped links are not moving too fast\" failed for the following bodies: [quadruped/base, quadruped/LF_HAA, quadruped/LF_THIGH, quadruped/LF_SHANK, quadruped/RF_HAA, quadruped/RF_THIGH, quadruped/RF_SHANK, quadruped/LH_HAA, quadruped/LH_THIGH, quadruped/LH_SHANK, quadruped/RH_HAA,"
 
@@ -20,7 +23,7 @@ note = "check failed: ValueError: Test \"quadruped links are not moving too fast
 status = "unstable"
 sim = { fps = 100, substeps = 10 }
 solver = { iterations = 2 }
-model = { default_joint_cfg = { target_ke = 2.0e3, target_kd = 1.0e1 }, default_shape_cfg = { ke = 1.0e5, kd = 1.0e4, mu = 1.0 } }
+model = { rigid_gap = 0.01, default_joint_cfg = { target_ke = 2.0e3, target_kd = 1.0e1 }, default_shape_cfg = { ke = 1.0e5, kd = 1.0e4, mu = 1.0 } }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 note = "check failed: ValueError: Test \"quadruped links are not moving too fast\" failed for the following bodies: [quadruped/base, quadruped/LF_HAA, quadruped/LF_THIGH, quadruped/LF_SHANK, quadruped/RF_HAA, quadruped/RF_THIGH, quadruped/RF_SHANK, quadruped/LH_HAA, quadruped/LH_THIGH, quadruped/LH_SHANK, quadruped/RH_HAA,"
 
@@ -43,7 +46,7 @@ status = "works"
 # overflow 32 articulation rows per world (every world flags constraint_overflow), so 128. The URDF has no
 # finite joint limits, so enable_joint_limits stays off.
 sim = { fps = 100, substeps = 1 }
-model = { default_joint_cfg = { target_ke = 2000.0, target_kd = 1.0 }, default_shape_cfg = { mu = 1.0 } }
+model = { rigid_gap = 0.01, default_joint_cfg = { target_ke = 2000.0, target_kd = 1.0 }, default_shape_cfg = { mu = 1.0 } }
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "immediate", articulation_constraint_max = 128 }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
@@ -51,7 +54,7 @@ checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Ed
 status = "works"
 sim = { fps = 100, substeps = 5 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = false, sparse_jacobian = true, use_collision_detector = true, integrator = "moreau", dvi = { bilateral_solver_type = "LLTBRCM", max_alternating_iterations = 8, use_schur_complement = true } }
-model = { default_joint_cfg = { target_ke = 2000.0, target_kd = 1.0 }, default_shape_cfg = { mu = 1.0 } }
+model = { rigid_gap = 0.01, default_joint_cfg = { target_ke = 2000.0, target_kd = 1.0 }, default_shape_cfg = { mu = 1.0 } }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]

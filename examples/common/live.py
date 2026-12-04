@@ -115,6 +115,8 @@ MODEL_ARRAYS: dict[str, tuple[str, int | None, str, str | None]] = {
     "default_shape_cfg.mu_rolling": ("shape_material_mu_rolling", None, "SHAPE_PROPERTIES", "ShapeConfig"),
     "default_shape_cfg.mu_torsional": ("shape_material_mu_torsional", None, "SHAPE_PROPERTIES", "ShapeConfig"),
     "default_shape_cfg.margin": ("shape_margin", None, "SHAPE_PROPERTIES", "ShapeConfig"),
+    # Shapes with no own gap store this value in shape_gap. The tuner updates those entries.
+    "rigid_gap": ("shape_gap", None, "SHAPE_PROPERTIES", None),
     "default_joint_cfg.target_ke": ("joint_target_ke", None, "JOINT_DOF_PROPERTIES", "JointDofConfig"),
     "default_joint_cfg.target_kd": ("joint_target_kd", None, "JOINT_DOF_PROPERTIES", "JointDofConfig"),
     "joint_target_ke": ("joint_target_ke", None, "JOINT_DOF_PROPERTIES", None),

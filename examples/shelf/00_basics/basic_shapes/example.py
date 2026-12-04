@@ -41,6 +41,7 @@ class Example:
         builder = newton.ModelBuilder()
         if self.solver_type == "kamino":
             newton.solvers.SolverKamino.register_custom_attributes(builder)
+        self.preset.apply_rigid_gap(builder)
 
         builder.default_shape_cfg.mu = 1.0  # Friction coefficient
 

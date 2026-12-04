@@ -9,6 +9,9 @@ args = ["--num-frames", "80"]
 [gallery]
 short = "A dozen rigid shapes dropped onto MPM material with two-way coupling."
 
+# model.rigid_gap [m] is the contact gap for a shape that does not set ShapeConfig.gap.
+# 0.01 m: the shapes drop onto the sand.
+
 [xpbd]
 status = "untested"
 
@@ -43,6 +46,7 @@ status = "untested"
 status = "works"
 # MuJoCo rigid bodies and implicit MPM sand, coupled two-way through collider impulses in example.py.
 sim = { fps = 100, substeps = 4 }
+model = { rigid_gap = 0.01 }
 entries.mujoco.solver = { use_mujoco_contacts = false, njmax = 100 }
 # grid_type = "fixed" so the MPM step can be graph-captured.
 entries.implicit_mpm.solver = { grid_type = "fixed", grid_padding = 50, max_active_cell_count = 32768, strain_basis = "P0", max_iterations = 50, critical_fraction = 0.0 }
@@ -55,7 +59,7 @@ status = "works"
 # (MuJoCo's softer contacts: 4.3 m/s); in 6 of 36 600-frame runs one or two such grains turned non-finite
 # (not a stream race: also with parallel streams off; not the grid edge: also with grid_padding = 125). Capping the
 # sand advection speed at 6.5 m/s, the value boxes_into_sand uses, gave 0 of 36 at no cost (10.9 ms/frame).
-model = { sand_particle_max_velocity = 6.5 }
+model = { rigid_gap = 0.01, sand_particle_max_velocity = 6.5 }
 # 4 substeps x 12 iterations: 10.9 ms/frame vs MuJoCo's 10.2 (the sand solve dominates); box penetration 1.0 / 0.06 mm
 # peak / mean vs MuJoCo's 56 / 2.1. Fewer iterations (4-8) bring non-finite grains back (3 of 24 runs each) even
 # with the cap; 2 substeps blew the boxes up in 2 of 2 runs and 1 substep leaves them hanging in the air.

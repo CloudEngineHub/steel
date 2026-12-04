@@ -195,6 +195,7 @@ class Example:
         self.belt_angular_speed = belt_speed / BELT_RING_RADIUS
 
         builder = newton.ModelBuilder()
+        self.preset.apply_rigid_gap(builder)
 
         ground_shape = builder.add_ground_plane()
 

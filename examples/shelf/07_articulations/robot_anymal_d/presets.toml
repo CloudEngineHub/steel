@@ -9,6 +9,9 @@ args = ["--num-frames", "500"]
 [gallery]
 short = "ANYmal D in many worlds on MuJoCo or Kamino."
 
+# model.rigid_gap [m] is the contact gap for a shape that does not set ShapeConfig.gap.
+# 0.005 m: the robot stands and walks.
+
 [xpbd]
 status = "untested"
 
@@ -18,6 +21,7 @@ status = "untested"
 [mujoco]
 status = "works"
 sim = { fps = 50, substeps = 4 }
+model = { rigid_gap = 0.005 }
 solver = { cone = "elliptic", impratio = 100, iterations = 100, ls_iterations = 50, nconmax = 45, njmax = 100 }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
@@ -38,12 +42,14 @@ status = "works"
 # rows per world in this family; the robot uses up to 43 (32 drops rows). Joint limits off: the standing robot
 # never reaches them (identical result with them on, 18% slower).
 sim = { fps = 50, substeps = 1 }
+model = { rigid_gap = 0.005 }
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "immediate", articulation_constraint_max = 128, enable_joint_limits = false }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
 sim = { fps = 50, substeps = 4 }
+model = { rigid_gap = 0.005 }
 # use_schur_complement: eliminate bilateral rows once before the projected inequality sweeps.
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dvi = { max_alternating_iterations = 32, use_schur_complement = true, bilateral_solver_type = "LLTBRCM" } }
 # Newton test_examples.py tests the Kamino variant with these arguments.

@@ -102,6 +102,7 @@ class Example:
         self.rigid_solver = self.preset.name.split("_")[0]
 
         builder = newton.ModelBuilder()
+        self.preset.apply_rigid_gap(builder)
         builder.default_shape_cfg.ke = 2.0e4
         _register_rigid_solver_custom_attributes(builder, self.rigid_solver)
         builder.add_ground_plane()

@@ -40,6 +40,7 @@ class Example:
             newton.solvers.SolverKamino.register_custom_attributes(g1)
         else:
             newton.solvers.SolverMuJoCo.register_custom_attributes(g1)
+        self.preset.apply_rigid_gap(g1)
         g1.default_joint_cfg = newton.ModelBuilder.JointDofConfig(limit_ke=1.0e3, limit_kd=1.0e1, friction=1e-5)
         g1.default_shape_cfg.ke = 1.0e3
         g1.default_shape_cfg.kd = 2.0e2
@@ -66,6 +67,7 @@ class Example:
         g1.approximate_meshes("bounding_box")
 
         builder = newton.ModelBuilder()
+        self.preset.apply_rigid_gap(builder)
         builder.replicate(g1, self.world_count)
 
         builder.default_shape_cfg.ke = 1.0e3

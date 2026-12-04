@@ -9,6 +9,9 @@ args = ["--num-frames", "120"]
 [gallery]
 short = "A palm and two cube fingers grip a VBD soft grid."
 
+# model.rigid_gap [m] is the contact gap for a shape that does not set ShapeConfig.gap.
+# 0.005 m: the fingers close on the grid.
+
 [xpbd]
 status = "untested"
 
@@ -42,6 +45,7 @@ status = "untested"
 [mujoco_vbd]
 status = "works"
 sim = { fps = 60, substeps = 6 }
+model = { rigid_gap = 0.005 }
 solver = { coupling_mode = "lagged", proxy_iterations = 1, mass_scale = 1.0, proxy_relaxation = 1.0, proxy_relaxation_mode = "fixed", proxy_relaxation_min = 0.1, proxy_relaxation_max = 1.0, proxy_joints = true, collide_interval = 1 }
 entries.mujoco.solver = { iterations = 20, disable_contacts = true, use_mujoco_contacts = false }
 # rigid_body_particle_contact_buffer_size and rigid_joint_*_ke depend on --scenario and are set in example.py.
@@ -54,6 +58,7 @@ status = "works"
 # same 38.7 mm, the soft grid keeps its 128-129 mm extent and does not drift, penetration 0.01 / 0.007 mm vs MuJoCo's
 # 0.02 / 0.010. Odd substep counts cannot be graph-captured; iterations 4-20 measure the same.
 sim = { fps = 60, substeps = 2 }
+model = { rigid_gap = 0.005 }
 solver = { coupling_mode = "lagged", proxy_iterations = 1, mass_scale = 1.0, proxy_relaxation = 1.0, proxy_relaxation_mode = "fixed", proxy_relaxation_min = 0.1, proxy_relaxation_max = 1.0, proxy_joints = true, collide_interval = 1 }
 # Joint limits on as MuJoCo enforces them (the fingers' 0-55 mm travel); off measures the same speed and result.
 entries.steel.solver = { solve_mode = "matrix_free", iterations = 8, enable_joint_limits = true }

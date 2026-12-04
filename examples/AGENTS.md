@@ -107,6 +107,7 @@ Rules:
 4. Solver-dependent model or collision values move to `model` / `collision` and are read with
    `self.preset.model.need("soft_contact_kd")`, `self.preset.collision.need(...)`, or
    `self.preset.apply_model(target)` for plain attributes.
+   Call `self.preset.apply_rigid_gap(builder)` before you add shapes when the preset sets `model.rigid_gap`.
 5. Delete the example's own `--solver` argument (the runner owns `--solver`) and any argument that only
    tunes a solver (`--iterations`, `--substeps`, solver modes): those values now live in presets. Keep
    arguments that change the scene (world count, which robot, which scene).
