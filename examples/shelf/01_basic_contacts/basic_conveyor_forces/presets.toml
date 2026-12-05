@@ -7,7 +7,7 @@ default = "steel"
 
 [check]
 # Arguments `python -m shelf check` passes in test mode (from Newton's test_examples.py).
-args = []
+args = ["--num-frames", "600"]
 
 [gallery]
 short = "A multi-belt conveyor circuit moves boxes with a velocity field instead of belt friction."
@@ -21,14 +21,14 @@ status = "works"
 sim = { fps = 60, substeps = 2 }
 solver = { iterations = 4 }
 model = { rigid_gap = 0.01, shape_margin = 0.015 }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [vbd]
 status = "works"
 sim = { fps = 60, substeps = 2 }
 solver = { iterations = 4, rigid_joint_linear_ke = 1.0e2, rigid_joint_angular_ke = 1.0e2, rigid_body_contact_buffer_size = 64 }
 model = { rigid_gap = 0.01, shape_margin = 0.05, rigid_contact_ke = 1.0e3, rigid_contact_kd = 1.0e0 }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [mujoco]
 status = "works"
@@ -39,7 +39,7 @@ sim = { fps = 60, substeps = 2 }
 solver = { cone = "elliptic", impratio = 0.1, use_mujoco_contacts = false, njmax = 2000, nconmax = 1000 }
 # min_friction: just above mujoco.mjMINMU, below which mujoco_warp warns about NaN-prone contacts.
 model = { rigid_gap = 0.01, shape_margin = 0.015, min_friction = 1.1e-5 }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [featherstone]
 status = "untested"
@@ -61,14 +61,14 @@ sim = { fps = 60, substeps = 2 }
 # the conveyor drives it (Steel averages the two shapes by default)
 solver = { solve_mode = "matrix_free", iterations = 2, baumgarte = 0.5, enable_joint_limits = true, articulated_contact_response = "propagation_colored", friction_combine = "min" }
 model = { rigid_gap = 0.01, shape_margin = 0.015 }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [kamino]
 status = "works"
 sim = { fps = 60, substeps = 2 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dvi = { max_alternating_iterations = 4, bilateral_solve_interval = 4 } }
 model = { rigid_gap = 0.01, shape_margin = 0.015 }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [implicit_mpm]
 status = "untested"

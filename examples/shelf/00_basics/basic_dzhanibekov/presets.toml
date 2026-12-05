@@ -4,7 +4,7 @@ default = "steel"
 
 [check]
 # Arguments `python -m shelf check` passes in test mode (from Newton's test_examples.py).
-args = []
+args = ["--num-frames", "230"]
 
 [gallery]
 short = "The Dzhanibekov effect on a free T-shaped rigid body."
@@ -13,19 +13,19 @@ short = "The Dzhanibekov effect on a free T-shaped rigid body."
 status = "works"
 sim = { fps = 60, substeps = 4 }
 solver = { iterations = 10 }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [vbd]
 status = "works"
 sim = { fps = 60, substeps = 4 }
 solver = { iterations = 4 }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [mujoco]
 status = "works"
 sim = { fps = 60, substeps = 4 }
 solver = { disable_contacts = true, solver = "newton", integrator = "implicitfast", iterations = 10 }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [featherstone]
 status = "untested"
@@ -43,13 +43,13 @@ status = "works"
 # propagation_colored, split mode or serial streams are all slower here.
 sim = { fps = 60, substeps = 4 }
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "immediate" }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [kamino]
 status = "works"
 sim = { fps = 60, substeps = 4 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [implicit_mpm]
 status = "untested"

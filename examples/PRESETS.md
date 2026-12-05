@@ -5,7 +5,7 @@ click an example for its `presets.toml`. *other* lists coupled presets (several 
 scene) and `none` (examples that build no physics solver).
 
 ✅ works · ⚠️ unstable · — unsupported · · untested. **Bold** is the example's default.
-82 examples, 860 presets: 181 works, 2 unstable, 28 unsupported, 649 untested.
+82 examples, 860 presets: 183 works, 0 unstable, 28 unsupported, 649 untested.
 
 
 ## 00_basics
@@ -17,7 +17,7 @@ scene) and `none` (examples that build no physics solver).
 | [basic_multi_solver_overlay](shelf/00_basics/basic_multi_solver_overlay/presets.toml) | · | · | · | · | · | · | · | · | · | · | **xpbd_featherstone_mujoco_kamino ✅**, xpbd_featherstone_mujoco_kamino_steel ✅ |
 | [basic_pendulum](shelf/00_basics/basic_pendulum/presets.toml) | ✅ | · | · | · | · | · | **✅** | ✅ | · | · |  |
 | [basic_shapes](shelf/00_basics/basic_shapes/presets.toml) | ✅ | ✅ | · | · | · | · | **✅** | ✅ | · | · |  |
-| [basic_urdf](shelf/00_basics/basic_urdf/presets.toml) | ⚠️ | ⚠️ | · | · | · | · | **✅** | ✅ | · | · |  |
+| [basic_urdf](shelf/00_basics/basic_urdf/presets.toml) | ✅ | ✅ | · | · | · | · | **✅** | ✅ | · | · |  |
 | [body_limits](shelf/00_basics/body_limits/presets.toml) | — | — | — | — | — | — | **✅** | — | — | — |  |
 | [d6](shelf/00_basics/d6/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
 | [drives](shelf/00_basics/drives/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · | steel_off ✅ |

@@ -4,7 +4,7 @@ default = "steel"
 
 [check]
 # Arguments `python -m shelf check` passes in test mode (from Newton's test_examples.py).
-args = []
+args = ["--num-frames", "150"]
 
 [gallery]
 short = "Every collision shape the ModelBuilder offers, dropped together."
@@ -17,14 +17,14 @@ status = "works"
 sim = { fps = 100, substeps = 5 }
 solver = { iterations = 5 }
 model = { rigid_gap = 0.01, default_shape_cfg = { mu_torsional = 0.01, mu_rolling = 3e-3 } }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [vbd]
 status = "works"
 sim = { fps = 100, substeps = 5 }
 solver = { iterations = 5 }
 model = { rigid_gap = 0.01, default_shape_cfg = { ke = 1.0e8, kd = 5.0e5 } }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [mujoco]
 status = "untested"
@@ -46,7 +46,7 @@ status = "works"
 sim = { fps = 100, substeps = 2 }
 model = { rigid_gap = 0.01 }
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "immediate" }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [kamino]
 status = "works"
@@ -54,7 +54,7 @@ sim = { fps = 100, substeps = 6 }
 collision = { interval = 2, speculative_contact_gap_max = 0.1 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dynamics = { cull_speculative_contacts = false }, dvi = { max_alternating_iterations = 2 } }
 model = { rigid_gap = 0.01, default_shape_cfg = { mu_torsional = 0.01, mu_rolling = 3e-3 } }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 
 [implicit_mpm]
 status = "untested"
