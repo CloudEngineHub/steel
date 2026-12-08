@@ -284,7 +284,19 @@ class Example:
         self.viewer.end_frame()
 
     def test_final(self):
-        pass  # TODO: Add some assertions here once we have a more meaningful test scenario
+        """Verify finite body states and, without the animation, that the robots are standing."""
+        assert np.isfinite(self.state_0.body_q.numpy()).all(), "Body poses must remain finite"
+        assert np.isfinite(self.state_0.body_qd.numpy()).all(), "Body velocities must remain finite"
+        if not self.animated:
+            pelvis_ids = [i for i, label in enumerate(self.model.body_label) if label.endswith("/pelvis")]
+            assert pelvis_ids, "No body label ends with '/pelvis'"
+            newton.examples.test_body_state(
+                self.model,
+                self.state_0,
+                "robots are standing",
+                lambda q, qd: q[2] > 0.25,
+                indices=pelvis_ids,
+            )
 
     def _init_animation(self, model_asset: str, animation_asset: str):
         import numpy as np  # noqa: PLC0415
