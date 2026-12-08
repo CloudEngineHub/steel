@@ -123,6 +123,10 @@ class Example:
         # Maximum number of rigid contacts to allocate (limits memory usage).
         # Use a per-world budget so the batched defaults scale appropriately.
         self.rigid_contact_max = 500 * self.world_count
+        # Triangle pairs per world for the threads: the automatic estimate (128 per mesh pair, at least 1M in all) is
+        # too small from about 2048 worlds, and an overflow drops thread contacts and throws the nuts off. A world
+        # needs about 800-1000; twice that leaves room.
+        self.max_triangle_pairs = max(1_000_000, 2000 * self.world_count)
 
         # Broad phase mode: NXN (O(N²)), SAP (O(N log N)), EXPLICIT (precomputed pairs)
         self.broad_phase = "sap"
@@ -153,6 +157,7 @@ class Example:
             self.model,
             reduce_contacts=True,
             rigid_contact_max=self.rigid_contact_max,
+            max_triangle_pairs=self.max_triangle_pairs,
             broad_phase=self.broad_phase,
         )
 
