@@ -70,7 +70,10 @@ uv run python -m shelf play basic_pendulum --viewer usd --output-path pendulum.u
 
 **Throughput**: headless, at a world count you choose. Reports frame and substep time (mean, median,
 p95), throughput in frames, world-frames and world-substeps per second, and GPU memory (the process
-total and Warp's peak allocations).
+total and Warp's peak allocations). It also warns when the run dropped contacts (contact reduction overflow or a full
+rigid contact buffer) or ended with non-finite poses: a broken scene is often cheap to step, so its throughput looks
+good. The JSON records this as `healthy` and `health`, and `contact_buffers_checked` says how many contact buffers
+the check found (0 means contacts were not checked).
 
 ```bash
 uv run python -m shelf bench robot_cartpole --world-count 4096

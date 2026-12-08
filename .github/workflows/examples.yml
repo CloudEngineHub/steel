@@ -35,7 +35,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --disable-pip-version-check pytest numpy tomlkit
       - name: Advisor rules, render audit, live tuning and agent docs (no GPU; tests that need Newton skip)
-        run: python -m pytest -q tests/advisor tests/render_audit tests/test_agent_docs.py tests/test_live.py
+        run: python -m pytest -q tests/advisor tests/render_audit tests/test_agent_docs.py tests/test_live.py tests/test_bench_health.py
   package-licenses:
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -98,7 +98,10 @@ fixed.
    camera-free stepping and small in the full loop; report both.
 5. **World count.** Sweep both configurations over powers of two (or the task's usual counts) until memory, capacity or
    construction fails. Scan every point's full log for overflow, dropped work, out-of-memory, non-finite values and
-   tracebacks; a process that exits 0 with a plausible number can still have dropped contacts. Mark invalid points
+   tracebacks; a process that exits 0 with a plausible number can still have dropped contacts. `shelf bench`
+   checks three of these itself, after every timed frame: contact reduction overflow, a full rigid contact buffer
+   and (at the end) non-finite poses. It prints a WARNING and writes `healthy: false` with the reasons to its JSON;
+   it does not check Steel's row families or the behavior gates. Mark invalid points
    in the raw data and leave them out of plotted lines.
 
 ## Repeated contact-rich outcomes

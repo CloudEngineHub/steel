@@ -559,6 +559,41 @@ def _process_gpu_mb() -> float | None:
 # --- throughput ------------------------------------------------------------------------------------
 
 
+def _contact_buffers(example) -> list:
+    """The example's ``newton.Contacts`` objects, found among its attributes (and lists or dicts of them)."""
+    import newton
+
+    found = []
+    for value in vars(example).values():
+        items = value.values() if isinstance(value, dict) else value if isinstance(value, (list, tuple)) else [value]
+        found += [item for item in items if isinstance(item, newton.Contacts)]
+    return found
+
+
+def _contact_flags(buffers) -> tuple[bool, bool]:
+    """Whether the last collision pass dropped candidates in contact reduction, and whether it filled the rigid
+    contact buffer. A broken scene is often cheap to step, so its throughput looks good."""
+    overflowed = saturated = False
+    for contacts in buffers:
+        flag = getattr(contacts, "_reduction_overflow", None)  # contact_counters[2]; Newton has no public accessor
+        if flag is not None and int(flag.numpy()[0]) != 0:
+            overflowed = True
+        capacity = getattr(contacts, "rigid_contact_max", 0)
+        if capacity and int(contacts.rigid_contact_count.numpy()[0]) >= capacity:
+            saturated = True
+    return overflowed, saturated
+
+
+def _nonfinite_bodies(example) -> int:
+    import numpy as np
+
+    state = getattr(example, "state_0", None)
+    body_q = getattr(state, "body_q", None)
+    if body_q is None or body_q.shape[0] == 0:
+        return 0
+    return int((~np.isfinite(body_q.numpy()).all(axis=1)).sum())
+
+
 class Throughput:
     """Replacement for ``newton.examples.run`` that benchmarks ``Example.step``."""
 
@@ -581,16 +616,31 @@ class Throughput:
         substeps = int(getattr(example, "sim_substeps", 1) or 1)
         preset = getattr(example, "preset", None)
 
+        buffers = _contact_buffers(example)
         for _ in range(self.warmup):
             example.step()
         _sync()
         times = []
+        overflow_frames = saturated_frames = 0
         for _ in range(self.frames):
             start = time.perf_counter()
             example.step()
             _sync()
             times.append(time.perf_counter() - start)
+            overflowed, saturated = _contact_flags(buffers)  # read after the timed step
+            overflow_frames += overflowed
+            saturated_frames += saturated
         total = sum(times)
+        nonfinite = _nonfinite_bodies(example)
+        health = []
+        if overflow_frames:
+            health.append(
+                f"contact reduction overflowed in {overflow_frames} of {self.frames} frames (contacts dropped)"
+            )
+        if saturated_frames:
+            health.append(f"rigid contact buffer full in {saturated_frames} of {self.frames} frames")
+        if nonfinite:
+            health.append(f"{nonfinite} bodies with non-finite poses")
 
         result = {
             "example": self.example_name,
@@ -610,6 +660,12 @@ class Throughput:
             "world_substeps_per_s": worlds * substeps * len(times) / total,
             "warp_mem_peak_mb": _mem_mb(high=True),
             "process_gpu_mem_mb": _process_gpu_mb(),
+            "contact_buffers_checked": len(buffers),
+            "contact_overflow_frames": overflow_frames,
+            "contact_saturated_frames": saturated_frames,
+            "nonfinite_bodies": nonfinite,
+            "healthy": not health,
+            "health": health,
         }
         self.report(result, has_world_count=hasattr(args, "world_count"))
         if self.json_path:
@@ -635,6 +691,10 @@ class Throughput:
         ]  # fmt: skip
         for label, value in rows:
             print(f"  {label:20s} {value}")
+        for problem in r.get("health", []):
+            print(f"  WARNING: {problem}; this throughput does not measure the intended scene")
+        if r.get("contact_buffers_checked") == 0:
+            print("  note: no newton.Contacts found on the example, so contacts were not checked")
 
 
 # --- tune ------------------------------------------------------------------------------------------
