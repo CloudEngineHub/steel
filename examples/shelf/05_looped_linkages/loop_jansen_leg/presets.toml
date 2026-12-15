@@ -1,0 +1,82 @@
+example = "loop_jansen_leg"
+source = "loop_jansen_leg/example.py (the loop gallery's procedural Jansen leg)"
+default = "steel"
+
+[check]
+# Arguments `python -m shelf check` passes in test mode: the driven-machines study's horizon, the 1 s speed ramp and
+# 4 crank revolutions (5 s at 120 fps), scored against reference.npz.
+args = ["--num-frames", "600"]
+
+[gallery]
+short = "A crank drives one Jansen leg through three closed loops and the near-toggle pose of every stride."
+title = "Jansen leg"
+frame = 90
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+[mujoco]
+# The three loop pins become six CONNECT equalities (18 rows); SolverMuJoCo makes them from the loop closures and the
+# example overwrites their softness: solref (0.5 dt = 1.389 ms, damping ratio 0.5) and solimp 0.9999. MuJoCo's default
+# equalities open the loops by 3 mm at the toggle pose; 3 substeps and these stiff equalities hold it. The "discrete"
+# integrator; 1 Newton iteration and 1 line-search step (the line search ends there anyway at 1 iteration). njmax 18 =
+# the exact row count per world (no contacts, no limits), which shrinks the per-world working set; contacts, friction
+# loss, limits and sensors are switched off in MJWarp (mjw_disable) and in SolverMuJoCo, and the CUDA-graph conditional
+# is off. nconmax 1: there are no colliding shapes. Driven-machines study (Jansen leg) re-tuned for peak throughput by
+# the MJWarp re-tune (15 Dec 2026, skild-ai/newton a43b52fbf, warp 1.20.0, RTX PRO 6000): 0.590 / 0.672 / 1.306 ms per
+# frame at 1 / 1,024 / 16,384 worlds, peak 17.05 M world-frames/s at 65,536 worlds, tier H at every ladder point (worst
+# closure gap 0.066 mm, link angle 0.047 deg, crank speed 0.373 %), last fit 5,242,880 worlds, GPU out of memory at
+# 6,291,456. 2 substeps miss the crank speed (0.54 %).
+sim = { fps = 120, substeps = 3 }
+solver = { integrator = "discrete", iterations = 1, ls_iterations = 1, njmax = 18, nconmax = 1, disable_contacts = true, disable_sensors = true }
+model = { eq_solref = [0.001388888888888889, 0.5], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], mjw_disable = ["contact", "frictionloss", "limit", "sensor"], mjw_graph_conditional = false, mjw_warn_iteration_limits = false }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+# One articulation of 7 hinges plus 3 REVOLUTE loop closures: 15 rows, of which only 6 are independent in the plane.
+# kernel_overrides closure_direct_factor = "sparse" replaces the serial sweep over the closure rows with Steel's
+# experimental direct closure solve (its small dense variant on this 7-DOF tree), so 1 iteration is enough.
+# articulation_constraint_max = 15 reserves exactly the 15 closure rows (the default reserves more: 2-5 % faster at
+# 16,384-65,536 worlds); closure_row_basis "world" with Baumgarte 1.7 adds about 1 % over the default "eig" basis at
+# Baumgarte 1.5, with the same accuracy. 2 substeps miss the crank speed (0.54-0.58 %).
+# Driven-machines study (Jansen leg) re-tuned by the Steel re-tune (15 Dec 2026, skild-ai/newton a43b52fbf,
+# warp 1.20.0, RTX PRO 6000): 0.422 / 0.449 / 1.013 ms per frame at 1 / 1,024 / 16,384
+# worlds, peak 17.52 M world-frames/s at 65,536 worlds, tier H at every point of the 1 to 6,291,456-world ladder
+# (3 rounds each; worst closure gap 0.032 mm, link angle 0.030 deg, crank speed 0.385 %); 6,291,456 is the top of the
+# ladder, not an out-of-memory point.
+sim = { fps = 120, substeps = 3 }
+solver = { iterations = 1, articulation_constraint_max = 15, baumgarte = 1.7, parallel_tree = true, closure_row_basis = "world", kernel_overrides = { closure_direct_factor = "sparse" } }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[kamino]
+# SCC with the earworm example's settings (sparse Jacobian and dynamics, CR with 9 iterations, LLTBRCM bilateral solve
+# factored in parallel) at Baumgarte alpha 1.0 and one alternation. rotation_correction "continuous" is required: the
+# crank turns without end, and the default "twopi" wraps its angle. Driven-machines study (Jansen leg, skild-ai/newton
+# ef410d6e9, warp 1.20.0, RTX PRO 6000): 0.817 / 1.139 / 8.962 ms per frame at 1 / 1,024 / 16,384 worlds, peak 1.89 M
+# world-frames/s at 65,536 worlds, tier H at every ladder point (worst closure gap 0.068 mm, link angle 0.039 deg, crank
+# speed 0.365 %), last fit 786,432 worlds, GPU out of memory at 1,048,576. Not bitwise repeatable (the 4th digit
+# varies).
+sim = { fps = 120, substeps = 3 }
+solver = { dynamics_solver = "scc", sparse_jacobian = true, sparse_dynamics = true, use_fk_solver = false, rotation_correction = "continuous", constraints = { alpha = 1.0, beta = 0.011, gamma = 0.015 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true }, tolerance = 1e-5, regularization = 1e-8, max_alternating_iterations = 1, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1 } }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

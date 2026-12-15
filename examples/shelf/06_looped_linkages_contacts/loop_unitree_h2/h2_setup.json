@@ -1,0 +1,411 @@
+{
+ "source": "unitree_ros@de7f712acbe0b9dde77ca4e1c35183396c2a9b82 robots/h2_description/H2_loop.xml; derived by the Steel legged-terrain study's model tooling (not included)",
+ "pelvis_body": "pelvis",
+ "push_body": "torso_link",
+ "sole_mu": 0.6,
+ "soles": {
+  "L": {
+   "body": "left_ankle_pitch_link",
+   "center_local": [
+    0.04,
+    0.0376,
+    -0.049300000000000004
+   ],
+   "half_extents_m": [
+    0.11299999999999999,
+    0.035800000000000005,
+    0.005
+   ]
+  },
+  "R": {
+   "body": "right_ankle_pitch_link",
+   "center_local": [
+    0.04,
+    -0.0376,
+    -0.049300000000000004
+   ],
+   "half_extents_m": [
+    0.11299999999999999,
+    0.035800000000000005,
+    0.005
+   ]
+  }
+ },
+ "drives_motor_space": {
+  "left_hip_pitch_joint": [
+   3000.0,
+   60.0
+  ],
+  "left_hip_roll_joint": [
+   3000.0,
+   60.0
+  ],
+  "left_hip_yaw_joint": [
+   2000.0,
+   40.0
+  ],
+  "left_ankle_roll_joint": [
+   150.0,
+   5.0
+  ],
+  "left_ankle_A_joint": [
+   1794.0489161100695,
+   71.76195664440277
+  ],
+  "left_knee_motor_joint": [
+   2995.023016792986,
+   59.90046033585971
+  ],
+  "right_hip_pitch_joint": [
+   3000.0,
+   60.0
+  ],
+  "right_hip_roll_joint": [
+   3000.0,
+   60.0
+  ],
+  "right_hip_yaw_joint": [
+   2000.0,
+   40.0
+  ],
+  "right_ankle_roll_joint": [
+   150.0,
+   5.0
+  ],
+  "right_ankle_A_joint": [
+   1794.0489700627088,
+   71.76195880250835
+  ],
+  "right_knee_motor_joint": [
+   2995.022991875105,
+   59.9004598375021
+  ],
+  "waist_yaw_joint": [
+   2000.0,
+   40.0
+  ],
+  "head_pitch_joint": [
+   100.0,
+   2.0
+  ],
+  "head_yaw_joint": [
+   100.0,
+   2.0
+  ],
+  "left_shoulder_pitch_joint": [
+   200.0,
+   5.0
+  ],
+  "left_shoulder_roll_joint": [
+   200.0,
+   5.0
+  ],
+  "left_shoulder_yaw_joint": [
+   200.0,
+   5.0
+  ],
+  "left_elbow_joint": [
+   200.0,
+   5.0
+  ],
+  "left_wrist_roll_joint": [
+   50.0,
+   1.0
+  ],
+  "left_wrist_pitch_joint": [
+   50.0,
+   1.0
+  ],
+  "left_wrist_yaw_joint": [
+   50.0,
+   1.0
+  ],
+  "right_shoulder_pitch_joint": [
+   200.0,
+   5.0
+  ],
+  "right_shoulder_roll_joint": [
+   200.0,
+   5.0
+  ],
+  "right_shoulder_yaw_joint": [
+   200.0,
+   5.0
+  ],
+  "right_elbow_joint": [
+   200.0,
+   5.0
+  ],
+  "right_wrist_roll_joint": [
+   50.0,
+   1.0
+  ],
+  "right_wrist_pitch_joint": [
+   50.0,
+   1.0
+  ],
+  "right_wrist_yaw_joint": [
+   50.0,
+   1.0
+  ],
+  "torso_constraint_R_joint": [
+   907.4173992088135,
+   27.22252197626441
+  ],
+  "torso_constraint_L_joint": [
+   901.1984204890134,
+   27.035952614670403
+  ]
+ },
+ "effort_limits": {
+  "left_hip_pitch_joint": 360.0,
+  "left_hip_roll_joint": 360.0,
+  "left_hip_yaw_joint": 360.0,
+  "left_knee_joint": 360.0,
+  "left_ankle_roll_joint": 19.0,
+  "left_ankle_pitch_joint": 66.88,
+  "left_ankle_A_joint": 105.6,
+  "left_knee_motor_joint": 360.0,
+  "right_hip_pitch_joint": 360.0,
+  "right_hip_roll_joint": 360.0,
+  "right_hip_yaw_joint": 360.0,
+  "right_knee_joint": 360.0,
+  "right_ankle_roll_joint": 19.0,
+  "right_ankle_pitch_joint": 66.88,
+  "right_ankle_A_joint": 105.6,
+  "right_knee_motor_joint": 360.0,
+  "waist_yaw_joint": 120.0,
+  "waist_roll_joint": 180.0,
+  "waist_pitch_joint": 180.0,
+  "head_pitch_joint": 50.0,
+  "head_yaw_joint": 50.0,
+  "left_shoulder_pitch_joint": 130.0,
+  "left_shoulder_roll_joint": 60.0,
+  "left_shoulder_yaw_joint": 60.0,
+  "left_elbow_joint": 60.0,
+  "left_wrist_roll_joint": 60.0,
+  "left_wrist_pitch_joint": 10.0,
+  "left_wrist_yaw_joint": 10.0,
+  "right_shoulder_pitch_joint": 130.0,
+  "right_shoulder_roll_joint": 60.0,
+  "right_shoulder_yaw_joint": 60.0,
+  "right_elbow_joint": 60.0,
+  "right_wrist_roll_joint": 60.0,
+  "right_wrist_pitch_joint": 10.0,
+  "right_wrist_yaw_joint": 10.0,
+  "torso_constraint_R_joint": 90.0,
+  "torso_constraint_L_joint": 90.0
+ },
+ "stance_targets": {
+  "left_hip_pitch_joint": -0.42984692600598523,
+  "left_hip_roll_joint": -0.04409631227438346,
+  "left_hip_yaw_joint": -0.206808422274383,
+  "left_ankle_roll_joint": 0.004845635693484033,
+  "left_ankle_A_joint": 0.34468846662216135,
+  "left_knee_motor_joint": 0.6954282164955821,
+  "right_hip_pitch_joint": -0.4298469260059859,
+  "right_hip_roll_joint": 0.04409631227438359,
+  "right_hip_yaw_joint": 0.20680842227438337,
+  "right_ankle_roll_joint": -0.004845635693483287,
+  "right_ankle_A_joint": 0.3446884666221657,
+  "right_knee_motor_joint": 0.6954282164955842,
+  "waist_yaw_joint": 0.0,
+  "head_pitch_joint": 0.0,
+  "head_yaw_joint": 0.0,
+  "left_shoulder_pitch_joint": 0.0,
+  "left_shoulder_roll_joint": 0.0,
+  "left_shoulder_yaw_joint": 0.0,
+  "left_elbow_joint": 0.0,
+  "left_wrist_roll_joint": 0.0,
+  "left_wrist_pitch_joint": 0.0,
+  "left_wrist_yaw_joint": 0.0,
+  "right_shoulder_pitch_joint": 0.0,
+  "right_shoulder_roll_joint": 0.0,
+  "right_shoulder_yaw_joint": 0.0,
+  "right_elbow_joint": 0.0,
+  "right_wrist_roll_joint": 0.0,
+  "right_wrist_pitch_joint": 0.0,
+  "right_wrist_yaw_joint": 0.0,
+  "torso_constraint_R_joint": 0.0,
+  "torso_constraint_L_joint": 0.0
+ },
+ "stance_qpos": {
+  "left_hip_pitch_joint": -0.42984692600598523,
+  "left_hip_roll_joint": -0.04409631227438346,
+  "left_hip_yaw_joint": -0.206808422274383,
+  "left_knee_joint": 0.6935050647704839,
+  "left_ankle_roll_joint": 0.004845635693484033,
+  "left_ankle_pitch_joint": -0.31478511135113324,
+  "left_ankle_A_joint": 0.34468846662216135,
+  "left_ankle_loop_rod_joint": [
+   0.9850540188844715,
+   3.56658625536494e-05,
+   -0.1722456924680793,
+   -5.804246607826724e-06
+  ],
+  "left_knee_motor_joint": 0.6954282164955821,
+  "left_knee_loop_rod_joint": [
+   0.9402306367430979,
+   -5.22117073573443e-18,
+   -0.34053832343756657,
+   3.8590125521934013e-19
+  ],
+  "right_hip_pitch_joint": -0.4298469260059859,
+  "right_hip_roll_joint": 0.04409631227438359,
+  "right_hip_yaw_joint": 0.20680842227438337,
+  "right_knee_joint": 0.6935050647704851,
+  "right_ankle_roll_joint": -0.004845635693483287,
+  "right_ankle_pitch_joint": -0.3147851113511341,
+  "right_ankle_A_joint": 0.3446884666221657,
+  "right_ankle_loop_rod_joint": [
+   0.9850540188844712,
+   -3.566586255363942e-05,
+   -0.1722456924680815,
+   5.804246607825101e-06
+  ],
+  "right_knee_motor_joint": 0.6954282164955842,
+  "right_knee_loop_rod_joint": [
+   0.9402306367430976,
+   -7.718512995268632e-18,
+   -0.34053832343756746,
+   5.704819865236555e-19
+  ],
+  "waist_yaw_joint": 0.0,
+  "waist_roll_joint": 0.0,
+  "waist_pitch_joint": 0.0,
+  "head_pitch_joint": 0.0,
+  "head_yaw_joint": 0.0,
+  "left_shoulder_pitch_joint": 0.0,
+  "left_shoulder_roll_joint": 0.0,
+  "left_shoulder_yaw_joint": 0.0,
+  "left_elbow_joint": 0.0,
+  "left_wrist_roll_joint": 0.0,
+  "left_wrist_pitch_joint": 0.0,
+  "left_wrist_yaw_joint": 0.0,
+  "right_shoulder_pitch_joint": 0.0,
+  "right_shoulder_roll_joint": 0.0,
+  "right_shoulder_yaw_joint": 0.0,
+  "right_elbow_joint": 0.0,
+  "right_wrist_roll_joint": 0.0,
+  "right_wrist_pitch_joint": 0.0,
+  "right_wrist_yaw_joint": 0.0,
+  "torso_constraint_R_joint": 0.0,
+  "right_waist_loop_rod_joint": [
+   1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "torso_constraint_L_joint": 0.0,
+  "left_waist_loop_rod_joint": [
+   1.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "passive": [
+  "left_knee_joint",
+  "right_knee_joint",
+  "left_ankle_pitch_joint",
+  "right_ankle_pitch_joint",
+  "waist_roll_joint",
+  "waist_pitch_joint"
+ ],
+ "stance_dz_m": -0.05,
+ "serial_gains": {
+  "hip_yaw": [
+   2000.0,
+   40.0
+  ],
+  "hip_roll": [
+   3000.0,
+   60.0
+  ],
+  "hip_pitch": [
+   3000.0,
+   60.0
+  ],
+  "knee": [
+   3000.0,
+   60.0
+  ],
+  "ankle_pitch": [
+   2000.0,
+   80.0
+  ],
+  "ankle_roll": [
+   150.0,
+   5.0
+  ],
+  "waist_yaw": [
+   2000.0,
+   40.0
+  ],
+  "waist_roll": [
+   2000.0,
+   60.0
+  ],
+  "waist_pitch": [
+   2000.0,
+   60.0
+  ],
+  "head": [
+   100.0,
+   2.0
+  ],
+  "shoulder": [
+   200.0,
+   5.0
+  ],
+  "elbow": [
+   200.0,
+   5.0
+  ],
+  "wrist_roll": [
+   50.0,
+   1.0
+  ],
+  "wrist_pitch": [
+   50.0,
+   1.0
+  ],
+  "wrist_yaw": [
+   50.0,
+   1.0
+  ]
+ },
+ "transmission_at_stance": {
+  "left_knee_joint": 0.9991701584803571,
+  "left_ankle_pitch_joint": -0.9471137513810233,
+  "right_knee_joint": 0.9991701543239278,
+  "right_ankle_pitch_joint": -0.9471137656223535,
+  "waist_J": [
+   [
+    0.5735951072707625,
+    0.5712746163357747
+   ],
+   [
+    -0.34869451266050805,
+    0.3568669392572254
+   ]
+  ],
+  "waist_J_doc": "rows (roll, pitch), cols (torso_constraint_L, torso_constraint_R)"
+ },
+ "sole_stance_pelvis": {
+  "L": {
+   "center": [
+    0.06148200000000008,
+    0.1162195285510084,
+    -0.9838215625022749
+   ]
+  },
+  "R": {
+   "center": [
+    0.06148199999999994,
+    -0.11621952855100842,
+    -0.9838215625022748
+   ]
+  }
+ }
+}

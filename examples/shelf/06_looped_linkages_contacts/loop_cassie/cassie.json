@@ -1,0 +1,655 @@
+{
+ "doc": "Agility Cassie scene data for loop_cassie (from the agility_cassie legged-terrain study's model and initial-pose data). Angles in Newton's convention (MuJoCo qpos - ref) [rad]; lengths [m]; gains [N m/rad, N m s/rad]; efforts [N m].",
+ "pelvis_body": "cassie-pelvis",
+ "friction": 1.0,
+ "motors": [
+  "left-hip-roll",
+  "left-hip-yaw",
+  "left-hip-pitch",
+  "left-knee",
+  "left-foot",
+  "right-hip-roll",
+  "right-hip-yaw",
+  "right-hip-pitch",
+  "right-knee",
+  "right-foot"
+ ],
+ "tracked": [
+  "left-hip-roll",
+  "left-hip-yaw",
+  "left-hip-pitch",
+  "left-knee",
+  "left-foot",
+  "right-hip-roll",
+  "right-hip-yaw",
+  "right-hip-pitch",
+  "right-knee",
+  "right-foot",
+  "left-shin",
+  "left-tarsus",
+  "left-heel-spring",
+  "left-foot-crank",
+  "left-plantar-rod",
+  "right-shin",
+  "right-tarsus",
+  "right-heel-spring",
+  "right-foot-crank",
+  "right-plantar-rod"
+ ],
+ "drives": {
+  "left-hip-roll": {
+   "ke": 2000.0,
+   "kd": 40.0,
+   "effort": 112.5,
+   "kind": "motor"
+  },
+  "left-hip-yaw": {
+   "ke": 2000.0,
+   "kd": 40.0,
+   "effort": 112.5,
+   "kind": "motor"
+  },
+  "left-hip-pitch": {
+   "ke": 2000.0,
+   "kd": 40.0,
+   "effort": 195.2,
+   "kind": "motor"
+  },
+  "left-knee": {
+   "ke": 2000.0,
+   "kd": 40.0,
+   "effort": 195.2,
+   "kind": "motor"
+  },
+  "left-foot": {
+   "ke": 600.0,
+   "kd": 12.0,
+   "effort": 45.0,
+   "kind": "motor"
+  },
+  "left-shin": {
+   "ke": 1500.0,
+   "kd": 0.0,
+   "effort": null,
+   "kind": "spring"
+  },
+  "left-heel-spring": {
+   "ke": 1250.0,
+   "kd": 0.0,
+   "effort": null,
+   "kind": "spring"
+  },
+  "right-hip-roll": {
+   "ke": 2000.0,
+   "kd": 40.0,
+   "effort": 112.5,
+   "kind": "motor"
+  },
+  "right-hip-yaw": {
+   "ke": 2000.0,
+   "kd": 40.0,
+   "effort": 112.5,
+   "kind": "motor"
+  },
+  "right-hip-pitch": {
+   "ke": 2000.0,
+   "kd": 40.0,
+   "effort": 195.2,
+   "kind": "motor"
+  },
+  "right-knee": {
+   "ke": 2000.0,
+   "kd": 40.0,
+   "effort": 195.2,
+   "kind": "motor"
+  },
+  "right-foot": {
+   "ke": 600.0,
+   "kd": 12.0,
+   "effort": 45.0,
+   "kind": "motor"
+  },
+  "right-shin": {
+   "ke": 1500.0,
+   "kd": 0.0,
+   "effort": null,
+   "kind": "spring"
+  },
+  "right-heel-spring": {
+   "ke": 1250.0,
+   "kd": 0.0,
+   "effort": null,
+   "kind": "spring"
+  }
+ },
+ "initial_joints": {
+  "left-hip-roll": {
+   "type": "hinge",
+   "q": 0.004515011045608317,
+   "target": 0.004499559999486512
+  },
+  "left-hip-yaw": {
+   "type": "hinge",
+   "q": 5.28042410239523e-05,
+   "target": -3.942067670647135e-12
+  },
+  "left-hip-pitch": {
+   "type": "hinge",
+   "q": 0.5044669786738791,
+   "target": 0.501696288875117
+  },
+  "left-achilles-rod": {
+   "type": "ball",
+   "quat_xyzw": [
+    -0.016245078784915188,
+    0.020442317343410028,
+    -0.23148408239598306,
+    0.9724882151852501
+   ]
+  },
+  "left-knee": {
+   "type": "hinge",
+   "q": -0.4395623158069444,
+   "target": -0.4188402712786765
+  },
+  "left-shin": {
+   "type": "hinge",
+   "q": -0.03711833683312957
+  },
+  "left-tarsus": {
+   "type": "hinge",
+   "q": 0.5079158888482089
+  },
+  "left-heel-spring": {
+   "type": "hinge",
+   "q": -0.028477054715467243
+  },
+  "left-foot-crank": {
+   "type": "hinge",
+   "q": -1.519339114858414
+  },
+  "left-plantar-rod": {
+   "type": "hinge",
+   "q": 1.5009356727735588
+  },
+  "left-foot": {
+   "type": "hinge",
+   "q": -1.627083098301627,
+   "target": -1.5955980802469674
+  },
+  "right-hip-roll": {
+   "type": "hinge",
+   "q": -0.00453187182886004,
+   "target": -0.004499559999486476
+  },
+  "right-hip-yaw": {
+   "type": "hinge",
+   "q": -5.0586108123208954e-05,
+   "target": 3.94233563228274e-12
+  },
+  "right-hip-pitch": {
+   "type": "hinge",
+   "q": 0.5044490347691895,
+   "target": 0.5016962888750799
+  },
+  "right-achilles-rod": {
+   "type": "ball",
+   "quat_xyzw": [
+    0.0037815968079133633,
+    -0.017477196260155155,
+    -0.23175159142439328,
+    0.9726106348424983
+   ]
+  },
+  "right-knee": {
+   "type": "hinge",
+   "q": -0.43968829659637576,
+   "target": -0.41884027127863366
+  },
+  "right-shin": {
+   "type": "hinge",
+   "q": -0.03702963109029051
+  },
+  "right-tarsus": {
+   "type": "hinge",
+   "q": 0.5078543260576822
+  },
+  "right-heel-spring": {
+   "type": "hinge",
+   "q": -0.028398965234621616
+  },
+  "right-foot-crank": {
+   "type": "hinge",
+   "q": -1.519222150117594
+  },
+  "right-plantar-rod": {
+   "type": "hinge",
+   "q": 1.50081872059601
+  },
+  "right-foot": {
+   "type": "hinge",
+   "q": -1.6269670679997184,
+   "target": -1.5955980802469723
+  }
+ },
+ "foot_caps_pelvis_frame": {
+  "left-foot": {
+   "p0": [
+    -0.08640873980892957,
+    0.13483988169291145,
+    -0.9616528905920603
+   ],
+   "p1": [
+    0.07358581526450438,
+    0.13484242331957913,
+    -0.9603446301462585
+   ],
+   "radius": 0.02
+  },
+  "right-foot": {
+   "p0": [
+    -0.08647760635024838,
+    -0.13485623976065456,
+    -0.9616670928351179
+   ],
+   "p1": [
+    0.0735169497245469,
+    -0.13485840498838186,
+    -0.9603589541800132
+   ],
+   "radius": 0.02
+  }
+ },
+ "loops": [
+  {
+   "body1": "left-plantar-rod",
+   "anchor1": [
+    0.35012,
+    0.0,
+    0.0
+   ],
+   "body2": "left-foot",
+   "anchor2": [
+    0.05512000000000004,
+    0.006000000000000024,
+    0.014839999999999992
+   ]
+  },
+  {
+   "body1": "left-achilles-rod",
+   "anchor1": [
+    0.5012,
+    0.0,
+    0.0
+   ],
+   "body2": "left-heel-spring",
+   "anchor2": [
+    0.1194335317760984,
+    -0.0086633448759561,
+    -0.0015684639269513035
+   ]
+  },
+  {
+   "body1": "right-plantar-rod",
+   "anchor1": [
+    0.35012,
+    0.0,
+    0.0
+   ],
+   "body2": "right-foot",
+   "anchor2": [
+    0.05512000000000004,
+    0.006000000000000024,
+    -0.014839999999999992
+   ]
+  },
+  {
+   "body1": "right-achilles-rod",
+   "anchor1": [
+    0.5012,
+    0.0,
+    0.0
+   ],
+   "body2": "right-heel-spring",
+   "anchor2": [
+    0.1194335317760984,
+    -0.0086633448759561,
+    0.0015684639269513035
+   ]
+  }
+ ],
+ "hinges": {
+  "left-hip-roll": {
+   "body": "left-hip-roll",
+   "parent": "cassie-pelvis",
+   "body_quat_wxyz": [
+    0.7071067811865476,
+    0.0,
+    0.7071067811865475,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "left-hip-yaw": {
+   "body": "left-hip-yaw",
+   "parent": "left-hip-roll",
+   "body_quat_wxyz": [
+    0.7071067811865476,
+    0.0,
+    -0.7071067811865475,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "left-hip-pitch": {
+   "body": "left-hip-pitch",
+   "parent": "left-hip-yaw",
+   "body_quat_wxyz": [
+    -0.5,
+    -0.5,
+    -0.5,
+    0.5
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "left-knee": {
+   "body": "left-knee",
+   "parent": "left-hip-pitch",
+   "body_quat_wxyz": [
+    0.9238795325112867,
+    0.0,
+    -0.0,
+    -0.3826834323650898
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "left-foot": {
+   "body": "left-foot",
+   "parent": "left-tarsus",
+   "body_quat_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "right-hip-roll": {
+   "body": "right-hip-roll",
+   "parent": "cassie-pelvis",
+   "body_quat_wxyz": [
+    0.7071067811865476,
+    0.0,
+    0.7071067811865475,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "right-hip-yaw": {
+   "body": "right-hip-yaw",
+   "parent": "right-hip-roll",
+   "body_quat_wxyz": [
+    0.7071067811865476,
+    0.0,
+    -0.7071067811865475,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "right-hip-pitch": {
+   "body": "right-hip-pitch",
+   "parent": "right-hip-yaw",
+   "body_quat_wxyz": [
+    -0.5,
+    -0.5,
+    -0.5,
+    0.5
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "right-knee": {
+   "body": "right-knee",
+   "parent": "right-hip-pitch",
+   "body_quat_wxyz": [
+    0.9238795325112867,
+    0.0,
+    -0.0,
+    -0.3826834323650898
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "right-foot": {
+   "body": "right-foot",
+   "parent": "right-tarsus",
+   "body_quat_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "left-shin": {
+   "body": "left-shin",
+   "parent": "left-knee",
+   "body_quat_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "left-tarsus": {
+   "body": "left-tarsus",
+   "parent": "left-shin",
+   "body_quat_wxyz": [
+    0.8746196138336509,
+    0.0,
+    0.0,
+    0.4848097885743183
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "left-heel-spring": {
+   "body": "left-heel-spring",
+   "parent": "left-tarsus",
+   "body_quat_wxyz": [
+    0.2093548406481696,
+    0.010860571528486592,
+    -0.037555832916007,
+    0.977057909285442
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "left-foot-crank": {
+   "body": "left-foot-crank",
+   "parent": "left-tarsus",
+   "body_quat_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "left-plantar-rod": {
+   "body": "left-plantar-rod",
+   "parent": "left-foot-crank",
+   "body_quat_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "right-shin": {
+   "body": "right-shin",
+   "parent": "right-knee",
+   "body_quat_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "right-tarsus": {
+   "body": "right-tarsus",
+   "parent": "right-shin",
+   "body_quat_wxyz": [
+    0.8746196138336509,
+    0.0,
+    0.0,
+    0.4848097885743183
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "right-heel-spring": {
+   "body": "right-heel-spring",
+   "parent": "right-tarsus",
+   "body_quat_wxyz": [
+    0.2093548406481696,
+    -0.010860571528486592,
+    0.037555832916007,
+    0.977057909285442
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "right-foot-crank": {
+   "body": "right-foot-crank",
+   "parent": "right-tarsus",
+   "body_quat_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "right-plantar-rod": {
+   "body": "right-plantar-rod",
+   "parent": "right-foot-crank",
+   "body_quat_wxyz": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ },
+ "foot_capsules": [
+  {
+   "body": "left-foot",
+   "p0": [
+    0.069746,
+    -0.010223999999999997,
+    -1.7763557709837403e-17
+   ],
+   "p1": [
+    -0.05282099999999999,
+    0.092622,
+    1.7763557709837403e-17
+   ],
+   "radius": 0.02,
+   "foot": true
+  },
+  {
+   "body": "right-foot",
+   "p0": [
+    0.069746,
+    -0.010223999999999997,
+    -1.7763557709837403e-17
+   ],
+   "p1": [
+    -0.05282099999999999,
+    0.092622,
+    1.7763557709837403e-17
+   ],
+   "radius": 0.02,
+   "foot": true
+  }
+ ]
+}

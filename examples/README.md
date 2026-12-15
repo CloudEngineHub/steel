@@ -35,7 +35,7 @@ uv run python -m shelf list
 ```
 
 Newton is pinned in `pyproject.toml` to a revision of [skild-ai/newton](https://github.com/skild-ai/newton), a
-Newton development fork, until the changes these examples need are in a Newton release. A GPU with CUDA is recommended (the locked Warp 1.19 needs an NVIDIA Turing or newer GPU and an R580 or newer driver); most examples also run on CPU.
+Newton development fork, until the changes these examples need are in a Newton release. A GPU with CUDA is recommended (the locked Warp 1.19 needs an NVIDIA Turing or newer GPU and an R580 or newer driver); most examples also run on CPU, except presets that select Steel's direct loop-closure solve (see [Presets](#presets)).
 
 ## Three ways to run an example
 
@@ -218,6 +218,13 @@ solver arguments (`solver`) and per-solver model tweaks (`model`), plus a `statu
 | unsupported | the solver cannot simulate this scene; see its `reason` |
 | untested | no preset yet |
 
+`[steel]` tables can set `solver.kernel_overrides`: Steel options that are not constructor arguments yet, such as the
+direct loop-closure solve (`closure_direct_*`) and the articulated-body mass solve (`mass_solve`). They go through a
+private Newton seam (`newton._src.solvers.steel._testing.kernel_overrides`), are valid only at the pinned
+skild-ai/newton commit, and need a CUDA device: on CPU, a preset that selects the direct closure solve stops with
+`closure_direct_factor='sparse' requires a CUDA device`. The shelf refuses keys it does not know
+(`STEEL_KERNEL_OVERRIDES` in `common/presets.py`), so a typo or a key renamed by a pin bump fails loudly.
+
 The `feather_pgs` tables are inert at this pin: they map to `SolverFeatherPGS`, Steel's earlier name, which the
 pinned Newton does not have, and every one of them is `untested` or `unsupported`.
 
@@ -267,7 +274,7 @@ Every line should read `works`. A Newton pin change also needs the whole shelf:
 
 ## License
 
-The examples package contains Apache-2.0 code and BSD-3-Clause model data.
-Its wheel and sdist declare `Apache-2.0 AND BSD-3-Clause`. See [THIRD_PARTY.md](THIRD_PARTY.md),
+The examples package contains Apache-2.0 code and BSD-2-Clause, BSD-3-Clause and MIT model data.
+Its wheel and sdist declare `Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT`. See [THIRD_PARTY.md](THIRD_PARTY.md),
 [NOTICE](NOTICE), and [the complete component notices](licenses/). Optional downloaded
 models and policies retain their own terms, including restrictions where documented.

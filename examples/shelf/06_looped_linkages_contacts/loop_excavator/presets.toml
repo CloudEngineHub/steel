@@ -1,0 +1,91 @@
+example = "loop_excavator"
+source = "loop_excavator/example.py (the loop gallery's excavator front, digging a 24-body pile)"
+default = "steel"
+
+[check]
+# Arguments `python -m shelf check` passes in test mode: the whole 8 s dig cycle (480 frames at 60 fps), scored for
+# tier H against reference.npz.
+args = ["--num-frames", "480"]
+
+[gallery]
+short = "An excavator's boom, stick and bucket, moved by three rams through four loop closures, cut through a pile of blocks."
+title = "Excavator"
+frame = 170
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+# MJWarp has no table here: no setting the driven-machines study (newton ef410d6e9) tried holds tier H, and
+# check scores tier H. The closest (implicitfast, 256 substeps) misses the ram force at every world count: 7.7 %
+# against 1 % (tip 0.48-0.55 mm, gap 0.001 mm, penetration p99 0.004 mm hold from 128 substeps). The error is the
+# first-order drive/equality error: it halves per substep doubling (123 / 61 / 31 / 15 / 7.7 % at 16-256 substeps), so
+# tier H extrapolates to ~2,000 substeps per frame; euler and rk4 give the same errors, and MJWarp's own re-tune
+# (2026-12-15) found no better setting. Ladder (RTX PRO 6000): 120 / 509 / 2,821 ms per frame at 1 / 1,024 / 16,384
+# worlds, peak 6,169 world-frames/s at 98,304, GPU OOM at 196,608. Its settings, for a [mujoco] table (the example reads
+# them: the model keys are set on the MuJoCo model after SolverMuJoCo builds it, eq_* on the CONNECT equalities it makes
+# from the loop closures; solref 1.3e-4 s = 2 substeps):
+#   sim = { fps = 60, substeps = 256 }
+#   collision = { rigid_contact_max_per_world = 128 }
+#   solver = { integrator = "implicitfast", use_mujoco_contacts = false, nconmax = 128, njmax = 512 }
+#   model = { rigid_gap = 0.005, eq_solref = [0.00013020833333333333, 1.0], eq_solimp = [0.99, 0.9999, 0.001],
+#             geom_solref = [0.00013020833333333333, 1.0], geom_solimp = [0.99, 0.999, 0.001, 0.5, 2.0] }
+[mujoco]
+status = "untested"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+status = "works"
+# WARNING (2026-12-15): this is the earlier published preset, kept for now in place of the study's later pick.
+# From the driven-machines study's excavator row (newton main ef410d6e9): the 4 machine closures and the free
+# pile go through Steel's serial row sweep, 6 iterations, 32 substeps (the bucket tip error falls first-order with dt;
+# 24 substeps leave it at 0.97 mm against the 1 mm tier). articulation_constraint_max 64 holds the 20 closure rows and
+# the bucket contacts; 128 contacts per world. Run-to-run determinism in the solver and the collision pipeline makes
+# every world reproduce world 0 (without it the pushed pile spreads the ram force by 0.6-1.3 % between worlds). Study
+# (RTX PRO 6000, warp 1.20): tier H at every ladder point 1-131,072 worlds; 34.1 / 59.4 / 529 ms per frame at 1 / 1,024
+# / 16,384 worlds; GPU out of memory at 196,608. At the shelf pin (newton a43b52fbf, warp 1.19) the study's probe gives
+# gap 0.051 mm, tip 0.71 mm, ram force 0.93 % (limit 1 %), penetration p99 0.045 mm: inside tier H, but the ram-force
+# margin is thin.
+# The study's later pick (faster only above ~4,096 worlds; the closures through the sparse direct
+# factor with the pile on the regular row sweep, kernel_overrides closure_direct_factor = "sparse",
+# closure_direct_contacts = "sweep", closure_direct_contact_sweeps = 8; 37.0 / 61.9 / 528 ms, tier H to 131,072 worlds
+# on the study's tree), misses the ram-force tier at this pin at 1 world (1.45-1.49 % here, 2.05 % in the study's probe)
+# while passing at 1,024 worlds (0.91 %), so it is not shipped until that is understood. At 1 / 1,024 worlds it is 5-6 %
+# slower than this preset.
+sim = { fps = 60, substeps = 32 }
+collision = { rigid_contact_max_per_world = 128, deterministic = "run_to_run" }
+model = { rigid_gap = 0.005 }
+solver = { iterations = 6, articulation_constraint_max = 64, deterministic = "run_to_run" }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[kamino]
+status = "unstable"
+# From the driven-machines study's excavator row (newton ef410d6e9): the Kamino examples' SCC settings at
+# 16 substeps, Newton's contacts from the example's pipeline (the study's use_collision_detector = false, which is no
+# Config field at the pin: Kamino steps on the contacts it is given). FLAGGED by the study: it misses tier H, tip 1.7-1.9 mm
+# (tier 1 mm) and ram force 9.0-10.1 % (tier 1 %); gap 0.04 mm and penetration p99 0.04 mm hold. Kamino's ram-force
+# error stays 8-10 % at 4-16 substeps for every SCC form and grows above (37-165 % at 32), so no Kamino setting holds
+# tier H here; check records it as unstable. RTX PRO 6000: 19.7 / 48.7 / 432 ms per frame at 1 / 1,024 / 16,384
+# worlds, peak 38,216 world-frames/s at 32,768, GPU OOM at 262,144.
+sim = { fps = 60, substeps = 16 }
+collision = { rigid_contact_max_per_world = 128 }
+model = { rigid_gap = 0.005 }
+solver = { dynamics_solver = "scc", sparse_dynamics = true, sparse_jacobian = true, use_fk_solver = false, constraints = { alpha = 0.1, beta = 0.011, gamma = 0.015 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true }, tolerance = 1e-5, regularization = 1e-8, max_alternating_iterations = 4, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1 } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+note = "check failed: AssertionError: misses tier H: tip_mm 1.64 > 1.0; ram_pct 8.89 > 1.0"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

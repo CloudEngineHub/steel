@@ -48,6 +48,8 @@ reason = "..."            # required when status = "unsupported"
 sim = { fps = 60, substeps = 4 }
 collision = { ... }       # collision pipeline settings the example reads
 solver = { ... }          # solver constructor kwargs, or Config fields (Kamino, implicit MPM)
+                          # [steel] may add solver.kernel_overrides = { closure_direct_factor = "sparse", ... }:
+                          # experimental Steel choices that are not constructor arguments yet, applied at construction
 model = { ... }           # per-solver model/builder tweaks the example applies
 check = { args = [...] }  # optional per-preset override of [check].args
 ```

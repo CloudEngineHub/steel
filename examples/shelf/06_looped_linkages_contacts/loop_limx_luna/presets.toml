@@ -1,0 +1,95 @@
+example = "loop_limx_luna"
+source = "LimX Luna looped legs on seeded terrain; presets from the Steel legged-terrain study at skild-ai/newton a43b52fbf"
+default = "steel"
+
+[check]
+# Arguments `python -m shelf check` passes in test mode: the whole squat (7.8 s, the study's timing scene) on 64 worlds,
+# one per terrain variant, so the sampled worlds 0, 8, ..., 56, 63 stand on the nine reference variants.
+args = ["--world-count", "64", "--scene", "squat", "--num-frames", "390"]
+
+[gallery]
+short = "A 57 kg humanoid with six rod loops in its ankles and waist squats on rough and sloped terrain."
+title = "LimX Luna loops"
+frame = 100
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+# MuJoCo-Warp (SolverMuJoCo, Newton contacts), from the legged-terrain study (skild-ai/newton ef410d6e9, plus the
+# setup-only skild-ai/newton#114 from 131,072 worlds; re-timed on a43b52fb by the MJWarp re-tune: 2.46 / 8.02 /
+# 58.8 ms, H held).
+# 5 substeps (4 ms), collide every substep, gap 1 mm, pyramidal cone, discrete (Euler) integrator; contact and loop
+# (connect) solref 1 ms with refsafe on, solimp 0.995 (contacts) / 0.9999 (loops); 8 solver and 8 line-search
+# iterations; nconmax 32 / njmax 128 and 32 Newton contacts per world.
+# Tier H at every ladder point 1-262,144 worlds: 2.462 / 8.009 / 58.66 ms per frame at 1 / 1,024 / 16,384 worlds,
+# peak 279.3k world-frames/s at 16,384; GPU OOM at 327,680.
+# Flag: the iteration / line-search caps (8 / 8) are hit in ~90 % of worlds (ITERATIONS | LS_ITERATIONS overflow
+# bits; their warnings are muted in code), H still holds; the uncapped variant (48 contacts, njmax 160) is
+# within 2 % and also holds H to 262,144.
+[mujoco]
+status = "works"
+sim = { fps = 50, substeps = 5, collide_every = 1 }
+# Newton CollisionPipeline: model.rigid_contact_max = 32 x worlds; the pipeline exports MuJoCo-Warp's contact capacity
+# (get_max_contact_count); triangle pairs max(1,000,000, 1,536 x worlds), the robot's default budget
+collision = { rigid_contact_max_per_world = 32, max_triangle_pairs_per_world = 1536, max_triangle_pairs_min = 1000000 }
+solver = { use_mujoco_contacts = false, cone = "pyramidal", integrator = "discrete", nconmax = 32, njmax = 128, iterations = 8, ls_iterations = 8 }
+# applied to the MuJoCo-Warp model after construction: solref [timeconst, dampratio], solimp [dmin, dmax, width, mid, power]
+model = { rigid_gap = 0.001, eq_solref = [0.001, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], geom_solref = [0.001, 1.0], geom_solimp = [0.995, 0.995, 0.001, 0.5, 2.0] }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+# Steel, from the Steel re-run of the legged-terrain study (merge 238434e2 / main f7ba37a7, the pin's parent): the
+# study's Steel pick with the direct closure solve's contact refinement off (skild-ai/newton#135 made it 1 by
+# default: 12-16 % slower here, no tier gain).
+# 2 substeps (10 ms), collide every substep, gap 0.5 mm, 1 iteration, Baumgarte 1.0, drive_stiffness_theta 0
+# (explicit drives), parallel_tree, 128 rows per articulation; kernel overrides: the six BALL loops solved by a
+# sparse direct factor with the contacts eliminated against it (8 sweeps, dense blocks up to 64 DOFs, row
+# regularization 1e-4, no refinement) and the articulated-body mass solve; 48 contacts and 1,024 triangle pairs per
+# world. update_mass_matrix_interval 1 (not tuned).
+# Tier H at every ladder point 1-327,680 worlds: 1.481 / 4.013 / 25.13 ms per frame at 1 / 1,024 / 16,384 worlds,
+# peak 652.0k world-frames/s at 16,384 (flat to 327,680: 629k); GPU OOM at 393,216. Tightest metric: drop / push
+# pelvis position 2.65 mm of 3 mm (the 10 ms landing step).
+[steel]
+status = "works"
+sim = { fps = 50, substeps = 2, collide_every = 1 }
+# Newton CollisionPipeline: model.rigid_contact_max = 48 x worlds; triangle pairs exactly 1,024 x worlds
+collision = { rigid_contact_max_per_world = 48, max_triangle_pairs_per_world = 1024 }
+solver = { iterations = 1, parallel_tree = true, drive_stiffness_theta = 0.0, baumgarte = 1.0, articulation_constraint_max = 128, update_mass_matrix_interval = 1, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", mass_solve = "articulated_body", closure_direct_contact_sweeps = 8, closure_direct_dense_max_dofs = 64, closure_direct_eps = 0.0001, closure_direct_contact_refinements = 0 } }
+model = { rigid_gap = 0.0005 }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+
+# Kamino, from the Kamino re-tune of the legged-terrain study (skild-ai/newton a43b52fbf = the shelf pin),
+# replacing the study's earlier Kamino pick: SCC with sparse dynamics, 3 substeps (6.7 ms; was 4), collide
+# every substep (Newton contacts, Kamino's own detector off), gap 1 mm, 24 alternating iterations of 1 PGS sweep (was
+# 12 x 2), Baumgarte alpha 0.2 and contact gamma 0.5 (was 0.2: at 3 substeps the 20 mm drop landing penetrated
+# 1.0-1.2 mm; gamma 0.8-1.0 loses the squat pelvis tracking), 48 contacts per world.
+# Tier H at every ladder point 1-49,152 worlds (3 rounds each): 3.16 / 13.99 / 139.6 ms per frame at 1 / 1,024 /
+# 16,384 worlds (old preset re-timed: 4.24 / 19.63 / 187.8), peak 119.7k world-frames/s at 49,152 (+34 %); at 65,536
+# worlds the sparse SCC projection overflows its int32 index range (a size limit, 87.5 GB at 49,152, not OOM).
+# Tightest margins: drop joint angle 0.498 deg of 0.5 (1,024 and 32,768 worlds), squat pelvis position 2.72 mm of 3 mm
+# (64 worlds).
+[kamino]
+status = "works"
+sim = { fps = 50, substeps = 3, collide_every = 1 }
+# Newton CollisionPipeline: model.rigid_contact_max = 48 x worlds; triangle pairs max(1,000,000, 1,536 x worlds)
+collision = { rigid_contact_max_per_world = 48, max_triangle_pairs_per_world = 1536, max_triangle_pairs_min = 1000000 }
+solver = { dynamics_solver = "scc", sparse_dynamics = true, constraints = { alpha = 0.2, gamma = 0.5 }, scc = { max_alternating_iterations = 24, inequality_sweeps_per_iteration = 1 } }
+model = { rigid_gap = 0.001 }
+checked = "2026-12-15, newton a43b52fbf, Quadro RTX 6000"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

@@ -1,0 +1,94 @@
+example = "loop_suspension"
+source = "loop_suspension/example.py (looped-linkage gallery suspension card; the driven-machines study's suspension scene)"
+default = "steel"
+
+[check]
+# Arguments `python -m shelf check` passes in test mode: the whole 4 s drive over the bump strip (120 frames/s).
+args = ["--num-frames", "480"]
+
+[gallery]
+short = "A double-wishbone front axle steers while it rolls over a strip of bumps; six ball joints close its loops."
+title = "Double-wishbone suspension"
+frame = 240
+
+# Every table: contact detection gap 10 mm on every shape (model.rigid_gap), Newton's collision pipeline before every
+# solver step (sim.collide_every = 1) and 16 rigid contacts per world (collision.rigid_contact_max_per_world; 4 are
+# used). Tier H of the driven-machines study (suspension scene), over the 4 s drive in world 0, nine spread
+# worlds and the last, against the float64 MuJoCo C reference: closure gap <= 0.1 mm, wheel centres <= 1 mm, camber
+# and toe <= 0.05 deg, tyre penetration p99 <= 1 mm; test_final checks the same bounds.
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+[mujoco]
+# MuJoCo Warp, from the MJWarp re-tune (2026-12-15, newton a43b52fbf, mujoco-warp 4.1.0, RTX PRO 6000): the
+# study's discrete 4-substep preset plus a sparse Jacobian, njmax 32, 3 line-search
+# iterations and tolerance 1e-4. DISCRETE integrator (implicitfast blows up below 8-16 substeps with stiff
+# equalities), 4 substeps; the 6 BALL closures are CONNECT equalities with solref 1 ms and solimp 0.99-0.999
+# (MuJoCo's default 0.02 s leaves 37 mm gaps); contact solref time constant 1 substep (2.08 ms) with REFSAFE disabled
+# (at 2 dt the tyres sink 0.6-0.75 mm); pyramidal cone on Newton's contacts (elliptic misses toe: 0.067-0.098 deg).
+# jacobian = "sparse" is the one real speed lever (+15 % at 16,384-65,536 worlds); 2 substeps miss wheel (2-3 mm).
+# Holds tier H at every point of its ladder (worst: gap 0.013 mm, wheel 0.870 mm, camber 0.017 deg, toe 0.0456 deg
+# (9 % headroom), penetration p99 0.486 mm); 1.55 / 1.99 / 5.90 ms per frame at 1 / 1,024 / 16,384 worlds, peak 2.78 M
+# world-frames/s (16,384-65,536 worlds), fits 1,572,864 worlds, GPU OOM at 2,097,152.
+sim = { fps = 120, substeps = 4, collide_every = 1 }
+collision = { rigid_contact_max_per_world = 16 }
+solver = { integrator = "discrete", cone = "pyramidal", jacobian = "sparse", use_mujoco_contacts = false, use_mujoco_cpu = false, nconmax = 16, njmax = 32, ls_iterations = 3, tolerance = 1e-4 }
+# eq_solref / eq_solimp: every CONNECT equality; geom_solref: every geom's contact solref (1 substep dt = 1/480 s, the
+# study's value); disableflags: MuJoCo Warp option flags turned off. Applied to the MuJoCo Warp model after it is built.
+model = { rigid_gap = 0.01, eq_solref = [0.001, 1.0], eq_solimp = [0.99, 0.999, 0.001, 0.5, 2.0], geom_solref = [0.0020833333333333333, 1.0], disableflags = ["REFSAFE"] }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+# From the Steel re-run on a merge of newton main 95de5367f + skild-ai/newton#136-139 (every setting below exists
+# at a43b52fbf). The loop closures and the tyre contacts are solved directly: the closure rows by a sparse
+# factorization (closure_direct_factor; the dense per-world kernel is picked by itself at 28 DOF), the contact rows
+# eliminated into it (closure_direct_contacts = "elim") and swept twice (closure_direct_contact_sweeps; 1 sweep misses
+# toe, 0.050 deg), with the articulated-body mass solve. closure_direct_contact_refinements = 0: the default 1 costs
+# 3-4 % per frame and 17 % memory here and moves only the closure gap (0.043 -> 0.028 mm), not the binding metrics.
+# 2 substeps x 1 iteration (1 substep misses toe: 0.058-0.063 deg whatever the sweeps, refinements or baumgarte),
+# baumgarte 1.0 (0.5: gap 0.086 mm), parallel_tree (ties at 16,384 worlds, 15-37 % faster from 65,536). Serial PGS
+# needs 12 substeps x 16 iterations for tier H (15x slower at 16,384 worlds).
+# Holds tier H at every point of its ladder (worst: gap 0.043 mm, wheel 0.239 mm, camber 0.007 deg, toe 0.035 deg,
+# penetration p99 0.011 mm); 0.641 / 0.920 / 3.04 ms per frame at 1 / 1,024 / 16,384 worlds, peak 5.68 M
+# world-frames/s (524,288 worlds), fits 786,432 worlds, GPU OOM at 1,048,576 (RTX PRO 6000, 2026-12-14).
+sim = { fps = 120, substeps = 2, collide_every = 1 }
+collision = { rigid_contact_max_per_world = 16 }
+solver = { iterations = 1, baumgarte = 1.0, parallel_tree = true, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", closure_direct_contact_sweeps = 2, closure_direct_contact_refinements = 0, mass_solve = "articulated_body" } }
+model = { rigid_gap = 0.01 }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+
+[kamino]
+# From the driven-machines study (newton main ef410d6e9, RTX PRO 6000, 2026-12-10): the LOX
+# dynamics solver at 3 substeps, defaults otherwise, on the example's Newton contacts (the study's
+# use_collision_detector = false; at a43b52fbf Kamino runs no collision of its own unless it is given a pipeline).
+# LOX at 2 substeps misses toe (0.052 deg); SCC at 2 substeps holds tier H with toe 0.049 deg and is 3 % slower at
+# 16,384 worlds. Holds tier H at every point of its ladder (worst: gap 0.022 mm, wheel 0.158 mm, camber 0.001 deg,
+# toe 0.038 deg, penetration p99 0.010 mm); 3.56 / 5.67 / 52.9 ms per frame at 1 / 1,024 / 16,384 worlds, peak 0.34 M
+# world-frames/s (393,216 worlds), GPU OOM at 524,288.
+sim = { fps = 120, substeps = 3, collide_every = 1 }
+collision = { rigid_contact_max_per_world = 16 }
+solver = { dynamics_solver = "lox" }
+model = { rigid_gap = 0.01 }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

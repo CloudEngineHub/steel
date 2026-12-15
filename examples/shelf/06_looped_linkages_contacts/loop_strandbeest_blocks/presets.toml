@@ -1,0 +1,89 @@
+example = "loop_strandbeest_blocks"
+source = "Strandbeest heavy-block scene of the Jansen-walkers-under-impacts study and its Steel speed study on skild-ai/newton main; the shelf's own scene"
+default = "steel"
+
+[check]
+# One 30 s run of 16 worlds, light slabs (the variant the study's ladders ran; --variant dense for the heavy one).
+args = ["--world-count", "16", "--num-frames", "1800"]
+
+[gallery]
+short = "Jansen's eight-legged walker pushes on through a 30 s barrage of heavy slabs that pile up around it."
+title = "Strandbeest under heavy blocks"
+frame = 600
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+# Flagged: no MuJoCo Warp setting holds tier H on this scene (heavy-block study, skild-ai/newton main ef410d6e9).
+# Every pyramidal-cone setting fails the jam test (a slab creeps 0.3-7.5 mm under 0.95 mu N and breaks away 2-16 %
+# early); passing it needs the elliptic cone with impratio 10, and with that the heavy slabs pop. This is the closest:
+# euler, elliptic, impratio 10, 50 Newton / 25 line-search iterations at tolerance 1e-10 / 1e-6, 16 substeps;
+# loop-closure CONNECT equalities solref 0.1 ms, solimp 0.9999; contacts solref 0.1 ms (clamped to 2 dt), solimp 0.99;
+# Newton's contacts (explicit broad phase, 1,024 per world), nconmax 256, njmax 1,200.
+# Tier H on light 1-4,096 worlds and dense 1 / 1,024; misses the energy-jump tier at 16,384 (light 23.0 J against
+# 21.3 J; dense non-finite worlds) and overflows at 65,536. 20.18 / 101.72 / 687.22 ms per frame at 1 / 1,024 /
+# 16,384 worlds, 25,470 world-frames/s at 65,536 (98,304: GPU out of memory; RTX PRO 6000 Blackwell, warp 1.20).
+[mujoco]
+status = "works"
+sim = { fps = 60, substeps = 16 }
+collision = { broad_phase = "explicit", rigid_contact_max_per_world = 1024 }
+solver = { use_mujoco_cpu = false, use_mujoco_contacts = false, integrator = "euler", cone = "elliptic", impratio = 10.0, iterations = 50, ls_iterations = 25, tolerance = 1e-10, ls_tolerance = 1e-6, njmax = 1200, nconmax = 256 }
+model = { eq_solref = [1e-4, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], geom_solref = [1e-4, 1.0], geom_solimp = [0.99, 0.99, 0.001, 0.5, 2.0] }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+# The Steel speed study on this row (skild-ai/newton main f7ba37a7f = a43b52fbf without skild-ai/newton#141, which
+# adds nothing here). The loops are solved
+# directly (closure_direct_factor = "sparse", eps 1e-5) and the contact rows are swept around that factor
+# (closure_direct_contacts = "sweep", 24 sweeps, with Nesterov momentum and contact warm start; the pipeline matches
+# each contact to the last step's, contact_matching "latest"), so every slab is a plain free body. Every shape's
+# detection gap is 3 mm (shape_gap) and the pipeline adds speculative contacts for closing speeds up to
+# speculative_contact_gap_max = 4 cm per step, so a falling slab is caught without a wide gap's idle rows. 7
+# substeps, one iteration, baumgarte 1.0, articulated-body mass solve, parallel_tree, point friction
+# (friction_anchor_beta = 0), implicit crank drive (drive_stiffness_theta = 1). Depenetration is capped at 1 m/s on
+# every body (the heavy-block study's fix) and free-body angular damping is off. 640 rows per world.
+# Tier H at every light ladder point 1-32,768 worlds (3 rounds each; 65,536: GPU out of memory): 27.43 / 59.48 /
+# 451.36 ms per frame at 1 / 1,024 / 16,384 worlds, peak 36,511 world-frames/s at 32,768 (RTX PRO 6000 Blackwell,
+# warp 1.20); the study's earlier pick (elim contacts, 32 Nesterov sweeps, 6 substeps) took 56.7 / 167.2 / 1,791.8 ms.
+# Flagged, chosen as the fastest: in the world-set checks (other jitter offsets) 0 of 19 light and 2 of 11 dense runs
+# miss tier H in one world each, a closure-gap spike (0.19 mm for one frame) or an energy jump at a heavy slab's
+# landing. No preset on main holds every dense world set.
+# Shelf port at the pin (warp 1.19, RTX PRO 6000, 2026-12-15): 60.3 ms per frame at 1,024 worlds; worst closure gap
+# 0.024 mm at 1 world, but 0.106 mm (light) and 0.254 mm (dense) at 1,024 worlds in one landing each, the same flag.
+[steel]
+status = "works"
+sim = { fps = 60, substeps = 7 }
+collision = { broad_phase = "explicit", rigid_contact_max_per_world = 1024, shape_gap = 0.003, speculative_contact_gap_max = 0.04, contact_matching = "latest", contact_matching_sort = "keys" }
+model = { rigid_body_max_depenetration_velocity = 1.0, rigid_body_angular_damping = 0.0 }
+solver = { iterations = 1, update_mass_matrix_interval = 1, articulation_constraint_max = 640, baumgarte = 1.0, drive_stiffness_theta = 1.0, friction_anchor_beta = 0.0, parallel_tree = true, nesterov_momentum = true, contact_warmstart = true, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "sweep", closure_direct_contact_sweeps = 24, closure_direct_eps = 1e-5, mass_solve = "articulated_body" } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+# The study's Kamino pick (skild-ai/newton main ef410d6e9): LOX, Kamino's primal backend, 24
+# substeps, rotation_correction "continuous" (the crank turns past 2 pi), Newton's contacts (explicit broad phase,
+# 1,024 per world). SCC goes non-finite before the first slab lands and PADMM opens the loops; LOX at 16 substeps
+# misses the light closure gap (0.102 mm) and is unstable at 64-96. Passes the jam test (Coulomb-exact).
+# Tier H at every light ladder point 1-32,768 worlds and dense 1 / 1,024 / 16,384 (65,536: GPU out of memory):
+# 85.09 / 309.59 / 3,987.93 ms per frame at 1 / 1,024 / 16,384 worlds, peak 4,153 world-frames/s at 32,768.
+[kamino]
+status = "works"
+sim = { fps = 60, substeps = 24 }
+collision = { broad_phase = "explicit", rigid_contact_max_per_world = 1024 }
+solver = { dynamics_solver = "lox", rotation_correction = "continuous" }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

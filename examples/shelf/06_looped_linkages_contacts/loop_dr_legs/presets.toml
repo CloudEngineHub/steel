@@ -38,7 +38,7 @@ model = { shape_margin = 1e-6 }
 # falls through the ground. Joint limits are enforced as in Kamino; joint_limit_activation_gap = 0.1 rad adds a
 # limit row only near its limit, which cuts 40% of the step time and leaves the motion unchanged.
 solver = { solve_mode = "matrix_free", iterations = 32, articulated_contact_response = "immediate", enable_joint_limits = true, joint_limit_activation_gap = 0.1, articulation_constraint_max = 128 }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 
 [kamino]
 status = "works"
@@ -47,7 +47,7 @@ sim = { fps = 50, substeps = 2 }
 # shape_margin: contact margin of the robot and ground shapes.
 model = { shape_margin = 1e-6 }
 solver = { dynamics_solver = "padmm", sparse_dynamics = false, sparse_jacobian = false, use_fk_solver = true, dynamics = { linear_solver_type = "LLTB", linear_solver_kwargs = {} }, constraints = { delta = 1e-3 }, padmm = { max_iterations = 200, primal_tolerance = 1e-4, dual_tolerance = 1e-4, use_graph_conditionals = true } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 
 # The original's DVI mode (--dynamics-solver dvi): 12 substeps, a wider contact margin, sparse DVI.
 # integrator = "moreau" matches the original; SolverKamino then runs its own collision pipeline.
@@ -57,7 +57,75 @@ status = "works"
 sim = { fps = 50, substeps = 12 }
 model = { shape_margin = 5.0e-4 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, use_fk_solver = false, integrator = "moreau", dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, constraints = { delta = 1e-3, alpha = 0.1, beta = 0.011, gamma = 0.015 }, padmm = { max_iterations = 200, primal_tolerance = 1e-4, dual_tolerance = 1e-4, use_graph_conditionals = true }, dvi = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true }, tolerance = 1e-4, regularization = 1e-5, max_alternating_iterations = 4, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1, contact_warmstart_method = "key_and_position_with_tangential_net_force", unilateral_solver = "pgs" } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+
+# ---------------------------------------------------------------------------------------------------------------
+# The terrain scenes (--scene drop|push|walk): the legs on seeded rough terrain, from the Steel legged-scaling study
+# (its Disney Research legs row). Actuator for every solver: the clip's 12 driven hinges at ke 150,
+# kd 1, effort 100, plus a 0.011 kg m^2 servo armature on them; friction 0.55 and margin 1e-6 on every shape; collision
+# every substep. The check runs drop, push and walk back to back on 64 worlds (sampled worlds 0, 8, ..., 56, 63 = the
+# reference's terrain variants) and holds the row's tier H: closure gap 0.1 mm, sole penetration 1 mm peak / 0.5 mm
+# p99, drop and push tracking against the stiff Steel reference (reference_terrain.npz), no fall in drop and push.
+# collision: rigid_contact_max = rigid_contact_max_per_world x W (measured peak <= 32 per world on flat ground);
+# max_triangle_pairs = max(100_000, max_triangle_pairs_per_world x W) (1 cm grid: peak ~1,600 per world at 1,024).
+# Tier-H results below: study ladders 1 to 36,864 worlds (3 rounds per point; RTX PRO 6000, warp 1.20.0); every solver
+# stops at 65,536 worlds on the same model-build size limit (heightfield elevations), not on memory.
+
+# Steel, from the Steel re-run of the legged-scaling study on merge 238434e2 = newton main 95de5367f +
+# skild-ai/newton#136-139, all in this pin. The loop closures go through a sparse direct factor
+# (closure_direct_factor "sparse"), with the contact rows eliminated against it (closure_direct_contacts "elim",
+# 8 contact sweeps, eps 1e-4) and an articulated-body mass solve; one PGS iteration, parallel_tree, baumgarte 1,
+# drive_stiffness_theta 0 (theta 1 falls 4-6 % of walks against the references' 11 %), 4 substeps (5 ms), contact gap 2
+# mm. Holds tier H at every ladder point in 30 of 30 runs; walking falls pooled 11.66 % against the reference's 11.32 %
+# (limit +1 pt). Peak 174k world-frames/s at 32,768 worlds (4.05 / 12.80 / 118.1 ms per frame at 1 / 1,024 / 16,384);
+# last fit 36,864. Every 3-substep variant shows rare single-frame touchdown penetration spikes above 1 mm (3 of 30
+# runs).
+[steel_terrain]
+kind = "steel"
+check = { args = ["--scene", "drop,push,walk", "--world-count", "64", "--num-frames", "1420"] }
+sim = { fps = 50, substeps = 4 }
+collision = { rigid_contact_max_per_world = 64, max_triangle_pairs_per_world = 2048 }
+# the study zeroes Steel's default 0.05 1/s angular damping of the floating pelvis
+model = { rigid_gap = 0.002, shape_margin = 1e-6, rigid_body_angular_damping = 0.0 }
+solver = { iterations = 1, parallel_tree = true, baumgarte = 1.0, drive_stiffness_theta = 0.0, articulation_constraint_max = 256, update_mass_matrix_interval = 1, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", mass_solve = "articulated_body", closure_direct_dense_max_dofs = 64, closure_direct_contact_sweeps = 8, closure_direct_eps = 1e-4 } }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+
+# MuJoCo-Warp, from the MJWarp re-tune of the legged-scaling study (newton main a43b52fbf = this pin, mujoco-warp
+# 4.1.0). Each REVOLUTE loop joint is two CONNECT equalities 5 cm either side along the hinge
+# (Newton's converter). Discrete integrator (holds the loops far better than implicitfast: closure 0.04-0.06 mm vs
+# 0.09-0.10), pyramidal cone, 7 substeps (2.86 ms), default iterations, contact gap 1 mm. Contact solref is DIRECT:
+# negative values are stiffness and damping, [-1.111e5, -667] (time constant 3 ms, below the 2 dt refsafe clamp a
+# positive solref would get); loop equality solref 2 dt [0.005714, 1] with solimp 0.9999; contact solimp
+# 0.99/0.995. Holds tier H at every ladder point (3 rounds each); walking falls 2-2.4 pts below the reference. Peak
+# 122k world-frames/s at 32,768 worlds (4.05 / 16.68 / 165.9 ms per frame at 1 / 1,024 / 16,384); last fit 36,864,
+# 49,152 fails at model build (heightfield size limit).
+[mujoco_terrain]
+kind = "mujoco"
+check = { args = ["--scene", "drop,push,walk", "--world-count", "64", "--num-frames", "1420"] }
+sim = { fps = 50, substeps = 7 }
+collision = { rigid_contact_max_per_world = 64, max_triangle_pairs_per_world = 2048 }
+# eq_* / geom_*: written into mjw_model and mj_model after construction (the converter has no per-preset input)
+model = { rigid_gap = 0.001, shape_margin = 1e-6, eq_solref = [0.005714286, 1.0], eq_solimp = [0.9999, 0.9999, 0.001], geom_solref = [-111100.0, -667.0], geom_solimp = [0.99, 0.995, 0.001] }
+solver = { use_mujoco_contacts = false, integrator = "discrete", cone = "pyramidal" }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+
+# Kamino, from the legged-scaling study (newton main ef410d6e9). Kamino's native maximal-coordinate scene
+# (36 hinges as constraints, no articulation) with the example's sparse-DVI solver settings ("scc", the original's
+# --dynamics-solver dvi) except constraints.alpha 1.0 (0.1 in the example), 6 substeps (3.33 ms), Newton pipeline
+# contacts (use_collision_detector off), contact gap 10 mm. FLAG: misses tier H in 1 of 30 final runs: push pelvis
+# position 38.3 mm against the 37.6 mm limit (1,024 worlds, round 1; 29-35 mm in the other rounds). Peak 57.8k
+# world-frames/s at 16,384 worlds (5.42 / 27.26 / 283.6 ms per frame at 1 / 1,024 / 16,384); last fit 36,864.
+[kamino_terrain]
+kind = "kamino"
+check = { args = ["--scene", "drop,push,walk", "--world-count", "64", "--num-frames", "1420"] }
+sim = { fps = 50, substeps = 6 }
+collision = { rigid_contact_max_per_world = 64, max_triangle_pairs_per_world = 2048 }
+model = { rigid_gap = 0.01, shape_margin = 1e-6 }
+solver = { dynamics_solver = "scc", sparse_dynamics = true, sparse_jacobian = true, use_fk_solver = false, constraints = { alpha = 1.0, beta = 0.011, gamma = 0.015, delta = 1e-3 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true }, tolerance = 1e-4, regularization = 1e-5, max_alternating_iterations = 4, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1, contact_warmstart_method = "key_and_position_with_tangential_net_force", unilateral_solver = "pgs" } }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 
 [implicit_mpm]
 status = "untested"

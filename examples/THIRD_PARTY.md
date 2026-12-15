@@ -8,9 +8,10 @@ The exact files, source revisions, notices and content hashes are recorded in
 ## What the package contains
 
 Project source code and original project documentation artwork are Apache-2.0.
-The package also contains exported robot model data under BSD-3-Clause and a
+The package also contains exported robot model data under BSD-3-Clause, two MuJoCo
+Menagerie models (Robotiq 2F-85 under BSD-2-Clause, IIT SoftFoot under BSD-3-Clause, below) and a
 tactile sensor port with its background image under MIT (HydroShear, below), so the
-wheel and sdist declare **`Apache-2.0 AND BSD-3-Clause AND MIT`**. These are the terms of
+wheel and sdist declare **`Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT`**. These are the terms of
 distinct components, not a choice of license for every file.
 
 Both distributions include all 11 tracked `scene.json` / `scene.bin` pairs and
@@ -57,6 +58,27 @@ NOTICE. It provides Apache-2.0 code terms and, under *Bundled models*, the
 UR10e, UR5e and Kinova Gen3 notices used above. It lists the Franka model under Apache-2.0; the
 appended BSD/Willow Garage terms are supplemented above.
 
+## MuJoCo Menagerie models in the looped-linkage contact examples
+
+| Bundled files | Example | Terms | Source |
+| --- | --- | --- | --- |
+| `2f85.xml` and its 8 meshes in `assets/` (Robotiq 2F-85), unmodified | `loop_robotiq_curl` | [BSD-2-Clause, Copyright (c) 2013, ROS-Industrial](licenses/Robotiq-2F85-BSD-2-Clause.txt) | [mujoco_menagerie `da76818e` robotiq_2f85](https://github.com/google-deepmind/mujoco_menagerie/tree/da76818e269b82289eba39808e2fb91d679d6994/robotiq_2f85) |
+| `softfoot.xml` (IIT SoftFoot), unmodified; its meshes are not bundled | `loop_iit_softfoot` | [BSD-3-Clause, Copyright (c) 2024, Istituto Italiano di Tecnologia](licenses/IIT-SoftFoot-BSD-3-Clause.txt) | [mujoco_menagerie `78ff4530` iit_softfoot](https://github.com/google-deepmind/mujoco_menagerie/tree/78ff4530713028c0571bd97d3c77c5b455a8ab59/iit_softfoot) |
+
+Each example folder keeps the upstream `LICENSE` next to the model, and its README.md lists what the example
+changes at load time (pose, collision approximation, loop closures as loop joints, per-solver workarounds; the
+SoftFoot's virtual rolling-joint bodies). The `reference.json` next to each example is project-generated
+Apache-2.0 data (a float64 reference of the scene, not model geometry); `make_reference.py` next to it writes it.
+
+## Bundled MuJoCo Menagerie Agility Cassie model
+
+| Bundled files | Example | Terms | Source |
+| --- | --- | --- | --- |
+| `cassie.xml` and `cassie.json` (derived from `agility_cassie/cassie.xml`), `LICENSE` | `loop_cassie` | [MIT, Copyright (c) 2022 Agility Robotics](licenses/MuJoCo-Menagerie-agility_cassie-MIT.txt) | [mujoco_menagerie `bf756430` agility_cassie](https://github.com/google-deepmind/mujoco_menagerie/tree/bf756430b615819654b640f321c71ba5c3ebeef8/agility_cassie) |
+
+The example's README.md lists what the derived files change from the Menagerie model; no meshes are bundled.
+Its `reference.npz`, `squat_targets.npz` and `terrain_seeds.json` are project-generated Apache-2.0 data.
+
 ## HydroShear tactile model and GelSight Mini background image (MIT)
 
 `common/tactile.py` ports the marker model of
@@ -102,10 +124,35 @@ and both distributions against those hashes.
 
 Newton-derived examples keep their original copyright headers, and “Modified
 for Steel Shelf” marks the later adaptation. The ports, the shelf's own
-examples (`loop_delta_robot`, `loop_hoberman_sphere`, `loop_parallel_gripper`
-and the six `mjorg_*` scenes) and the shared `common/`, `scripts/` and `tests/`
+examples (`loop_delta_robot`, `loop_hoberman_flower`, `loop_hoberman_sphere`, `loop_parallel_gripper`,
+`articulation_cable187`, `articulation_tree134` and the six `mjorg_*` scenes) and the shared `common/`, `scripts/` and `tests/`
 code were written by Skild AI and carry `Copyright (c) 2026 Skild AI and the Steel contributors` headers.
 The MuJoCo model files in the `mjorg_*` scenes keep their own notices.
+
+## Bundled robot models of the looped-linkage examples
+
+| Bundled files | Example | Upstream | Required notice |
+| --- | --- | --- | --- |
+| `tb_scene.xml` (derived), `tb_home.json` (derived), `LICENSE.toddlerbot` | loop_toddlerbot_neck | [MuJoCo Menagerie `toddlerbot_2xc` at `bf75643`](https://github.com/google-deepmind/mujoco_menagerie/tree/bf756430b615819654b640f321c71ba5c3ebeef8/toddlerbot_2xc) | [MIT, Copyright (c) 2023 Haochen Shi](licenses/ToddlerBot-MIT.txt) |
+| `h2_sim.xml` (derived), `h2_visual_meshes.npz` (decimated meshes), `h2_setup.json`, `LICENSE` | loop_unitree_h2 | [unitreerobotics/unitree_ros at `de7f712`](https://github.com/unitreerobotics/unitree_ros/tree/de7f712acbe0b9dde77ca4e1c35183396c2a9b82/robots/h2_description) `H2_loop.xml` | [BSD-3-Clause, Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics")](licenses/Unitree-H2-BSD-3-Clause.txt) |
+
+`tb_scene.xml` is `toddlerbot_2xc.xml` with the geometry, meshes, actuators, tendons, keyframes and waist joints
+removed and the torso fixed (a comment at its top says so); `tb_home.json` is that file's home keyframe.
+No meshes are bundled. `additional_bundled_assets` in the inventory lists the files and their hashes.
+
+`loop_limx_luna` bundles a simulation model derived from the LimX Dynamics Luna (HU_L04) looped MJCF of
+[limxdynamics/luna-description](https://github.com/limxdynamics/luna-description/tree/e49a9a800409411a956cee4afbed82346061e7cf)
+(Apache-2.0, Copyright 2025 LimX Dynamics Technology Co., Ltd.; complete notice and licence:
+[licenses/LimX-luna-description-Apache-2.0.txt](licenses/LimX-luna-description-Apache-2.0.txt), also `LICENSE` and
+`NOTICE` next to the model). Its README lists every change from the vendor file; no vendor meshes are bundled. The
+example's stances, targets, terrain seeds and reference trajectories are project-generated Apache-2.0 data from the
+study harness described in its README.
+
+`loop_lerobot_legs` bundles `lerobot_legs.xml`, a looped-leg simulation model derived from
+[huggingface/lerobot-humanoid-model](https://github.com/huggingface/lerobot-humanoid-model) at `398fafc3`
+(`models/bipedal_plateform_no_arms/mjcf`), Apache-2.0 ([full notice](licenses/lerobot-humanoid-model-Apache-2.0.txt);
+the example folder's `LICENSE` is the same text). The per-example README lists every modification. Its
+`reference.npz` and `terrain_seeds.json` are project-generated Apache-2.0 data.
 
 ## Models and policies downloaded at runtime
 
@@ -208,6 +255,14 @@ source blob and license hash are recorded in the inventory. Other installed
 Warp versions retain their supplied notices. None of these dependency assets
 is copied into Steel Shelf's wheel or sdist.
 
+`loop_hoberman_flower` builds its Hoberman sphere at run time with
+`newton.examples.kamino.utils.hoberman.generate_sphere` from the pinned Newton
+dependency (Apache-2.0, The Newton Developers) and mounts and drives it as
+Newton's `example_kamino_earworm_flowers` does; the six-second breath a(t) and its
+resolution adapter in its `example.py` follow that example and are covered by the
+Newton notice in [NOTICE](NOTICE). No Newton file is copied. Its
+`reference_breath.npz` is generated by the `ground_truth.py` next to it.
+
 ## Documentation artwork
 
 These are project-created charts and rendered example recordings, not imported
@@ -269,7 +324,8 @@ The six `mjorg_*` examples retain MuJoCo XML/model assets under Apache-2.0,
 including the card mesh and textures for the house of cards. Their per-example
 README files describe the source and transformations, and their LICENSE files are
 included in both distributions. Original linkage reference JSON/NPZ trajectories
-are project-generated Apache-2.0 data; their generating scripts are retained.
+are project-generated Apache-2.0 data. Their generating scripts are retained next to the example where
+present; the others are frozen study outputs or Steel self-references, described in each example's header or README.
 The GelSight Mini background image under `common/data/gs_mini/` is MIT data from HydroShear (above).
 The grip policy weights of `tactile_gear_grasp` (`grip_policy.npz`) are project-trained Apache-2.0 data;
 `grip_policy.md` next to them describes how they were trained.

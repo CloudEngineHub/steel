@@ -6,8 +6,11 @@
 # Example Robot DR Legs
 #
 # Shows how to simulate DR Legs with multiple worlds using SolverKamino.
+# --scene drop|push|walk (or a comma-separated sequence) puts the legs on
+# seeded rough terrain instead (dr_legs_terrain.py, README.md).
 #
 # Command: python -m shelf run loop_dr_legs --world-count 16
+#          python -m shelf run loop_dr_legs --solver steel_terrain --scene walk --world-count 64
 #
 ###########################################################################
 
@@ -17,6 +20,27 @@ import warp as wp
 import newton
 import newton.examples
 from common import presets
+
+TERRAIN_SCENES = ("drop", "push", "walk")
+
+
+def _download_asset():
+    """The DR Legs asset folder (the one runtime download of this example)."""
+    # Pinned to an older revision: the current one is better for RL but tips over
+    # differently in simulation, which the DVI contact regressions detect. Drop the
+    # ref once that is understood.
+    return newton.utils.download_asset("disneyresearch", ref="261cd1f429619d8ef4f546bd788ab9dea906b5e1")
+
+
+def _scene_list(text: str) -> list[str]:
+    """The terrain scenes of ``--scene`` in run order; empty for the flat-ground scene."""
+    if text == "flat":
+        return []
+    scenes = [s.strip() for s in text.split(",") if s.strip()]
+    unknown = [s for s in scenes if s not in TERRAIN_SCENES]
+    if not scenes or unknown:
+        raise ValueError(f"--scene takes 'flat' or a comma-separated list of {TERRAIN_SCENES}, got {text!r}")
+    return scenes
 
 
 def _articulated_stage(asset_file: str):
@@ -60,6 +84,13 @@ def _articulated_stage(asset_file: str):
 class Example:
     def __init__(self, viewer: newton.viewer.ViewerBase, args=None):
         self.preset = presets.load(__file__)
+        self.scenes = _scene_list(getattr(args, "scene", "flat") if args else "flat")
+        self.terrain = bool(self.scenes)
+        if self.terrain:
+            self._init_terrain(viewer, args)
+            return
+        if self.preset.kind == "mujoco":
+            raise ValueError("the flat-ground scene has no MuJoCo code path; use --scene drop|push|walk")
         # Set simulation run-time configurations
         self.fps = self.preset.fps
         self.frame_dt = 1.0 / self.fps
@@ -88,10 +119,7 @@ class Example:
         if self.animated:
             robot_builder.default_shape_cfg.mu = 0.1
         # Load the DR Legs USD and add it to the builder.
-        # Pinned to an older revision: the current one is better for RL but tips over
-        # differently in simulation, which the DVI contact regressions detect. Drop the
-        # ref once that is understood.
-        asset_path = newton.utils.download_asset("disneyresearch", ref="261cd1f429619d8ef4f546bd788ab9dea906b5e1")
+        asset_path = _download_asset()
         asset_file = str(asset_path / "dr_legs" / "usd" / "dr_legs_with_meshes_and_boxes.usda")
         robot_builder.add_usd(
             asset_file if self.kamino else _articulated_stage(asset_file),
@@ -210,6 +238,9 @@ class Example:
 
     def build_solver(self):
         """Build the solver and everything bound to its instance; the tuner calls this again to swap it."""
+        if self.terrain:
+            self._build_terrain_solver()
+            return
         if self.kamino:
             self.config = self.preset.make_config(self.model)
             # The Moreau-Jean integrator detects contacts at the step midpoint, so it needs an owned pipeline
@@ -241,6 +272,9 @@ class Example:
             self.graph = capture.graph
 
     def simulate(self):
+        if self.terrain:
+            self._simulate_terrain()
+            return
         for substep in range(self.sim_substeps):
             self.state_0.clear_forces()
             if self.animated:
@@ -265,21 +299,38 @@ class Example:
                 self.state_0, self.state_1 = self.state_1, self.state_0
 
     def step(self):
+        if self.terrain and self.scene_frame >= self.scene_frames and self.scene_index + 1 < len(self.scenes):
+            self._finish_scene()
+            self._start_scene(self.scene_index + 1)
+            self.capture()
         if self.graph:
             wp.capture_launch(self.graph)
         else:
             self.simulate()
 
         self.sim_time += self.frame_dt
+        if self.terrain:
+            self.scene_frame += 1
 
     def render(self):
         self.viewer.begin_frame(self.sim_time)
         self.viewer.log_state(self.state_0)
-        self.viewer.log_contacts(self.contacts, self.state_1, observables=self.solver_observables)
+        if self.terrain:
+            self.viewer.log_contacts(self.contacts, self.state_0)
+        else:
+            self.viewer.log_contacts(self.contacts, self.state_1, observables=self.solver_observables)
         self.viewer.end_frame()
+
+    def test_post_step(self):
+        """Terrain scenes: record the metrics of every frame (all worlds on the device, sampled worlds in float64)."""
+        if self.terrain:
+            self._record_frame()
 
     def test_final(self):
         """Verify finite body states and, without the animation, that the robots are standing."""
+        if self.terrain:
+            self._test_final_terrain()
+            return
         assert np.isfinite(self.state_0.body_q.numpy()).all(), "Body poses must remain finite"
         assert np.isfinite(self.state_0.body_qd.numpy()).all(), "Body velocities must remain finite"
         if not self.animated:
@@ -292,6 +343,279 @@ class Example:
                 lambda q, qd: q[2] > 0.25,
                 indices=pelvis_ids,
             )
+
+    # ------------------------------------------------------------------------------------------ terrain scenes
+    def _init_terrain(self, viewer, args):
+        """The legs on seeded rough terrain (the legged-scaling study's DR Legs row; dr_legs_terrain.py, README.md).
+
+        Steel and MuJoCo-Warp take the articulated stage (FREE pelvis, 30 tree hinges, 6 REVOLUTE loop closures),
+        Kamino its native maximal-coordinate scene, from the same USD. Actuator for every solver: the clip's 12 driven
+        hinges with ke 150 N m/rad, the USD's kd 1 N m s/rad and effort limit 100 N m, joint damping 0, and a 0.011
+        kg m^2 servo armature on the driven hinges only. Friction 0.55 and margin 1e-6 m on every shape; the contact gap
+        comes from the preset. World w stands on terrain variant floor(64 w / W); all worlds share the origin and each
+        collides only with its own patch.
+        """
+        import dr_legs_terrain as T  # noqa: PLC0415  (the runner puts the example folder on sys.path)
+
+        self.T = T
+        self.viewer = viewer
+        self.device = wp.get_device()
+        self.fps = self.preset.fps
+        self.frame_dt = 1.0 / self.fps
+        self.sim_substeps = self.preset.substeps
+        self.sim_dt = self.frame_dt / self.sim_substeps
+        self.sim_time = 0.0
+        self.world_count = args.world_count if args else 1
+        self.kamino = self.preset.kind == "kamino"
+        self.mujoco = self.preset.kind == "mujoco"
+        self.testing = bool(getattr(args, "test", False))
+        gap = self.preset.model.need("rigid_gap")
+        margin = self.preset.model.need("shape_margin")
+        W = self.world_count
+
+        registry = newton.solvers.SolverKamino if self.kamino else newton.solvers.SolverSteel
+
+        def new_builder():
+            b = newton.ModelBuilder(up_axis=newton.Axis.Z)
+            registry.register_custom_attributes(b)
+            b.default_shape_cfg.margin = margin
+            # the study sets each shape's gap directly (robot, terrain), as model.rigid_gap means it
+            b.default_shape_cfg.gap = gap
+            return b
+
+        asset_path = _download_asset()
+        asset_file = str(asset_path / "dr_legs" / "usd" / "dr_legs_with_meshes_and_boxes.usda")
+        robot = new_builder()
+        robot.default_shape_cfg.mu = T.MU
+        robot.add_usd(
+            asset_file if self.kamino else _articulated_stage(asset_file),
+            joint_ordering=None if self.kamino else "dfs",
+            floating=None if self.kamino else True,
+            force_show_colliders=True,
+            force_position_velocity_actuation=True,
+            collapse_fixed_joints=False,
+            enable_self_collisions=False,
+            hide_collision_shapes=True,
+        )
+        robot.joint_target_ke = [T.KE if ke > 0.0 else 0.0 for ke in robot.joint_target_ke]
+        free = set()
+        for j, kind in enumerate(robot.joint_type):
+            if kind == newton.JointType.FREE:
+                free.update(range(robot.joint_qd_start[j], robot.joint_qd_start[j] + 6))
+        robot.joint_armature = [
+            0.0 if d in free else (T.ARMATURE_DRIVEN if robot.joint_target_ke[d] > 0 else 0.0)
+            for d in range(robot.joint_dof_count)
+        ]
+        for i in range(robot.shape_count):  # the USD material would override the default friction
+            robot.shape_material_mu[i] = T.MU
+        geo = T.Geo(robot)
+
+        self.variants = [T.variant_of(w, W) for w in range(W)]
+        self.patches = {v: T.patch(v) for v in sorted(set(self.variants))}
+        terrain_cfg = newton.ModelBuilder.ShapeConfig(mu=T.MU, gap=gap, margin=margin)
+        builder = new_builder()
+        templates = {}
+        runs = []
+        for v in self.variants:
+            if runs and runs[-1][0] == v:
+                runs[-1][1] += 1
+            else:
+                runs.append([v, 1])
+        for v, count in runs:
+            if v not in templates:
+                t = new_builder()
+                t.add_builder(robot)
+                p = self.patches[v]
+                hf = newton.Heightfield(data=p["heights"], nrow=p["n"], ncol=p["n"], hx=p["hx"], hy=p["hy"])
+                t.add_shape_heightfield(heightfield=hf, cfg=terrain_cfg, label=f"terrain_{v}")
+                templates[v] = t
+            builder.replicate(templates[v], count)
+        self.model = builder.finalize(skip_validation_joints=self.kamino)
+        self.model.rigid_contact_max = int(self.preset.collision.need("rigid_contact_max_per_world") * W)
+        damping = self.preset.model.get("rigid_body_angular_damping")
+        if damping is not None:
+            self.model.steel.rigid_body_angular_damping.fill_(float(damping))
+
+        # each world's pelvis at its start pose (soles parallel to the terrain under them, 2 cm above it)
+        pose = {v: T.initial_pelvis_pose(geo, self.patches[v]["heights"]) for v in self.patches}
+        self.base = np.array([np.concatenate(pose[v]) for v in self.variants], np.float32)
+        if not self.kamino:
+            joint_q = self.model.joint_q.numpy()
+            q_start = self.model.joint_q_start.numpy()
+            roots = np.flatnonzero(self.model.joint_type.numpy() == int(newton.JointType.FREE))
+            assert len(roots) == W
+            for w, j in enumerate(roots):
+                joint_q[q_start[j] : q_start[j] + 7] = self.base[w]
+            self.model.joint_q.assign(joint_q)
+            newton.eval_fk(self.model, self.model.joint_q, self.model.joint_qd, self.model)
+        self.q0 = self.model.joint_q.numpy().copy()
+
+        self.state_0 = self.model.state()
+        self.state_1 = self.model.state()
+        self.control = self.model.control()
+        self.build_solver()
+
+        from pxr import Usd  # noqa: PLC0415
+
+        stage = Usd.Stage.Open(asset_file)
+        driven = [str(p.GetPath()) for p in stage.Traverse() for s in p.GetAppliedSchemas() if "PhysicsDriveAPI" in s]
+        clip = np.load(str(asset_path / "dr_legs" / "animation" / "dr_legs_animation_100fps.npy"), allow_pickle=True)
+        self.targets = T.Targets(self.model, clip, driven, self.sim_substeps, self.frame_dt, self.device)
+        if self.testing:
+            self.sampled = T.sampled_worlds(W)
+            self.monitor = T.Monitor(self.model, self.variants, self.patches, self.device)
+            self.probe = T.Probe(self.model, self.variants, self.patches, self.sampled)
+            self.reference = T.load_reference()
+            self.results = {}
+
+        self.viewer.set_model(self.model)
+        if W > 1:
+            self.viewer.set_world_offsets((2.6, 2.6, 0.0))  # display only: the worlds share the origin
+        if hasattr(self.viewer, "set_camera"):
+            self.viewer.set_camera(wp.vec3(2.0, 0.0, 0.45), -10.0, -180.0)  # facing the walk (+x)
+
+        self.scene_index = -1
+        self._start_scene(0)
+        self.graph = None
+        self.capture()
+
+    def _build_terrain_solver(self):
+        """The terrain scenes' solver and collision pipeline, as the study's tooling (not included) built them."""
+        W = self.world_count
+        if self.kamino:
+            self.config = self.preset.make_config(self.model)
+            self.config.use_collision_detector = False  # the example's Newton pipeline supplies the contacts
+            self.solver = newton.solvers.SolverKamino(self.model, config=self.config)
+        else:
+            self.solver = self.preset.make_solver(self.model)
+        if self.mujoco:
+            self._apply_mujoco_model_edits()
+        # contact budget: model.rigid_contact_max = per world x W (MuJoCo: the solver's contact capacity, derived from
+        # it); triangle pairs: max(100_000, per world x W), the study's formula
+        kwargs = {"max_triangle_pairs": max(100_000, int(self.preset.collision.need("max_triangle_pairs_per_world")) * W)}
+        if self.mujoco:
+            kwargs["rigid_contact_max"] = self.solver.get_max_contact_count()
+        self.collision_pipeline = newton.CollisionPipeline(self.model, **kwargs)
+        self.contacts = self.collision_pipeline.contacts()
+
+    def _apply_mujoco_model_edits(self):
+        """Write the preset's equality / contact solref and solimp into MuJoCo's models after construction, and mask
+        the iteration-cap warnings (one host print per step otherwise). Re-applied on every solver build."""
+        import mujoco_warp  # noqa: PLC0415
+
+        edits = {k: self.preset.model[k] for k in ("eq_solref", "eq_solimp", "geom_solref", "geom_solimp") if k in self.preset.model}
+        for m in (self.solver.mjw_model, self.solver.mj_model):
+            for key, value in edits.items():
+                array = getattr(m, key)
+                v = np.array(array.numpy() if hasattr(array, "numpy") else array)
+                v[..., : len(value)] = value  # solref: (stiffness or time constant, damping); solimp: the leading terms
+                if hasattr(array, "assign"):
+                    array.assign(v)
+                else:
+                    array[...] = v
+        opt = self.solver.mjw_model.opt
+        if isinstance(opt.warn_overflow, int):
+            bits = int(mujoco_warp.OverflowType.ITERATIONS) | int(mujoco_warp.OverflowType.LS_ITERATIONS)
+            opt.warn_overflow = opt.warn_overflow & ~bits
+
+    def _start_scene(self, index: int):
+        """Reset every world to its start pose and start scene ``index`` (outside any captured graph)."""
+        self.scene_index = index
+        self.scene = self.scenes[index]
+        self.scene_frame = 0
+        self.scene_frames = int(round(self.T.SCENES[self.scene]["seconds"] * self.fps))
+        self.state_0.joint_q.assign(self.q0)
+        self.state_0.joint_qd.zero_()
+        newton.eval_fk(self.model, self.state_0.joint_q, self.state_0.joint_qd, self.state_0)
+        if self.kamino:
+            base_q = wp.array(self.base, dtype=wp.transformf, device=self.device)
+            reset = newton.solvers.SolverKamino.ResetConfig(
+                base_pose=newton.solvers.SolverKamino.ResetConfig.FromBaseQ(base_q=base_q)
+            )
+            self.solver.reset(state=self.state_0, config=reset)
+            self.solver.reset(state=self.state_1, config=reset)
+        elif self.preset.kind == "steel":
+            self.solver.reset(self.state_0)
+        self.state_1.assign(self.state_0)
+        self.targets.start(self.scene)
+        if self.testing:
+            self.monitor.start(self.state_0)
+            self.probe.start()
+            self.probe.measure(self.state_0)
+            self.contacts_max = 0
+            self.triangle_pairs_max = 0
+
+    def _simulate_terrain(self):
+        for substep in range(self.sim_substeps):
+            self.state_0.clear_forces()
+            self.targets.substep(self.control, self.state_0)
+            self.viewer.apply_forces(self.state_0)
+            self.collision_pipeline.collide(self.state_0, self.contacts)
+            self.solver.step(self.state_0, self.state_1, self.control, self.contacts, self.sim_dt)
+            self.targets.advance()
+            if self.sim_substeps % 2 == 1 and substep == self.sim_substeps - 1:
+                self.state_0.assign(self.state_1)  # odd count under graph capture, as in simulate()
+            else:
+                self.state_0, self.state_1 = self.state_1, self.state_0
+
+    def _record_frame(self):
+        self.monitor.measure(self.state_0)
+        self.probe.measure(self.state_0)
+        self.contacts_max = max(self.contacts_max, int(self.contacts.rigid_contact_count.numpy()[0]))
+        count = getattr(getattr(self.collision_pipeline, "narrow_phase", None), "triangle_pairs_count", None)
+        if count is not None:
+            self.triangle_pairs_max = max(self.triangle_pairs_max, int(count.numpy()[0]))
+
+    def _finish_scene(self):
+        """Score the scene that just ran (test mode)."""
+        if not self.testing or self.scene in self.results:
+            return
+        T = self.T
+        arr = self.probe.arrays()
+        res = T.summarize(arr)
+        res.update(self.monitor.result(self.scene))
+        if self.scene in ("drop", "push"):
+            res.update(T.compare(arr, self.scene, self.variants, self.probe.hinges, self.reference))
+        res["frames"] = self.scene_frame
+        res["contacts_max"] = self.contacts_max
+        res["contact_capacity"] = int(self.contacts.rigid_contact_max)
+        res["triangle_pairs_max"] = self.triangle_pairs_max
+        res["triangle_pair_capacity"] = max(100_000, int(self.preset.collision.need("max_triangle_pairs_per_world")) * self.world_count)
+        if self.mujoco:
+            d = self.solver.mjw_data
+            res["mj_overflow"] = bool(int(d.nacon.numpy().max()) >= int(d.naconmax) or int(d.nefc.numpy().max()) >= int(d.njmax))
+        self.results[self.scene] = res
+
+    def _test_final_terrain(self):
+        """Tier H of the study row on the sampled worlds (0, W/8, ..., 7W/8, last), as the study scored a run."""
+        import json  # noqa: PLC0415
+
+        T = self.T
+        self._finish_scene()
+        print("loop_dr_legs terrain:", json.dumps(self.results, default=float))
+        assert len(self.results) == len(self.scenes), f"ran {sorted(self.results)} of {self.scenes}; pass --num-frames"
+        for scene, r in self.results.items():
+            assert r["all_finite"] and r["finite"], f"{scene}: non-finite body poses in worlds {r['nonfinite_worlds']}"
+            assert r["contacts_max"] < r["contact_capacity"], f"{scene}: the rigid contact buffer filled ({r['contacts_max']})"
+            assert r["triangle_pairs_max"] <= r["triangle_pair_capacity"], f"{scene}: triangle pairs overflowed"
+            assert not r.get("mj_overflow"), f"{scene}: MuJoCo contact or constraint capacity reached"
+            if scene == "walk":
+                # the walking falls tier is an ensemble rate (about 11 % of worlds fall on this terrain with the
+                # references too); variant 0 is walked by every reference and preset
+                assert 0 not in r["fall_worlds"], "walk: the robot on terrain variant 0 went down"
+            else:
+                assert r["falls"] == 0, f"{scene}: robots fell in worlds {r['fall_worlds']}"
+        metrics = {
+            key: max((r[key] for r in self.results.values() if r[key] is not None), default=-1.0)
+            for key in ("closure_peak_mm", "pen_peak_mm", "pen_p99_mm")
+        }
+        for scene in ("drop", "push"):
+            r = self.results.get(scene)
+            if r and r["compared_worlds"]:
+                for key in ("pelvis_pos_err_mm", "pelvis_rot_err_deg", "joint_err_deg"):
+                    metrics[f"{scene}_{key}"] = r[key]
+        failed = [f"{k} {v:.4g} > {T.TIERS[k]}" for k, v in metrics.items() if not v <= T.TIERS[k]]
+        assert not failed, "tier H: " + "; ".join(failed)
 
     def _init_animation(self, model_asset: str, animation_asset: str):
         import numpy as np  # noqa: PLC0415
@@ -398,6 +722,13 @@ class Example:
             action=argparse.BooleanOptionalAction,
             default=False,
             help="Animation the model based on imported motion.",
+        )
+        parser.add_argument(
+            "--scene",
+            default="flat",
+            help="flat: the original scene on a ground plane (--animated for the clip). drop, push, walk, or a "
+            "comma-separated sequence run back to back from a reset: the legs on seeded rough terrain, world w on "
+            "terrain variant floor(64 w / W); drop = 3 s stance, push = 10 N lateral push at 1 s, walk = the 22.4 s clip.",
         )
         parser.add_argument(
             "--joint-effort-limit",

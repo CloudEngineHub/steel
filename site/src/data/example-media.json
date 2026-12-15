@@ -331,6 +331,14 @@
    "preview_seconds": 5.0,
    "poster": 1.5
   },
+  "loop_cassie": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 2.3,
+   "preview_seconds": 5.0,
+   "poster": 4.8
+  },
   "loop_delta_robot": {
    "preset": "steel",
    "speed": 1.0,
@@ -355,6 +363,30 @@
    "preview_seconds": 5.0,
    "poster": 5.0
   },
+  "loop_dual_arm": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 3.6,
+   "preview_seconds": 5.0,
+   "poster": 6.1
+  },
+  "loop_excavator": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 2.5,
+   "preview_seconds": 5.0,
+   "poster": 5.0
+  },
+  "loop_five_bar": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 4.1,
+   "preview_seconds": 5.0,
+   "poster": 6.6
+  },
   "loop_fourbar": {
    "preset": "steel",
    "speed": 1.0,
@@ -362,6 +394,14 @@
    "preview_start": 0.0,
    "preview_seconds": 5.0,
    "poster": 5.0
+  },
+  "loop_hoberman_flower": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 4.9,
+   "preview_seconds": 5.0,
+   "poster": 0.9
   },
   "loop_hoberman_sphere": {
    "preset": "steel",
@@ -371,6 +411,46 @@
    "preview_seconds": 5.0,
    "poster": 1.0
   },
+  "loop_hoberman_throw": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 0.0,
+   "preview_seconds": 5.0,
+   "poster": 0.6
+  },
+  "loop_iit_softfoot": {
+   "preset": "steel",
+   "speed": 2.0,
+   "clip_seconds": 5.25,
+   "preview_start": 0.2,
+   "preview_seconds": 5.0,
+   "poster": 2.7
+  },
+  "loop_jansen_leg": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 4.5,
+   "preview_seconds": 5.0,
+   "poster": 7.0
+  },
+  "loop_lerobot_legs": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 7.8,
+   "preview_start": 2.3,
+   "preview_seconds": 5.0,
+   "poster": 4.8
+  },
+  "loop_limx_luna": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 2.3,
+   "preview_seconds": 5.0,
+   "poster": 4.8
+  },
   "loop_parallel_gripper": {
    "preset": "steel",
    "speed": 1.0,
@@ -378,6 +458,78 @@
    "preview_start": 2.4,
    "preview_seconds": 5.0,
    "poster": 1.5
+  },
+  "loop_robotiq_curl": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 0.9,
+   "preview_seconds": 5.0,
+   "poster": 3.4
+  },
+  "loop_scissor_lift": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 3.5,
+   "preview_seconds": 5.0,
+   "poster": 3.0
+  },
+  "loop_stewart_platform": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 3.5,
+   "preview_seconds": 5.0,
+   "poster": 6.0
+  },
+  "loop_strandbeest": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 6.2,
+   "preview_seconds": 5.0,
+   "poster": 8.7
+  },
+  "loop_strandbeest_blocks": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 2.7,
+   "preview_seconds": 5.0,
+   "poster": 5.2
+  },
+  "loop_strandbeest_terrain": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 1.2,
+   "preview_seconds": 5.0,
+   "poster": 3.7
+  },
+  "loop_suspension": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 3.0,
+   "preview_seconds": 5.0,
+   "poster": 5.5
+  },
+  "loop_toddlerbot_neck": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 0.4,
+   "preview_seconds": 5.0,
+   "poster": 2.9
+  },
+  "loop_unitree_h2": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 7.8,
+   "preview_start": 1.0,
+   "preview_seconds": 5.0,
+   "poster": 3.5
   },
   "mjorg_falling_chain": {
    "preset": "steel",

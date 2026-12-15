@@ -35,7 +35,7 @@ status = "works"
 sim = { fps = 50, substeps = 2 }
 solver = { integrator = "euler", iterations = 100, ls_iterations = 50, disable_contacts = true }
 model = { hinge_half_span = 0.05, eq_solref = [0.02, 1.0], eq_solimp = [0.999, 0.9999, 0.001, 0.5, 2.0] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
 [mujoco_all]
 kind = "mujoco"
 status = "works"
@@ -49,7 +49,27 @@ check = { args = ["--num-frames", "200", "--drive", "all"] }
 sim = { fps = 50, substeps = 36 }
 solver = { integrator = "euler", iterations = 100, ls_iterations = 50, disable_contacts = true }
 model = { hinge_half_span = 0.05, eq_solref = [0.01, 1.0], eq_solimp = [0.99, 0.999, 0.001, 0.5, 2.0] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+
+[mujoco_scale]
+kind = "mujoco"
+# Many worlds: the MJWarp preset of the many-closure scaling study (its one-hub Hoberman sphere), run on its exact
+# scene (sim.clock = "counter", see example.py). The loop
+# hinges stay REVOLUTE joints and SolverMuJoCo makes its own CONNECT pairs (+-0.05 m along each axis, the same pairs as
+# [mujoco]'s add_loop_closures_mujoco); solref (0.02 s, 1) and solimp (0.999, 0.9999) are then written into every
+# equality row, as the study did. "euler" (implicitfast blows up: BADQACC); solimp 0.999 closes the loops 10x tighter
+# than 0.99 at the same cost. EULERDAMP off is the one flag that matters (8-17 % faster: the model has no joint
+# damping, the PD drive is an actuator); the other disable flags add <= 0.5 %. njmax 576 rows per world (546 used).
+# Study result (skild-ai/newton main ef410d6e9, RTX PRO 6000, warp 1.20.0, mean of 3 rounds, CUDA graph): 1.45 ms per
+# frame at 1 world, 6.38 ms at 1,024, 83.5 ms at 16,384 = the peak, 196k world-frames/s; holds tier H at every ladder
+# point 1-98,304 worlds (0.80 MiB/world), GPU OOM at 131,072. Tier H worst: trajectory 0.339 mm, gap 0.0037 mm,
+# axis 0.0040 deg. The MJWarp re-tune (skild-ai/newton a43b52fbf) found nothing faster (all screens within 0.03 %).
+check = { args = ["--num-frames", "200", "--tier-h"] }
+sim = { fps = 50, substeps = 2, clock = "counter" }
+solver = { integrator = "euler", njmax = 576, nconmax = 16, use_mujoco_cpu = false }
+model = { loop_closures = "joints", eq_solref = [0.02, 1.0], eq_solimp = [0.999, 0.9999, 0.001, 0.5, 2.0], disable_flags = ["EULERDAMP", "CONTACT", "LIMIT", "FRICTIONLOSS", "SENSOR", "SPRING", "DAMPER"] }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
 
 [featherstone]
 status = "untested"
@@ -72,7 +92,7 @@ status = "works"
 # (FeatherPGS took about 280 ms on the same sphere).
 sim = { fps = 50, substeps = 4 }
 solver = { solve_mode = "serial", iterations = 64, articulated_contact_response = "immediate", articulation_constraint_max = 584 }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
 [steel_all]
 kind = "steel"
 status = "works"
@@ -82,7 +102,28 @@ status = "works"
 check = { args = ["--num-frames", "200", "--drive", "all"] }
 sim = { fps = 50, substeps = 8 }
 solver = { solve_mode = "serial", iterations = 10, articulated_contact_response = "immediate", articulation_constraint_max = 584 }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+
+[steel_scale]
+kind = "steel"
+# Many worlds: the Steel preset of the many-closure scaling study (its one-hub Hoberman sphere), run on its exact scene
+# (sim.clock = "counter", see example.py). The 91 loop closures (455 rows) are solved directly, not swept:
+# closure_direct_factor "sparse" factors them with a static-pattern sparse Cholesky (row regularization
+# closure_direct_eps 1e-3) on top of the articulated-body mass solve, so 1 iteration is enough; parallel_tree walks the
+# tree's branches in parallel. closure_ds_threads 192 (the solve's block size) is +29 % world-frames/s at 16,384 worlds
+# over the default 256 (which is faster at 1 world: 1.74 against 1.89 ms), and closure_row_basis "world" +5-6 % with a
+# smaller axis error. baumgarte 0.6 and 1.0 run at the same speed (gap 0.0016 against 0.0010 mm). 2 substeps: at 1 every
+# solver misses tier H (trajectory 0.69 mm, the drive's lag). Immediate response (the default) as the study passed it.
+# Study result (skild-ai/newton main ef410d6e9, RTX PRO 6000, warp 1.20.0, mean of 3 rounds, CUDA graph): 1.89 ms per
+# frame at 1 world, 5.00 ms at 1,024, 67.5 ms at 16,384 (243k world-frames/s); peak 256k world-frames/s at 65,536;
+# holds tier H at every ladder point 1-65,536 worlds (1.12 MiB/world), GPU OOM at 98,304. Tier H worst: trajectory
+# 0.347 mm, gap 0.0016 mm, axis 0.0005 deg. Unchanged on merge 238434e2 (skild-ai/newton#136-#139: bitwise
+# equal, within 0.7 %).
+check = { args = ["--num-frames", "200", "--tier-h"] }
+sim = { fps = 50, substeps = 2, clock = "counter" }
+solver = { solve_mode = "serial", iterations = 1, baumgarte = 0.6, parallel_tree = true, closure_row_basis = "world", enable_joint_limits = false, articulation_constraint_max = 519, free_body_constraint_max = 16, kernel_overrides = { mass_solve = "articulated_body", closure_direct_factor = "sparse", closure_direct_eps = 1e-3, closure_ds_threads = 192 } }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
 
 [kamino]
 status = "works"
@@ -98,7 +139,7 @@ status = "works"
 # misalignment creeps up by ~0.1 deg per 1000 frames (0.5 deg after 5000, local 3090) whatever alpha is.
 sim = { fps = 50, substeps = 1 }
 solver = { dynamics_solver = "dvi", sparse_jacobian = true, sparse_dynamics = true, constraints = { alpha = 1.0 }, dvi = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true, block_size = 64 } } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
 
 [kamino_all]
 kind = "kamino"
@@ -110,7 +151,51 @@ status = "works"
 check = { args = ["--num-frames", "200", "--drive", "all"] }
 sim = { fps = 50, substeps = 1 }
 solver = { dynamics_solver = "dvi", sparse_jacobian = true, sparse_dynamics = true, constraints = { alpha = 0.7 }, dvi = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true, block_size = 64 } } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+
+[kamino_scale]
+kind = "kamino"
+# Many worlds: the Kamino re-tune (skild-ai/newton a43b52fbf) of the scaling study's sphere preset, run on the study's
+# exact scene (sim.clock = "counter", see example.py). model.form = "graph": the plain joint graph, all 240 revolutes
+# with no free root and no articulation. SCC with the earworm example's settings (as tuned on the flower), Baumgarte
+# alpha 1.0 and one alternation, as [kamino_scale_ldl], but the LLTBRCM bilateral solver re-tiled: 32-row blocks,
+# 64-thread factorize and 128-thread solve blocks (smaller factorize blocks win once the batch fills the GPU; the LDL
+# factor spends 66 % of its time in 280 level-scheduled launches per frame, 82 ms even at 1 world). The study's
+# use_collision_detector = False is not a Config field on this Newton.
+# Re-tune result (RTX PRO 6000, warp 1.20.0, mean of 3 rounds, CUDA graph): 4.45 ms per frame at 1 world, 37.3 ms at
+# 1,024, 127.8 ms at 4,096 = the peak, 32.1k world-frames/s (1.84x the LDL preset's 17.4k peak); holds tier H at every
+# ladder point 1-4,096 worlds (worst trajectory 0.349 mm, gap 0.0020 mm, axis 0.0009 deg), GPU OOM at 16,384 (the
+# dense per-world operator, ~19.7 MiB/world, 81 GB at 4,096): use [kamino_scale_ldl] past 4,096 worlds.
+check = { args = ["--num-frames", "200", "--tier-h"] }
+sim = { fps = 50, substeps = 2, clock = "counter" }
+solver = { dynamics_solver = "scc", sparse_jacobian = true, sparse_dynamics = true, use_fk_solver = false, constraints = { alpha = 1.0, beta = 0.011, gamma = 0.015 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true, block_size = 32, factorize_block_dim = 64, solve_block_dim = 128 }, tolerance = 1e-5, regularization = 1e-8, max_alternating_iterations = 1, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1 } }
+model = { form = "graph" }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+
+[kamino_scale_ldl]
+kind = "kamino"
+# 16,384 worlds: the Kamino preset of the many-closure scaling study (its one-hub Hoberman sphere, the study's pick),
+# run on its exact scene (sim.clock = "counter", see example.py). model.form = "graph": the plain joint graph, all 240
+# revolutes with no free root and no articulation. SCC with the earworm example's settings (as tuned on the flower),
+# Baumgarte alpha 1.0, one alternation, and the block-sparse LDL bilateral solver (4.1 MiB/world against 20.6 for
+# LLTBRCM's dense per-world operator). The study's use_collision_detector = False is not a Config field on this Newton
+# (it did nothing there either) and is left out.
+# Study result (skild-ai/newton main ef410d6e9, RTX PRO 6000, warp 1.20.0, mean of 3 rounds, CUDA graph): 82.8 ms per
+# frame at 1 world, 174 ms at 1,024, 941 ms at 16,384 = the peak, 17.4k world-frames/s; holds tier H at every ladder
+# point 1-16,384 worlds (4.11 MiB/world; 16,384 needs > 96 GB host memory), GPU OOM at 32,768. Tier H worst:
+# trajectory 0.349 mm, gap 0.0020 mm, axis 0.0008 deg. Flag: the study's rule picked it only because it is the one
+# Kamino config that reaches 16,384 worlds. Below 4,096 worlds the LLTBRCM alternative (scc.bilateral_solver_type
+# "LLTBRCM", bilateral_solver_kwargs { parallel_factorization = true, block_size = 48, factorize_block_dim = 192 })
+# is much faster, 19x at 1 world (4.26 ms), 3.9x at 1,024 (45.0 ms), 2.4x at 4,096 (148 ms), and holds tier H to
+# 4,096, but runs out of GPU memory at 16,384; [kamino_scale] is the re-tuned form of that alternative. Kept because
+# it is still the only Kamino config that reaches 16,384 worlds.
+check = { args = ["--num-frames", "200", "--tier-h"] }
+sim = { fps = 50, substeps = 2, clock = "counter" }
+solver = { dynamics_solver = "scc", sparse_jacobian = true, sparse_dynamics = true, use_fk_solver = false, constraints = { alpha = 1.0, beta = 0.011, gamma = 0.015 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LDL", bilateral_solver_kwargs = {}, tolerance = 1e-5, regularization = 1e-8, max_alternating_iterations = 1, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1 } }
+model = { form = "graph" }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
 
 [implicit_mpm]
 status = "untested"

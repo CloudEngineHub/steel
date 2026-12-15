@@ -22,11 +22,23 @@
 # The geometry and the exact ground truth (ground_truth.py) live in this folder. check bounds the joint gaps, the hub-radius error against the
 # closed form, the drive tracking and the momentum.
 #
+# --world-count N stamps out N independent spheres, all at the origin (they never touch: no contact); the viewer
+# draws them on a grid. The *_scale presets are the many-world presets of the many-closure scaling study, and they
+# run its scene exactly: the drive clock of that study (sim.clock = "counter": an integer step counter, each
+# substep's target taken at the substep's start time), MuJoCo's loop hinges left to SolverMuJoCo's own CONNECT pairs
+# (model.loop_closures = "joints") and Kamino on the plain joint graph (model.form = "graph"). --tier-h adds the
+# study's tier H to the test: worst over the sampled worlds and all 201 frames of one cycle, body positions within
+# 0.5 mm of the closed-form poses at the study's reference angle (reference_tier_h.npz, rigid translation removed),
+# every joint gap within 0.1 mm and every hinge axis within 0.05 deg. reference_tier_h.npz is written by
+# reference_tier_h.py next to this file, which regenerates it (CPU only).
+#
 # Command: python -m shelf run loop_hoberman_sphere
+#          python -m shelf bench loop_hoberman_sphere --solver steel_scale --world-count 16384
 #
 ###########################################################################
 
 import math
+import os
 import types
 
 import numpy as np
@@ -282,13 +294,20 @@ def add_loop_closures_mujoco(b: newton.ModelBuilder, G: Graph, loops, ids, model
             )
 
 
-def build_model(G: Graph, drive_mode: str, preset=None):
+def build_model(G: Graph, drive_mode: str, preset=None, world_count: int = 1):
     """Free root + spanning tree (driven joints first) + revolute loop closures: the ``tree`` form.
 
     The loop closures are REVOLUTE joints outside the articulation, except for MuJoCo (``preset.kind``), which gets
-    CONNECT equalities from :func:`add_loop_closures_mujoco`.
+    CONNECT equalities from :func:`add_loop_closures_mujoco` unless the preset sets ``model.loop_closures = "joints"``
+    (then SolverMuJoCo makes its own CONNECT pairs from the loop joints). ``model.form = "graph"`` builds the plain
+    joint graph instead: all 240 revolutes, no free root and no articulation (the scaling study's Kamino form).
+    ``world_count`` > 1 stamps out independent copies, one per world, all at the origin.
     """
+    form = preset.model.get("form", "tree") if preset is not None else "tree"
+    kamino = preset is not None and preset.kind == "kamino" and form == "graph"
     b = newton.ModelBuilder(up_axis=newton.Axis.Z, gravity=(0.0, 0.0, 0.0))
+    if kamino:  # as the study: Kamino's custom attributes on every builder of the graph form
+        newton.solvers.SolverKamino.register_custom_attributes(b)
     drive = set(G.driven_joints(drive_mode))
     driven_bodies = {G.joints[j]["c"] for j in drive} | {G.joints[j]["p"] for j in drive}
     ring_of = {b_: r for r, (A, Bb) in enumerate(G.ring_bodies) for b_ in A + Bb}
@@ -356,6 +375,11 @@ def build_model(G: Graph, drive_mode: str, preset=None):
             parent=ids[p], child=ids[c], parent_xform=xp, child_xform=xc, axis=(0.0, 0.0, 1.0), **kw
         )
 
+    if form == "graph":
+        coord_joint = {j: add_rev(j, False) for j in range(len(G.joints))}
+        sign = dict.fromkeys(coord_joint, 1.0)
+        info = {"sign": sign, "coord_joint": coord_joint, "loops": [], "drive": sorted(drive)}
+        return _finalize(b, world_count, kamino, graph=True), info
     nb = len(G.bodies)
     in_tree, used, order = {0}, set(), []
     while len(in_tree) < nb:  # grow the tree greedily, driven joints first, so drives stay tree joints
@@ -375,13 +399,25 @@ def build_model(G: Graph, drive_mode: str, preset=None):
         sign[j] = -1.0 if flip else 1.0
     b.add_articulation(jid, label="hoberman")
     loops = [j for j in range(len(G.joints)) if j not in used]
-    if preset is not None and preset.kind == "mujoco":
+    if preset is not None and preset.kind == "mujoco" and preset.model.get("loop_closures", "equalities") != "joints":
         add_loop_closures_mujoco(b, G, loops, ids, preset.model)
     else:
         for j in loops:
             add_rev(j, False, loop=True)
-    model = b.finalize()
+    model = _finalize(b, world_count, kamino, graph=False)
     return model, dict(sign=sign, coord_joint=coord_joint, loops=loops, drive=sorted(drive))
+
+
+def _finalize(b: newton.ModelBuilder, world_count: int, kamino: bool, graph: bool):
+    """Finalize one sphere, or ``world_count`` copies of it (one per world, all at the origin)."""
+    if world_count > 1:
+        main = newton.ModelBuilder(up_axis=newton.Axis.Z, gravity=(0.0, 0.0, 0.0))
+        if kamino:
+            newton.solvers.SolverKamino.register_custom_attributes(main)
+        for _ in range(world_count):
+            main.add_world(b)
+        b = main
+    return b.finalize(skip_validation_joints=True) if graph else b.finalize()
 
 
 def quat_rot(q, v):
@@ -409,8 +445,9 @@ class Metrics:
         self.sb = np.array([s[1] for s in G.scissors])
         self.va = np.array([s[2] for s in G.scissors])
         self.vb = np.array([s[3] for s in G.scissors])
-        self.mass = model.body_mass.numpy().astype(np.float64)
-        self.com = model.body_com.numpy().astype(np.float64)
+        nb = len(G.bodies)  # world 0's bodies come first
+        self.mass = model.body_mass.numpy()[:nb].astype(np.float64)
+        self.com = model.body_com.numpy()[:nb].astype(np.float64)
         self.s_half = math.sin(math.pi / G.n)
 
     def __call__(self, bq, bqd):
@@ -436,6 +473,80 @@ class Metrics:
             r_err_mm=float(1e3 * np.abs(r - rho).max()),
             momentum=momentum,
         )
+
+
+TIER_H_LIMITS = {"traj_err_mm": 0.5, "gap_max_mm": 0.1, "axis_deg": 0.05}  # the scaling study's tier H
+
+
+class TierH:
+    """The scaling study's tier H, scored as its probe does: per sampled world and over all frames of one cycle
+    (frame 0 = the build pose), the worst body-origin error against the closed-form poses at the reference angle with
+    the rigid translation removed [mm], the worst anchor gap over all 240 joints [mm] and the worst hinge-axis
+    misalignment [deg]. The reference angle comes from the study's 1-coordinate Lagrange model with each
+    step's target held from the step's start (reference_tier_h.npz, written by reference_tier_h.py)."""
+
+    def __init__(self, G: Graph, path):
+        z = np.load(path)
+        self.ref = {k: z[k] for k in z.files}
+        nb = len(G.bodies)
+        self.A = np.array([G.analytic_body_q(p)[:, :3] for p in self.ref["phi"]])  # frames x bodies x 3
+        self.A -= self.A.mean(axis=1, keepdims=True)
+        self.jp = np.array([J["p"] for J in G.joints])
+        self.jc = np.array([J["c"] for J in G.joints])
+        P = [G.bodies[J["p"]] for J in G.joints]
+        C = [G.bodies[J["c"]] for J in G.joints]
+        self.ap = np.array([B["R"].T @ (J["point"] - B["pos"]) for J, B in zip(G.joints, P, strict=True)])
+        self.ac = np.array([B["R"].T @ (J["point"] - B["pos"]) for J, B in zip(G.joints, C, strict=True)])
+        self.xp = np.array([B["R"].T @ J["R"][:, 2] for J, B in zip(G.joints, P, strict=True)])
+        self.xc = np.array([B["R"].T @ J["R"][:, 2] for J, B in zip(G.joints, C, strict=True)])
+        self.nb = nb
+
+    def matches(self, substeps: int, clock: str, drive: str) -> bool:
+        r = self.ref
+        return int(r["substeps"]) == substeps and str(r["clock"]) == clock and str(r["drive"]) == drive
+
+    def frame(self, f: int, bq: np.ndarray) -> dict:
+        """Errors of one world's body_q (bodies x 7) at frame f."""
+        bq = bq.astype(np.float64)
+        pos, q = bq[:, :3], bq[:, 3:7]
+        gap = 1e3 * np.linalg.norm(
+            pos[self.jp] + quat_rot(q[self.jp], self.ap) - pos[self.jc] - quat_rot(q[self.jc], self.ac), axis=1
+        )
+        xa, xb = quat_rot(q[self.jp], self.xp), quat_rot(q[self.jc], self.xc)
+        xa /= np.linalg.norm(xa, axis=1, keepdims=True)
+        xb /= np.linalg.norm(xb, axis=1, keepdims=True)
+        mis = np.degrees(np.arctan2(np.linalg.norm(np.cross(xa, xb), axis=1), np.sum(xa * xb, axis=1)))
+        traj = 1e3 * np.linalg.norm((pos - pos.mean(axis=0)) - self.A[f], axis=1).max()
+        return {"traj_err_mm": float(traj), "gap_max_mm": float(gap.max()), "axis_deg": float(mis.max())}
+
+
+def sample_worlds(world_count: int) -> list[int]:
+    """The worlds the study scores: the first, the last and nine spread between them."""
+    if world_count <= 1:
+        return [0]
+    inner = np.linspace(1, world_count - 2, 9).round().astype(int) if world_count > 2 else np.array([], dtype=int)
+    return sorted({0, world_count - 1, *[int(x) for x in inner if 0 < x < world_count - 1]})
+
+
+@wp.kernel(enable_backward=False)
+def _set_targets_counter(
+    coords: wp.array[int],
+    q_open: wp.array[float],
+    q_closed: wp.array[float],
+    kbuf: wp.array[int],
+    dt: float,
+    period: float,
+    target_q: wp.array[float],
+):
+    i = wp.tid()
+    t = float(kbuf[0]) * dt  # the target of a substep at its start time, from an integer step counter (no drift)
+    s = 0.5 - 0.5 * wp.cos(2.0 * wp.pi * t / period)
+    target_q[coords[i]] = q_closed[i] + s * (q_open[i] - q_closed[i])
+
+
+@wp.kernel(enable_backward=False)
+def _tick(kbuf: wp.array[int]):
+    kbuf[0] = kbuf[0] + 1
 
 
 @wp.kernel(enable_backward=False)
@@ -475,32 +586,59 @@ class Example:
 
         self.graph_desc = Graph(PARAMS)
         self.drive = getattr(args, "drive", "one")
-        self.model, self.info = build_model(self.graph_desc, self.drive, self.preset)
+        self.world_count = int(getattr(args, "world_count", 1) or 1)
+        self.tier_h = bool(getattr(args, "tier_h", False))
+        # "time": a float time buffer, each substep's target at its end time; "counter": the scaling study's integer
+        # step counter, each substep's target at its start time (the clock its tier-H reference assumes)
+        self.clock = self.preset.sim.get("clock", "time")
+        if self.clock not in ("time", "counter"):
+            raise ValueError(f"sim.clock must be 'time' or 'counter', not {self.clock!r}")
+        self.form = self.preset.model.get("form", "tree")
+        self.model, self.info = build_model(self.graph_desc, self.drive, self.preset, self.world_count)
+        self.state_0 = None
         self.build_solver()
         self.state_0 = self.model.state()
         self.state_1 = self.model.state()
         self.control = self.model.control()
         newton.eval_fk(self.model, self.model.joint_q, self.model.joint_qd, self.state_0)
+        self._reset_kamino()
 
         G, info = self.graph_desc, self.info
+        W, nb = self.world_count, len(G.bodies)
+        jpw = self.model.joint_count // W
         q_start = self.model.joint_q_start.numpy()
         phi_closed, phi_open = math.radians(PARAMS.phi_max), math.radians(PARAMS.phi_min)
         device = self.model.device
-        self._coords = wp.array([int(q_start[info["coord_joint"][j]]) for j in info["drive"]], dtype=int, device=device)
+        self._coords = wp.array(
+            [int(q_start[w * jpw + info["coord_joint"][j]]) for w in range(W) for j in info["drive"]],
+            dtype=int,
+            device=device,
+        )
         self._q_closed = wp.array(
-            [info["sign"][j] * G.joint_q_of_phi(j, phi_closed) for j in info["drive"]], dtype=float, device=device
+            [info["sign"][j] * G.joint_q_of_phi(j, phi_closed) for j in info["drive"]] * W, dtype=float, device=device
         )
         self._q_open = wp.array(
-            [info["sign"][j] * G.joint_q_of_phi(j, phi_open) for j in info["drive"]], dtype=float, device=device
+            [info["sign"][j] * G.joint_q_of_phi(j, phi_open) for j in info["drive"]] * W, dtype=float, device=device
         )
         self._time = wp.zeros(1, dtype=float, device=device)
+        self._step_count = wp.zeros(1, dtype=int, device=device)
 
         self.metrics = Metrics(G, self.model)
         self._worst = {"gap_mm": 0.0, "mis_deg": 0.0, "r_err_mm": 0.0, "momentum": 0.0, "phi_err_deg": 0.0}
         self._frame = 0
-        self.body_q_frames = []  # test mode: body_q after every frame, scored against ground_truth.py
+        self.body_q_frames = []  # test mode: world 0's body_q after every frame, scored against ground_truth.py
+        self._nb = nb
+        self._sampled = sample_worlds(W)
+        self._tier_h_worst = dict.fromkeys(TIER_H_LIMITS, 0.0)
+        self._tier_h_frames = 0
+        self._tier_h = None
+        if self.test_mode and self.tier_h:
+            self._tier_h = TierH(G, os.path.join(os.path.dirname(os.path.abspath(__file__)), "reference_tier_h.npz"))
+            self._score_tier_h(0, self.state_0.body_q.numpy())
 
         self.viewer.set_model(self.model)
+        if W > 1:
+            self.viewer.set_world_offsets((0.4, 0.4, 0.0))  # drawn apart; the worlds themselves all sit at the origin
         # the open sphere is 0.32 m across
         self.viewer.set_camera(pos=wp.vec3(-0.42, -0.42, 0.18), pitch=-15.0, yaw=45.0)
         self.capture()
@@ -508,6 +646,47 @@ class Example:
     def build_solver(self):
         """Build the solver and everything bound to its instance; the tuner calls this again to swap it."""
         self.solver = self.preset.make_solver(self.model)
+        if self.preset.kind == "mujoco" and self.preset.model.get("loop_closures", "equalities") == "joints":
+            self._tune_mujoco_equalities()
+        if self.state_0 is not None:
+            self._reset_kamino()
+
+    def _tune_mujoco_equalities(self):
+        """As the scaling study: every equality row of the built MuJoCo model takes the preset's eq_solref / eq_solimp
+        (SolverMuJoCo's own CONNECT pairs come with MuJoCo's defaults), and model.disable_flags are OR'ed into
+        opt.disableflags."""
+        import mujoco_warp as mjw
+
+        cfg = self.preset.model
+        m = self.solver.mjw_model
+        solref = cfg.get("eq_solref")
+        if solref is not None:
+            v = m.eq_solref.numpy()
+            v[...] = np.asarray(solref, dtype=v.dtype)
+            m.eq_solref.assign(v)
+            self.solver.mj_model.eq_solref[:] = solref
+        solimp = cfg.get("eq_solimp")
+        if solimp is not None:
+            v = m.eq_solimp.numpy()
+            v[...] = np.asarray(solimp, dtype=v.dtype)
+            m.eq_solimp.assign(v)
+        for name in cfg.get("disable_flags", []):
+            m.opt.disableflags |= int(getattr(mjw.DisableBit, name.upper()))
+
+    def _reset_kamino(self):
+        """The joint-graph form starts Kamino from the build pose with an explicit reset (as the scaling study)."""
+        if self.preset.kind == "kamino" and self.form == "graph":
+            self.solver.reset(state=self.state_0)
+            self.state_1.assign(self.state_0)
+
+    def _score_tier_h(self, f: int, bq: np.ndarray):
+        if f >= len(self._tier_h.A):
+            return
+        bq = bq.reshape(self.world_count, self._nb, 7)
+        for w in self._sampled:
+            for k, v in self._tier_h.frame(f, bq[w]).items():
+                self._tier_h_worst[k] = max(self._tier_h_worst[k], v) if np.isfinite(v) else float("inf")
+        self._tier_h_frames = f + 1
 
     def capture(self):
         if wp.get_device().is_cuda and not wp.config.verify_cuda:
@@ -519,17 +698,28 @@ class Example:
 
     def simulate(self):
         for substep in range(self.sim_substeps):
-            wp.launch(
-                _set_targets,
-                dim=len(self.info["drive"]),
-                inputs=[self._coords, self._q_open, self._q_closed, self._time, self.sim_dt, PARAMS.period],
-                outputs=[self.control.joint_target_q],
-                device=self.model.device,
-            )
+            if self.clock == "counter":
+                wp.launch(
+                    _set_targets_counter,
+                    dim=self._coords.shape[0],
+                    inputs=[self._coords, self._q_open, self._q_closed, self._step_count, self.sim_dt, PARAMS.period],
+                    outputs=[self.control.joint_target_q],
+                    device=self.model.device,
+                )
+                wp.launch(_tick, dim=1, inputs=[self._step_count], device=self.model.device)
+            else:
+                wp.launch(
+                    _set_targets,
+                    dim=self._coords.shape[0],
+                    inputs=[self._coords, self._q_open, self._q_closed, self._time, self.sim_dt, PARAMS.period],
+                    outputs=[self.control.joint_target_q],
+                    device=self.model.device,
+                )
             self.state_0.clear_forces()
             self.viewer.apply_forces(self.state_0)
             self.solver.step(self.state_0, self.state_1, self.control, None, self.sim_dt)
-            wp.launch(_advance, dim=1, inputs=[self._time, self.sim_dt, PARAMS.period], device=self.model.device)
+            if self.clock != "counter":
+                wp.launch(_advance, dim=1, inputs=[self._time, self.sim_dt, PARAMS.period], device=self.model.device)
             if self.sim_substeps % 2 == 1 and substep == self.sim_substeps - 1:
                 # the graph starts from state_0 every frame: with an odd count, copy the last result back
                 self.state_0.assign(self.state_1)
@@ -544,8 +734,11 @@ class Example:
         self.sim_time += self.frame_dt
         self._frame += 1
         if self.test_mode:
-            self.body_q_frames.append(self.state_0.body_q.numpy())
-            m = self.metrics(self.body_q_frames[-1], self.state_0.body_qd.numpy())
+            bq_all = self.state_0.body_q.numpy()
+            self.body_q_frames.append(bq_all[: self._nb].copy())
+            if self._tier_h is not None:
+                self._score_tier_h(self._frame, bq_all)
+            m = self.metrics(self.body_q_frames[-1], self.state_0.body_qd.numpy()[: self._nb])
             s = 0.5 - 0.5 * math.cos(2.0 * math.pi * self.sim_time / PARAMS.period)
             m["phi_err_deg"] = abs(m["phi_deg"] - (PARAMS.phi_max + s * (PARAMS.phi_min - PARAMS.phi_max)))
             for k in self._worst:
@@ -572,6 +765,21 @@ class Example:
             # the mechanism against the exact trajectory; the free-body drift (orient/com) is reported, not bounded
             assert gt["phi_max_err_deg"] < 1.0, f"scissor angle {gt['phi_max_err_deg']:.3f} deg from the exact phi(t)"
             assert gt["shape_pos_max_mm"] < 2.0, f"shape {gt['shape_pos_max_mm']:.3f} mm from the exact one"
+        if self._tier_h is not None:
+            self.check_tier_h()
+
+    def check_tier_h(self):
+        """--tier-h: the scaling study's tier H over one cycle, on the sampled worlds, against its reference form."""
+        T = self._tier_h
+        assert T.matches(self.sim_substeps, self.clock, self.drive), (
+            f"reference_tier_h.npz is for {int(T.ref['substeps'])} substeps, clock {T.ref['clock']}, drive "
+            f"{T.ref['drive']}; this run has {self.sim_substeps}, {self.clock}, {self.drive}"
+        )
+        assert self._tier_h_frames == len(T.A), f"tier H scores {len(T.A) - 1} frames, ran {self._tier_h_frames - 1}"
+        w = self._tier_h_worst
+        print(f"tier H over worlds {self._sampled}: " + ", ".join(f"{k} {v:.4g}" for k, v in w.items()))
+        for k, limit in TIER_H_LIMITS.items():
+            assert w[k] <= limit, f"tier H: {k} {w[k]:.4g} over {limit}"
 
     def ground_truth_score(self):
         """The recorded frames scored against the exact trajectory (ground_truth.py); None at another frame rate."""
@@ -585,6 +793,11 @@ class Example:
     def create_parser():
         parser = newton.examples.create_parser()
         parser.add_argument("--drive", choices=["one", "all"], default="one", help="drive one hub joint, or every hub")
+        newton.examples.add_world_count_arg(parser)
+        parser.set_defaults(world_count=1)
+        parser.add_argument(
+            "--tier-h", action="store_true", help="test mode: also check the scaling study's tier H (one cycle)"
+        )
         return parser
 
 

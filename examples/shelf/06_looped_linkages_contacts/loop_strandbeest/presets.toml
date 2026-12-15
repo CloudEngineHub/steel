@@ -1,0 +1,103 @@
+example = "loop_strandbeest"
+source = "loop_strandbeest/example.py (Theo Jansen walker, 8 legs, 24 revolute loop closures, on the ground)"
+default = "steel"
+
+[check]
+# Arguments `python -m shelf check` passes in test mode: one 10 s walk.
+args = ["--num-frames", "600"]
+
+[gallery]
+short = "Theo Jansen's eight-legged Strandbeest walks on its crank: 50 links, 24 closed loops."
+title = "Strandbeest"
+frame = 120
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+# SolverMuJoCo turns each of the 24 closures into two CONNECT equalities. "discrete" with a stiff, flat equality
+# impedance (solref 0.1 ms, solimp 0.9999): under "discrete" the 2 dt refsafe clamp does not apply to equalities, so
+# a closure removes ~96% of its gap per step; what is left is the in-step drift (~h^2), and 2 substeps fail with every
+# setting tried (0.135-0.18 mm). 3 substeps pass only because the foot contacts are softened to a flat solimp of 0.95
+# (MuJoCo clamps the 0.1 ms contact solref to one step): with solimp 0.99 each touchdown kicks the legs and the worst
+# gap creeps up with the world count (fails at 65,536 worlds), while at 0.95 it stays at 0.075-0.083 mm. The softer
+# contact rows also converge in 2 Newton iterations (1 iteration fails, 0.103 mm). Softer still walks further from the
+# 6.27 m reference (0.9: 6.43 m); 0.95 walks 6.31 m. CG and the elliptic cone fail; nconmax 8 drops foot contacts.
+# warn_overflow = 0 stops a device print each time the line search hits its cap.
+# Tuned 2026-12-08 (the Steel 0.4.0 docs tuning study, 3 processes per count, gate over every world); re-timed
+# 2026-12-15 on newton f7ba37a7f (RTX PRO 6000 Blackwell, warp 1.20), all gates pass: 1.06 / 1.77 / 13.97 / 56.29 ms per
+# frame at 1 / 1,024 / 16,384 / 65,536 worlds; worst closure gap 0.074 / 0.078 / 0.081 / 0.083 mm; foot penetration p99
+# 1.6-1.7 mm, peak 3.6-5.5 mm; mean walk 6.31-6.32 m; 19.4 GB at 65,536 worlds.
+[mujoco]
+status = "works"
+sim = { fps = 60, substeps = 3 }
+solver = { use_mujoco_contacts = false, integrator = "discrete", cone = "pyramidal", iterations = 2, ls_iterations = 4, njmax = 192, nconmax = 16 }
+model = { eq_solref = [1e-4, 1.0], eq_solimp = [0.9999, 0.9999, 0.001], geom_solref = [1e-4, 1.0], geom_solimp = [0.95, 0.95, 0.001], warn_overflow = 0 }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+# The 24 closures are solved directly, contacts included: one Cholesky factor of K = H~ + J^T W J per world, held in
+# registers by the dense closure kernel at every world count (closure_direct_dense_max_dofs = 64; the default takes
+# the 55-DOF, 460-entry factor only from 4,096 worlds, but with the foot contacts it is 25% faster at 1 world and 12%
+# at 1,024), and the foot-contact rows swept with responses taken through that factor (closure_direct_contacts =
+# "elim", no refinement of the responses). So 1 iteration closes the loops and 3 substeps pass the gate over every
+# world. 2 substeps fail at every setting tried (best 0.108 mm at baumgarte 1.9): the gap left is closure drift, which
+# grows with dt^2.
+# - closure_direct_contact_sweeps = 2 (default 16): 8 point feet need few sweeps; 16 -> 2 saves a third of the frame at
+#   1 world. Cost: foot penetration p99 0.45-0.48 mm, peak 2.4-3.7 mm (16 sweeps: p99 ~0, peak 0.15-0.78 mm).
+# - baumgarte = 1.6: a smaller gap than 1.3 at the same cost; from about 2 the direct solve diverges (2.2: NaN).
+# - update_mass_matrix_interval = 6: the mass matrix and its factor are refreshed every 2 frames (the crank turns 6
+#   degrees in between); 5% at 16,384 and 65,536 worlds against every frame. The walker's motion is set by the crank
+#   drive and the loops, so its mass barely shows; 6 is a choice, not a gate limit.
+# - closure_dd_threads = 32 (default 64): 9% at 1,024 worlds, neutral elsewhere.
+# - mass_solve = "articulated_body" and parallel_tree are the tree-pass speed levers (parallel_tree off: +24%);
+#   friction_anchor_beta = 0 is point friction at the feet (default anchors: +7% at 1 world, +15% at 1,024).
+# - rigid_body_angular_damping = 0 removes Steel's default 0.05 1/s damping of the free frame.
+# - articulation_constraint_max = 120 closure rows + 64.
+# Tuned 2026-12-08 (the Steel 0.4.0 docs tuning study, 3 processes per count, gate over every world); re-timed
+# 2026-12-15 on newton f7ba37a7f (RTX PRO 6000 Blackwell, warp 1.20), all gates pass: 1.46 / 2.00 / 10.67 / 42.04 ms per
+# frame at 1 / 1,024 / 16,384 / 65,536 worlds; worst closure gap 0.056 / 0.064 / 0.064 / 0.068 mm; foot penetration p99
+# 0.45-0.48 mm, peak 2.4-3.7 mm; mean walk 6.33-6.38 m; 1.7 / 1.9 / 5.4 / 16.6 GB.
+[steel]
+status = "works"
+sim = { fps = 60, substeps = 3 }
+model = { rigid_body_angular_damping = 0.0 }
+solver = { iterations = 1, baumgarte = 1.6, parallel_tree = true, friction_anchor_beta = 0.0, articulation_constraint_max = 184, update_mass_matrix_interval = 6, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", closure_direct_eps = 1e-5, closure_direct_dense_max_dofs = 64, closure_direct_contact_sweeps = 2, closure_direct_contact_refinements = 0, closure_dd_threads = 32, mass_solve = "articulated_body" } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+# LOX, Kamino's primal backend: each substep factors the bodies' 300 x 300 system once and splits it against
+# augmented-Lagrangian rows for every joint (the 24 closures included) and the contacts, so a few fixed iterations
+# hold the loops. 2 substeps x 3 fixed iterations (fixed_iterations: LOX never meets its 1e-5 tolerances here, so the
+# check only costs time). joint_proximal_relaxation = 1 relaxes the closure rows' frozen linear residual toward the
+# exact one at the candidate pose, which lets 2 substeps hold the loops (without it 3 substeps open to 0.10-0.13 mm);
+# joint_warmstart_scale = 0.5 starts each step from half of the last joint reactions (the default 0.9 opens the loops
+# with this few iterations). delta = 1e-3 is a symmetric contact dead zone in LOX: smaller values do not cut
+# penetration and open the loops. rotation_correction "continuous": the crank turns past 2 pi. PADMM needs 400-1,000
+# iterations at 1,024 worlds; SCC explodes or opens the loops.
+# 16 contacts per world (rigid_contact_max_per_world): Newton's estimate (180 per world) runs 65,536 worlds out of
+# memory; the eight feet need far fewer, and the gate is unchanged with it.
+# Tuned 2026-12-08 (the Steel 0.4.0 docs tuning study, ~600 jobs); re-timed 2026-12-15 on newton f7ba37a7f (RTX PRO 6000
+# Blackwell, warp 1.20), all gates pass: 1.96 / 7.61 / 101.0 / 389.6 ms per frame at 1 / 1,024 / 16,384 / 65,536 worlds;
+# worst closure gap 0.078 / 0.082 / 0.083 / 0.083 mm; foot penetration p99 3.8 mm, peak 3.9-4.0 mm; walk 6.38 m.
+[kamino]
+status = "works"
+sim = { fps = 60, substeps = 2 }
+collision = { rigid_contact_max_per_world = 16 }
+solver = { dynamics_solver = "lox", use_fk_solver = false, rotation_correction = "continuous", lox = { max_iterations = 3, fixed_iterations = true, joint_proximal_relaxation = 1.0, joint_warmstart_scale = 0.5 }, constraints = { delta = 1e-3 } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

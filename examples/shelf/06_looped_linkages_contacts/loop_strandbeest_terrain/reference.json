@@ -1,0 +1,22 @@
+{
+ "source": "Strandbeest impact study (Jansen walkers under impacts), its reference and tier files: 160-world reference ensembles (worlds 0-159) of Steel (sparse direct closures, elim contacts, 16 sweeps, Baumgarte 0.5) and MuJoCo Warp (discrete, elliptic cone, impratio 10) at 96 and 128 substeps, on the example's terrain",
+ "rule": "walk / tip / jam: mean of the four 160-world ensembles Steel and MJWarp(elliptic, impratio 10) at 96 and 128 substeps (same seeds = worlds 0..159); energy jump: the larger of the two Steel ensembles (MJWarp elliptic at 96-128 substeps pops blocks by up to 30 J in 3 of 160 worlds, a solver artifact absent from MJWarp pyramidal s128, elliptic s64 and Steel)",
+ "reference": {
+  "walk_mean_m": 6.221186754703614,
+  "tip_frac": 0.0625,
+  "jam_frac": 0.0359375,
+  "energy_jump_J": 4.56602235540344
+ },
+ "tier_h": {
+  "gap_mm": 0.1,
+  "block_walker_p99_mm": 1.0,
+  "block_terrain_p99_mm": 1.0,
+  "foot_terrain_p99_mm": 0.5,
+  "settled_speed_p99_mm_s": 5.0,
+  "walk_err_pct": 5.0,
+  "tip_frac_diff": 0.2,
+  "jam_frac_diff": 0.2,
+  "energy_jump_J": 20.0
+ },
+ "tier_h_note": "energy_jump_J = max(20 J, 1.5 x the reference's 4.57 J); foot_terrain_p99_mm was marked proposed by the study"
+}

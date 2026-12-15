@@ -1,0 +1,90 @@
+example = "loop_strandbeest_terrain"
+source = "Strandbeest bombard scene of the Jansen-walkers-under-impacts study and its re-tunes on skild-ai/newton main; the shelf's own scene"
+default = "steel"
+
+[check]
+# One 10 s run of 160 worlds: the study's ensemble (worlds 0-159) plus its sampled worlds.
+args = ["--world-count", "160", "--num-frames", "600"]
+
+[gallery]
+short = "Jansen's eight-legged walker crosses gravel, a slope and steps in a side wind while boxes are thrown at it."
+title = "Strandbeest on terrain"
+frame = 150
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+# The MJWarp re-tune of the Strandbeest row (skild-ai/newton main a43b52fbf). The bombard
+# study's pick with 9 substeps instead of 10, and the Euler damping, frictionloss, sensor, spring and damper terms
+# switched off (none of them is in the scene). "euler" with speculative Newton contacts (use_speculative_contacts,
+# the pipeline's speculative_contact_gap_max = 0): implicitfast with speculative contacts tears the loops, and
+# without them landing blocks sink 4-8 mm. The 24 closures are two CONNECT equalities each, stiff and flat (solref
+# 0.1 ms, solimp 0.9999); contacts solref 0.1 ms (clamped to 2 dt), solimp 0.99. 5 Newton / 3 line-search
+# iterations, pyramidal cone. Budgets from the screens' measured peaks: 48 contacts per world (peak 35 in one
+# world), 96 broad-phase pairs, njmax 320 (peak 233 rows), nconmax 48.
+# Tier H at every ladder point 1-196,608 worlds, 3 rounds each (262,144: GPU out of memory): 3.45 / 9.86 / 62.41 ms
+# per frame at 1 / 1,024 / 16,384 worlds, peak 264,460 world-frames/s at 32,768 (RTX PRO 6000 Blackwell, warp
+# 1.20). Thin margins: block-walker penetration p99 0.96 mm at 64 worlds (limit 1 mm), walk 4.1 % off the reference
+# (limit 5 %): the pyramidal cone creeps in friction.
+[mujoco]
+status = "works"
+sim = { fps = 60, substeps = 9 }
+collision = { broad_phase = "sap", rigid_contact_max_per_world = 48, shape_pairs_max_per_world = 96, speculative_contact_gap_max = 0.0 }
+solver = { use_mujoco_cpu = false, use_mujoco_contacts = false, use_speculative_contacts = true, integrator = "euler", cone = "pyramidal", iterations = 5, ls_iterations = 3, njmax = 320, nconmax = 48, run_qacc_smooth = false }
+model = { eq_solref = [1e-4, 1.0], eq_solimp = [0.9999, 0.9999, 0.001], geom_solref = [1e-4, 1.0], geom_solimp = [0.99, 0.99, 0.001, 0.5, 2.0], disableflags = ["eulerdamp", "frictionloss", "sensor", "spring", "damper"] }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+# Steel re-tune, round 2 (skild-ai/newton main a43b52fbf): the study's preset
+# with contact_friction_gap_max = 1 mm (friction rows only for contacts within 1 mm; the speculative ones keep their
+# normal row). The 24 closures are solved directly with the contacts: one sparse factor of K per world
+# (closure_direct_factor), the dense register kernel for the 55-DOF tree (closure_direct_dense_max_dofs = 80: 2.1x at
+# 16,384 worlds), contact rows swept through it (closure_direct_contacts = "elim", 8 sweeps, no refinement), so one
+# iteration closes the loops. 9 substeps: fewer lose the block-walker penetration p99 in some runs. baumgarte 1.0,
+# eps 1e-5, articulated-body mass solve and parallel_tree as the study; friction_anchor_beta = 0 (point friction);
+# drive_stiffness_theta = 1 (implicit crank drive). Depenetration is capped at 1 m/s on every body (the heavy-block
+# study's fix), and Steel's free-body damping is off. Budgets from measured peaks: 384 rows (peak 270), 48 contacts
+# and 96 broad-phase pairs per world.
+# Tier H at all 16 ladder points 1-262,144 worlds, 3 rounds each (393,216: GPU out of memory): 5.84 / 13.76 / 67.08
+# ms per frame at 1 / 1,024 / 16,384 worlds, peak 265,733 world-frames/s at 196,608 (RTX PRO 6000 Blackwell, warp
+# 1.20). The tightest tier is block-walker penetration p99 (worst 0.96 mm at 64 worlds, limit 1 mm), which is
+# noise-bound: the previous preset failed it at 1,024 worlds in 1 of 3 rounds.
+[steel]
+status = "works"
+sim = { fps = 60, substeps = 9 }
+collision = { broad_phase = "sap", rigid_contact_max_per_world = 48, shape_pairs_max_per_world = 96 }
+model = { rigid_body_max_depenetration_velocity = 1.0, rigid_body_angular_damping = 0.0, rigid_body_linear_damping = 0.0 }
+solver = { iterations = 1, update_mass_matrix_interval = 1, articulation_constraint_max = 384, baumgarte = 1.0, drive_stiffness_theta = 1.0, friction_anchor_beta = 0.0, parallel_tree = true, contact_friction_gap_max = 0.001, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", closure_direct_contact_sweeps = 8, closure_direct_contact_refinements = 0, closure_direct_eps = 1e-5, closure_direct_dense_max_dofs = 80, mass_solve = "articulated_body" } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+# The study's Kamino pick (skild-ai/newton main ef410d6e9; flagged): PADMM with the contact
+# stabilization gamma = 1 and Baumgarte alpha = 1, 10 substeps, rotation_correction "continuous" (the crank turns
+# past 2 pi). The SCC settings that win the other looped rows go non-finite here once the crank's torque limit is on.
+# Budgets: 128 contacts and 256 broad-phase pairs per world.
+# Flagged: misses the closure-gap tier at 4, 64, 160, 256 and 1,024 worlds (0.10-1.6 mm; holds at 1 and 16).
+# 244.7 / 2,270 ms per frame at 1 / 1,024 worlds, peak 451 world-frames/s at 1,024; 16,384 worlds run out of GPU
+# memory (the dense Delassus matrix).
+[kamino]
+status = "unstable"
+note = "closure gap 0.06-0.17 mm against 0.1 mm at 160 worlds, run to run (three runs at the pin: 0.172, 0.064, 0.085 mm)"
+sim = { fps = 60, substeps = 10 }
+collision = { broad_phase = "sap", rigid_contact_max_per_world = 128, shape_pairs_max_per_world = 256 }
+solver = { dynamics_solver = "padmm", rotation_correction = "continuous", constraints = { alpha = 1.0, gamma = 1.0 } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

@@ -1,0 +1,74 @@
+example = "loop_dual_arm"
+source = "common/loop_mechanisms.py mechanism dual_arm, with the parallel-platform study's ramp, squeeze feedforward and scoring (example.py)"
+default = "steel"
+
+[check]
+# Arguments `python -m shelf check` passes in test mode: the whole 4 s path at 120 fps, the frames in reference.npz.
+args = ["--num-frames", "480"]
+
+[gallery]
+short = "Two driven arms squeeze a 1 kg box with 20 N, one hand welded and one pinned, and lift, sway and tilt it."
+title = "Dual arm"
+frame = 240
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+[mujoco]
+status = "works"
+# MJWarp's discrete integrator at 1 step per 1/120 s frame: the revolute pin becomes 2 CONNECT equalities with time
+# constant 0.5 dt (eq_solref 1/240 s, damping ratio 1) and solimp 0.9999; MJWarp's default softness leaves a 0.38 mm gap
+# and a 3.5 % squeeze error. One solver iteration with 4 line-search iterations converges (equality rows only); every
+# unused constraint type is disabled and the constraint buffers are sized to the 6 rows. From the MJWarp re-tune
+# (skild-ai/newton a43b52fbf, warp 1.20.0, RTX PRO 6000): tier H at every ladder point 1 ... 4,194,304 worlds, 6,291,456
+# out of GPU memory; 0.207 / 0.243 / 0.401 ms per frame at 1 / 1,024 / 16,384 worlds, peak 54.7M world-frames/s at
+# 65,536; gap 0.011 mm, box 0.109 mm, 0.013 deg, squeeze 0.24 %. implicitfast, euler and rk4 are unstable at 1-2 steps
+# per frame.
+sim = { fps = 120, substeps = 1 }
+solver = { integrator = "discrete", iterations = 1, ls_iterations = 4, njmax = 6, nconmax = 1 }
+model = { eq_solref = [0.004166666666666667, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], disable = ["contact", "limit", "frictionloss", "spring", "damper", "sensor"], graph_conditional = false }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+status = "works"
+# The direct closure solve (kernel override closure_direct_factor "sparse"; closure_direct_eps stays at its default
+# 1e-3) solves the pin's 5 rows exactly each step, so 1 iteration at 1 step per 1/120 s frame holds the loop and the
+# squeeze; Baumgarte 1.0 closes each step's drift within the next; closure rows along the world axes. The row capacity
+# is the exact 5 rows (articulation_constraint_max) and the overflow warning is off; one thread per world's tree
+# (parallel_tree off) is the faster layout from 32,768 worlds up. Serial PGS needs 4 or more iterations, and
+# drive_stiffness_theta 0 breaks the squeeze (19.6 %). From the parallel-platform Steel re-tune (skild-ai/newton
+# a43b52fbf, warp 1.20.0, RTX PRO 6000): tier H at every ladder point 1 ... 6,291,456 worlds, 8,388,608 out of GPU
+# memory; 0.149 / 0.162 / 0.295 ms per frame at 1 / 1,024 / 16,384 worlds, peak 61.3M world-frames/s at 32,768; gap
+# 0.0067 mm, box 0.109 mm, 0.012 deg, squeeze 0.34 %.
+sim = { fps = 120, substeps = 1 }
+solver = { iterations = 1, baumgarte = 1.0, parallel_tree = false, closure_row_basis = "world", articulation_constraint_max = 5, warn_constraint_overflow = false, kernel_overrides = { closure_direct_factor = "sparse" } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[kamino]
+status = "works"
+# The LOX dynamics solver with its default settings at 1 step per 1/120 s frame (the pin is one revolute closure joint
+# outside the tree). Faster than the SCC example preset at scale (9 % at 16,384 worlds) with 27 % less memory per world.
+# From the parallel-platform study (skild-ai/newton main ef410d6e9, warp 1.20.0, RTX PRO 6000): tier H at every ladder
+# point 1 ... 1,572,864 worlds, 2,097,152 out of GPU memory; 0.332 / 0.429 / 2.629 ms per frame at 1 / 1,024 / 16,384
+# worlds, peak 6.90M world-frames/s at 1,572,864; gap 0.015 mm, box 0.119 mm, 0.015 deg, squeeze 0.38 %.
+sim = { fps = 120, substeps = 1 }
+solver = { dynamics_solver = "lox" }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

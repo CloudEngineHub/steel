@@ -5,7 +5,7 @@ click an example for its `presets.toml`. *other* lists coupled presets (several 
 scene) and `none` (examples that build no physics solver).
 
 ✅ works · ⚠️ unstable · — unsupported · · untested. **Bold** is the example's default.
-83 examples, 870 presets: 184 works, 1 unstable, 30 unsupported, 655 untested.
+104 examples, 1097 presets: 254 works, 7 unstable, 31 unsupported, 805 untested.
 
 
 ## 00_basics
@@ -87,23 +87,44 @@ scene) and `none` (examples that build no physics solver).
 | Example | xpbd | vbd | mujoco | featherstone | semi_implicit | feather_pgs | steel | kamino | implicit_mpm | style3d | other |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [linkages](shelf/05_looped_linkages/linkages/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
-| [loop_delta_robot](shelf/05_looped_linkages/loop_delta_robot/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
+| [loop_delta_robot](shelf/05_looped_linkages/loop_delta_robot/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · | mujoco_pnp ✅, steel_pnp ✅, kamino_pnp ✅ |
 | [loop_dr_testmech](shelf/05_looped_linkages/loop_dr_testmech/presets.toml) | · | · | · | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_dual_arm](shelf/05_looped_linkages/loop_dual_arm/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_five_bar](shelf/05_looped_linkages/loop_five_bar/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_fourbar](shelf/05_looped_linkages/loop_fourbar/presets.toml) | · | · | · | · | · | · | **✅** | ✅ | · | · |  |
-| [loop_hoberman_sphere](shelf/05_looped_linkages/loop_hoberman_sphere/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · | mujoco_all ✅, steel_all ✅, kamino_all ✅ |
+| [loop_hoberman_flower](shelf/05_looped_linkages/loop_hoberman_flower/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_hoberman_sphere](shelf/05_looped_linkages/loop_hoberman_sphere/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · | mujoco_all ✅, mujoco_scale ✅, steel_all ✅, steel_scale ✅, kamino_all ✅, kamino_scale ✅, kamino_scale_ldl ✅ |
+| [loop_jansen_leg](shelf/05_looped_linkages/loop_jansen_leg/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_parallel_gripper](shelf/05_looped_linkages/loop_parallel_gripper/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
+| [loop_scissor_lift](shelf/05_looped_linkages/loop_scissor_lift/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_stewart_platform](shelf/05_looped_linkages/loop_stewart_platform/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_toddlerbot_neck](shelf/05_looped_linkages/loop_toddlerbot_neck/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 
 ## 06_looped_linkages_contacts
 
 | Example | xpbd | vbd | mujoco | featherstone | semi_implicit | feather_pgs | steel | kamino | implicit_mpm | style3d | other |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [anymal_d_many_worlds](shelf/06_looped_linkages_contacts/anymal_d_many_worlds/presets.toml) | · | · | · | · | · | · | **✅** | ✅ | · | · |  |
-| [loop_dr_legs](shelf/06_looped_linkages_contacts/loop_dr_legs/presets.toml) | · | · | · | · | · | · | **✅** | ✅ | · | · | kamino_dvi ✅ |
+| [loop_cassie](shelf/06_looped_linkages_contacts/loop_cassie/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_dr_legs](shelf/06_looped_linkages_contacts/loop_dr_legs/presets.toml) | · | · | · | · | · | · | **✅** | ✅ | · | · | kamino_dvi ✅, steel_terrain ✅, mujoco_terrain ✅, kamino_terrain ✅ |
+| [loop_excavator](shelf/06_looped_linkages_contacts/loop_excavator/presets.toml) | · | · | · | · | · | · | **✅** | ⚠️ | · | · |  |
+| [loop_hoberman_throw](shelf/06_looped_linkages_contacts/loop_hoberman_throw/presets.toml) | · | · | ✅ | · | · | · | **✅** | ⚠️ | · | · | mujoco_drop ✅, steel_drop ✅, kamino_drop ⚠️ |
+| [loop_iit_softfoot](shelf/06_looped_linkages_contacts/loop_iit_softfoot/presets.toml) | · | · | ✅ | · | · | · | **✅** | — | · | · |  |
+| [loop_lerobot_legs](shelf/06_looped_linkages_contacts/loop_lerobot_legs/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_limx_luna](shelf/06_looped_linkages_contacts/loop_limx_luna/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_robotiq_curl](shelf/06_looped_linkages_contacts/loop_robotiq_curl/presets.toml) | · | · | ✅ | · | · | · | **✅** | ⚠️ | · | · |  |
+| [loop_strandbeest](shelf/06_looped_linkages_contacts/loop_strandbeest/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_strandbeest_blocks](shelf/06_looped_linkages_contacts/loop_strandbeest_blocks/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_strandbeest_terrain](shelf/06_looped_linkages_contacts/loop_strandbeest_terrain/presets.toml) | · | · | ✅ | · | · | · | **✅** | ⚠️ | · | · |  |
+| [loop_suspension](shelf/06_looped_linkages_contacts/loop_suspension/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_unitree_h2](shelf/06_looped_linkages_contacts/loop_unitree_h2/presets.toml) | · | · | ✅ | · | · | · | **✅** | ⚠️ | · | · |  |
 
 ## 07_articulations
 
 | Example | xpbd | vbd | mujoco | featherstone | semi_implicit | feather_pgs | steel | kamino | implicit_mpm | style3d | other |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| [articulation_cable187](shelf/07_articulations/articulation_cable187/presets.toml) | · | · | ✅ | · | · | · | **✅** | · | · | · | mujoco_air ✅, steel_air ✅ |
+| [articulation_tree134](shelf/07_articulations/articulation_tree134/presets.toml) | · | · | ✅ | · | · | · | **✅** | · | · | · | mujoco_air ✅, steel_air ✅ |
 | [balance_board](shelf/07_articulations/balance_board/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
 | [box_turn](shelf/07_articulations/box_turn/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
 | [controller_operational_space_hybrid_force_motion](shelf/07_articulations/controller_operational_space_hybrid_force_motion/presets.toml) | · | · | ✅ | · | · | · | **✅** | · | · | · |  |

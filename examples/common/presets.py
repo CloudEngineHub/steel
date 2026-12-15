@@ -13,6 +13,9 @@ the solver's status plus four groups of settings:
   ``Config`` for config-driven solvers (Kamino, implicit MPM). Nested tables set
   fields of nested configs. A ``collision_pipeline`` table builds a
   ``newton.CollisionPipeline`` from its keys for the solver to own and run in ``step()``.
+  A ``kernel_overrides`` table (Steel only) holds experimental choices that are not constructor
+  arguments yet, such as the direct loop-closure solve; the solver is built inside
+  ``newton._src.solvers.steel._testing.kernel_overrides`` with them and reads them once.
 * ``model``     -- per-solver model or builder tweaks that the example applies.
 
 Coupled examples put one sub-table per entry under the preset, e.g.
@@ -56,6 +59,26 @@ SECTIONS = ("sim", "collision", "solver", "model")
 _META_KEYS = {"status", "checked", "note", "reason", "check", "entries", "kind"}
 # The example browser's table (`python -m shelf play`): `short`, one line; `frame`, the preview's frame; `title`.
 GALLERY_KEYS = ("short", "frame", "title")
+# Keys a [steel] preset may set in `solver.kernel_overrides`: experimental Steel choices that are not constructor
+# arguments at the pinned Newton. They go through the private seam newton._src.solvers.steel._testing, which reads
+# each key with a default, so a misspelled or renamed key would be dropped silently; anything else is refused.
+# Re-check this list against the solver whenever the Newton pin moves.
+STEEL_KERNEL_OVERRIDES = frozenset(
+    {
+        "mass_solve",
+        "closure_direct_factor",
+        "closure_direct_contacts",
+        "closure_direct_contact_sweeps",
+        "closure_direct_contact_refinements",
+        "closure_direct_eps",
+        "closure_direct_dense_max_dofs",
+        "closure_direct_mimic",
+        "closure_compact_worlds_per_warp",
+        "closure_dd_lanes",
+        "closure_dd_threads",
+        "closure_ds_threads",
+    }
+)
 DEFAULT_THUMB_FRAME = 60
 
 _selected: str | None = None
@@ -161,6 +184,20 @@ class Preset:
         if pipeline is not None and "collision_pipeline" not in kwargs:
             newton = importlib.import_module("newton")
             kwargs["collision_pipeline"] = newton.CollisionPipeline(model, **pipeline)
+        overrides = settings.pop("kernel_overrides", None)
+        if overrides:
+            where = f"{self.path} [{self.name}.solver]"
+            if not issubclass(cls, importlib.import_module("newton").solvers.SolverSteel):
+                raise PresetError(f"{where}: kernel_overrides apply to SolverSteel only")
+            unknown = sorted(set(overrides) - STEEL_KERNEL_OVERRIDES)
+            if unknown:
+                raise PresetError(f"{where}: unknown kernel_overrides {unknown}; known: {sorted(STEEL_KERNEL_OVERRIDES)}")
+            testing = importlib.import_module("newton._src.solvers.steel._testing")
+            with testing.kernel_overrides(dict(overrides)):  # read once, at construction
+                return self._construct(cls, model, settings, kwargs)
+        return self._construct(cls, model, settings, kwargs)
+
+    def _construct(self, cls: type, model, settings: dict[str, Any], kwargs: dict[str, Any]):
         params = inspect.signature(cls.__init__).parameters
         if "config" in params and hasattr(cls, "Config") and "config" not in kwargs:
             return cls(model, config=self.make_config(model, cls), **kwargs)
@@ -178,9 +215,11 @@ class Preset:
         cls = cls or self.solver_class()
         config_cls = cls.Config
         where = f"{self.path} [{self.name}.solver]"
+        if self.solver.get("kernel_overrides"):
+            raise PresetError(f"{where}: kernel_overrides apply to SolverSteel only")
         # Top-level fields go to the constructor (they decide how nested configs are derived);
         # nested tables are applied afterwards to the nested configs it created.
-        settings = {k: v for k, v in self.solver.items() if k != "collision_pipeline"}
+        settings = {k: v for k, v in self.solver.items() if k not in ("collision_pipeline", "kernel_overrides")}
         scalars = {k: v for k, v in settings.items() if not isinstance(v, dict)}
         nested = {k: v for k, v in settings.items() if isinstance(v, dict)}
         fields = {f.name for f in dataclasses.fields(config_cls)} if dataclasses.is_dataclass(config_cls) else None

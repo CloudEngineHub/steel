@@ -1,0 +1,82 @@
+example = "loop_iit_softfoot"
+source = "MuJoCo Menagerie iit_softfoot/softfoot.xml @ 78ff4530 on the Menagerie test rig (grippers scaling study, row iit_softfoot)"
+license = "BSD-3-Clause"
+default = "steel"
+
+[check]
+# Arguments `python -m shelf check` passes in test mode: the whole 10.5 s script (bar, step, rock), the frames
+# reference.json covers.
+args = ["--num-frames", "630"]
+
+[gallery]
+short = "A rig presses the IIT SoftFoot onto a bar, a step and a rock; its rolling-joint chains wrap each one."
+title = "IIT SoftFoot"
+frame = 140
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+[mujoco]
+status = "works"
+# MJWarp re-tune of the grippers scaling study (2026-12-15, skild-ai/newton a43b52fbf, warp 1.20.0, RTX PRO 6000
+# Blackwell). Newton's collision pipeline makes the contacts (use_mujoco_contacts = false) and MJWarp
+# solves them with explicit Euler, whose implicit joint damping holds the 0.8 N m/rad chains; 7 substeps is the
+# floor: at 6 (or with the discrete integrator, or without eulerdamp) the penetration peak passes 0.5 mm. Newton's
+# method converges in about one iteration here, so 8 iterations and 4 line-search steps cost nothing extra.
+# Contacts, the loop and coupling equalities and the joint limits all use solref (2 dt, 1) (model.solref_steps) and
+# solimp (0.995, 0.9995, 0.001, 0.5, 2) (model.solimp). The contact gap of 0.1 mm (2 mm before) cuts the near
+# contacts from 135 to 52 per world, which was the only lever that bought throughput; contacts per world and
+# nconmax 64, njmax 112 are the measured use (52, 102 rows) plus margin, so worlds are identical and nothing overflows.
+# Tier H at every ladder point 1 .. 262,144 worlds (3.31 / 6.53 / 49.37 ms per frame at 1 / 1,024 / 16,384);
+# peak 355,028 world-frames/s at 12,288 worlds; GPU OOM at 327,680. Worst metrics: penetration peak 0.409 mm (82 %
+# of 0.5), loop gap peak 0.067 mm, hold angle 0.221 deg, settle 0.167 s.
+sim = { fps = 60, substeps = 7 }
+collision = { rigid_contact_max_per_world = 64 }
+model = { rigid_gap = 0.0001, solref_steps = [2.0, 1.0], solimp = [0.995, 0.9995, 0.001, 0.5, 2.0] }
+solver = { use_mujoco_cpu = false, use_mujoco_contacts = false, integrator = "euler", cone = "pyramidal", iterations = 8, ls_iterations = 4, nconmax = 64, njmax = 112 }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+status = "works"
+# Steel tuning study of the IIT SoftFoot row (2026-12-15, skild-ai/newton a43b52fbf, warp 1.20.0, RTX PRO 6000
+# Blackwell).
+# One iteration of the direct loop-closure solve: the 5 BALL closures (15 rows) and the 45 rolling-joint couplings
+# are factored (closure_direct_factor sparse, closure_direct_mimic factor) and the contacts swept 8 times against
+# that factor (closure_direct_contacts sweep, no refinements), on the articulated-body mass solve; nesterov_momentum
+# and contact_warmstart (with the pipeline's "latest" contact matching) carry the contact impulses across steps.
+# Row count is what costs here: joint_limit_activation_gap = 0.05 rad gives a hinge a limit row only near its limit
+# (the default gave all 182 hinges in the loops one: 33 -> 16 ms at 1 world); contact_friction_gap_max = -inf drops
+# the friction rows that frictionless contacts still get; contact_gap_gate = 0.5 mm leaves contacts farther apart
+# without a row. Peak 162 rows per world, so articulation_constraint_max = 192 (160 drops rows). 160 contacts per
+# world instead of the default 920 shrinks the contact sorts over the buffer (103.5 -> 89.9 ms and 21.9 -> 16.9 GB at
+# 16,384 worlds). Contact gap 1 mm, 6 substeps.
+# Tier H at every ladder point 1 .. 98,304 worlds (8.96 / 15.24 / 89.87 ms per frame at 1 / 1,024 / 16,384); peak
+# 182,318 world-frames/s at 16,384 worlds; GPU OOM at 131,072. Worst metrics: loop gap peak 0.122 mm (81 % of
+# 0.15), hold angle 0.231 deg (77 % of 0.3), penetration peak 0.281 mm, settle 0.167 s.
+sim = { fps = 60, substeps = 6 }
+collision = { rigid_contact_max_per_world = 160, contact_matching = "latest" }
+model = { rigid_gap = 0.001 }
+solver = { iterations = 1, enable_joint_limits = true, articulation_constraint_max = 192, nesterov_momentum = true, contact_warmstart = true, joint_limit_activation_gap = 0.05, contact_friction_gap_max = -inf, contact_gap_gate = 0.0005, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "sweep", closure_direct_mimic = "factor", closure_direct_contact_sweeps = 8, mass_solve = "articulated_body", closure_direct_dense_max_dofs = 96, closure_direct_contact_refinements = 0, closure_direct_eps = 0.001 } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+
+[kamino]
+status = "unsupported"
+reason = "SolverKamino ignores mimic joints and joint springs, so the 45 rolling-joint couplings and the 0.8 N m/rad chain springs would be lost; a penalty model of the 45 couplings through control.joint_f (as loop_robotiq_curl does for its few) would be a different scene"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

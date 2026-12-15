@@ -1,0 +1,103 @@
+example = "articulation_cable187"
+source = "large-articulation scaling study, its 187-DOF cable scene; presets from the study at skild-ai/newton ef410d6e9, re-checked at a43b52fbf"
+default = "steel"
+
+# Every preset is the study's tier-H pick for one environment (--env): [steel] / [mujoco] are tuned on the ground,
+# [steel_air] / [mujoco_air] in the air. Each table's check runs its own environment for 3 s (720 frames at 240 fps),
+# the study's strict-rule horizon; example.py scores tier H (finite, per-frame worst penetration p99 <= 5 mm and
+# max <= 15 mm, trajectory within 5 mm of reference_<env>.npz over 0.25 s).
+# Timings below: the study's means of 3 rounds on an RTX PRO 6000 Blackwell (warp 1.20.0), ms per frame at
+# 1 / 1,024 / 16,384 worlds and world-frames/s (wf/s).
+
+[check]
+args = ["--num-frames", "720", "--env", "ground"]
+
+[gallery]
+short = "A 7-DOF arm lets go of a 60-link ball-jointed cable onto the ground: 187 DOFs in one articulation."
+title = "Cable, 187 DOF"
+frame = 120
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+# MJWarp, ground (the study's final ladder on skild-ai/newton main ef410d6e9, re-timed unchanged by the MJWarp
+# re-tune on a43b52fbf: "no better setting"). MuJoCo's own contacts. 2 substeps, euler, elliptic cone,
+# 2 Newton / 2 line-search iterations. Contact gap 5 mm with a 2.5 mm geom margin and soft contacts (solref
+# timeconst 1/240 s, solimp 0.9 / 0.95); actuation, springs, dampers and euler damping off (the scene has none).
+# nconmax 256 / njmax 1,024 per world: right-sizing them (max nefc 183-189) halves memory but not time.
+# Tier H at every ladder point 1 ... 32,768 worlds; 4.47 / 12.27 / 124.5 ms, trajectory 2.92 mm, max penetration
+# 3.6 mm; peak 131.6k wf/s at 16,384; GPU out of memory at 65,536.
+[mujoco]
+status = "works"
+sim = { fps = 240, substeps = 2 }
+model = { shape_gap = 0.005, geom_margin = 0.0025, geom_solref = [0.004166666666666667, 1.0], geom_solimp = [0.9, 0.95, 0.001, 0.5, 2.0], disable = ["actuation", "spring", "damper", "eulerdamp"] }
+solver = { use_mujoco_cpu = false, nconmax = 256, njmax = 1024, iterations = 2, ls_iterations = 2, tolerance = 0.001, cone = "elliptic", integrator = "euler", kinematic_switchable_roots = false }
+check = { args = ["--num-frames", "720", "--env", "ground"] }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+# MJWarp, air (the study's final ladder on main ef410d6e9, re-timed unchanged by the MJWarp re-tune on
+# a43b52fbf). In the air this cable blows up (NaN within 1.5-3 s at >= 1,024 worlds) with discrete / euler /
+# implicitfast at 2-4 substeps even with njmax 2,048; euler at 8 substeps stays finite. solref timeconst 1/960 s
+# (2 substep dt), solimp 0.97 / 0.995. njmax 2,048 is ~60x the measured nefc but every right-sized budget that fits
+# 65,536+ worlds hits a rare NaN there. Tier H at every ladder point 1 ... 16,384 worlds; 9.00 / 25.79 / 227.4 ms,
+# trajectory 0.69 mm, no penetration; peak 72.0k wf/s at 16,384; GPU out of memory at 32,768 (4 MiB per world).
+[mujoco_air]
+kind = "mujoco"
+status = "works"
+sim = { fps = 240, substeps = 8 }
+model = { shape_gap = 0.005, geom_margin = 0.0025, geom_solref = [0.0010416666666666667, 1.0], geom_solimp = [0.97, 0.995, 0.001, 0.5, 2.0], disable = ["actuation", "spring", "damper", "eulerdamp"] }
+solver = { use_mujoco_cpu = false, nconmax = 512, njmax = 2048, iterations = 2, ls_iterations = 2, tolerance = 0.001, cone = "elliptic", integrator = "euler", kinematic_switchable_roots = false }
+check = { args = ["--num-frames", "720", "--env", "air"] }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+# Steel, ground (the study's final ladder on main ef410d6e9, unchanged and bitwise identical on the Steel re-run of
+# main 95de5367f + skild-ai/newton#136-139). kernel_overrides mass_solve = "articulated_body": the
+# O(n) articulated-body solve instead of a dense 187 x 187 factor. 2 substeps x 2 iterations (1 iteration goes NaN
+# at 65,536 worlds), baumgarte 0.8. Contact gap 0.5 mm instead of 2 mm: fewer speculative rows (4 iterations at
+# 16,384 worlds: 129k -> 230k wf/s). reuse_kinematics and update_mass_matrix_interval 2 (the mass matrix and its
+# factor are refreshed every second step). friction_anchor_beta 0: point friction. 256 rows per world (192 used).
+# Tier H at every ladder point 1 ... 65,536 worlds; 1.72 / 5.92 / 64.2 ms, trajectory 2.95 mm, penetration p99
+# 1.6-2.6 mm, max 8.4-8.9 mm; peak 256.0k wf/s at 32,768; GPU out of memory at 98,304. MJWarp: 1.9-2.6x slower.
+[steel]
+status = "works"
+sim = { fps = 240, substeps = 2 }
+model = { shape_gap = 0.0005 }
+solver = { iterations = 2, articulation_constraint_max = 256, baumgarte = 0.8, friction_anchor_beta = 0.0, reuse_kinematics = true, update_mass_matrix_interval = 2, kernel_overrides = { mass_solve = "articulated_body" } }
+check = { args = ["--num-frames", "720", "--env", "ground"] }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+
+# Steel, air (the study's final ladder on main ef410d6e9, unchanged and bitwise identical on the Steel
+# re-run). Articulated-body mass solve, 2 substeps x 1 iteration (self-contacts only, so one iteration
+# holds), contact gap 2 mm, reuse_kinematics, update_mass_matrix_interval 2, point friction, 160 rows per world
+# (69 used). Tier H at every ladder point 1 ... 98,304 worlds; 1.29 / 3.38 / 16.5 ms, trajectory 2.95 mm, self
+# penetration p99 0.4-0.8 mm, max 5.8-14.4 mm; peak 1.01M wf/s at 32,768; GPU out of memory at 131,072.
+# MJWarp: 7.0 / 7.6 / 13.8x slower at 1 / 1,024 / 16,384 worlds.
+[steel_air]
+kind = "steel"
+status = "works"
+sim = { fps = 240, substeps = 2 }
+model = { shape_gap = 0.002 }
+solver = { iterations = 1, articulation_constraint_max = 160, friction_anchor_beta = 0.0, reuse_kinematics = true, update_mass_matrix_interval = 2, kernel_overrides = { mass_solve = "articulated_body" } }
+check = { args = ["--num-frames", "720", "--env", "air"] }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+
+[kamino]
+status = "untested"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

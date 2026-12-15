@@ -1,0 +1,92 @@
+example = "loop_lerobot_legs"
+source = "LeRobot humanoid legs on seeded terrain; presets from the Steel legged-terrain study at skild-ai/newton a43b52fbf (scene from the LeRobot terrain study, stage 1)"
+default = "steel"
+
+[check]
+# Arguments `python -m shelf check` passes in test mode: the squat (the study's timing scene, 390 frames = 7.8 s) at
+# 64 worlds, whose sampled worlds 0, 8, ..., 56, 63 stand on the 9 reference terrain variants.
+args = ["--scene", "squat", "--world-count", "64", "--num-frames", "390"]
+
+[gallery]
+short = "Looped LeRobot legs (knee four-bars, two-rod ankles) squat on rough terrain under stiff PD drives."
+title = "LeRobot legs on terrain"
+frame = 150
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+[mujoco]
+status = "works"
+# MuJoCo-Warp, from the MJWarp re-tune of the legged-terrain study (skild-ai/newton a43b52fbf = this Newton pin):
+# 6 substeps (3.3 ms), Newton's pipeline contacts on substeps 0 and 3 (collide_every 3),
+# discrete integrator, pyramidal cones, Newton solver 8 / line search 8 iterations. The loops are MuJoCo CONNECT
+# equalities; eq_solref 1 ms with solimp 0.9999 holds them to 0.005 mm, geom_solref 1 ms / solimp 0.995 keeps the
+# soles within 0.6 mm of the terrain. njmax 128 rows and nconmax 32 contacts per world (peak use 90 rows, 18 contacts)
+# cut memory 4.6x against the defaults; contacts are detected 3 mm out (rigid_gap).
+# Tier H at every ladder point 1-393,216 worlds (3 rounds each): 2.46 / 5.76 / 31.90 ms per frame at 1 / 1,024 /
+# 16,384 worlds, peak 545,319 world-frames/s at 65,536. First fail 524,288 worlds: Warp int32 array-shape limit at model
+# finalize (per-world heightfield copies). Worst metric: squat pelvis orientation 0.83-1.0 deg against the 1.0 deg
+# limit, run-to-run chaotic (an identical config once hit 1.009 deg). Walking falls tier held (+0.049 pt).
+sim = { fps = 50, substeps = 6, collide_every = 3 }
+# max_triangle_pairs = max(1_000_000, 512 * worlds); rigid_contact_max = the solver's own contact count (nconmax x worlds)
+collision = { max_triangle_pairs_per_world = 512 }
+model = { rigid_gap = 0.003, eq_solref = [0.001, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], geom_solref = [0.001, 1.0], geom_solimp = [0.995, 0.995, 0.001, 0.5, 2.0] }
+solver = { use_mujoco_contacts = false, integrator = "discrete", cone = "pyramidal", iterations = 8, ls_iterations = 8, njmax = 128, nconmax = 32 }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+status = "works"
+# Steel, from the Steel re-run of the legged-terrain study on main + skild-ai/newton#135-139 (skild-ai/newton
+# f7ba37a7): 2 substeps (10 ms), collide every substep. The six BALL loops go through the sparse direct
+# closure factor (closure_direct_factor "sparse", eps 1e-4, dense variant for articulations of <= 64 DOFs) and
+# everything else (contacts with friction, drives) through Steel's matrix-free sweep, 12 sweeps per step with
+# Nesterov momentum ("sweep" mode, skild-ai/newton#136); one outer iteration; the articulated-body mass solve with
+# one tree per thread block (parallel_tree); drives fully implicit in the step (drive_stiffness_theta 0); baumgarte 1
+# closes drift in one step; 160 constraint rows per articulation (sweep mode needs more than 128); mass matrix every
+# step. The free root has no angular damping (Steel's default is 0.05 1/s; the reference and the other solvers have
+# none). Contacts are detected 5 mm out; 32 contacts per world (peak use 18). Tier H at every ladder point 1-393,216
+# worlds in all 3 rounds (the first Steel ladder on this row to hold strictly): 1.905 / 4.539 / 26.653 ms per frame at 1
+# / 1,024 / 16,384 worlds, peak 672,305 world-frames/s at 65,536. First fail 524,288 worlds: Warp int32 array-shape
+# limit at model finalize. Tightest margin: push joint error 0.91 of its limit (1,024 worlds); penetration peak 0.43 mm
+# (limit 1.0). Walking falls tier held (0.016 % for each policy). No flag.
+sim = { fps = 50, substeps = 2, collide_every = 1 }
+# rigid_contact_max = 32 * worlds; max_triangle_pairs = max(1_000_000, 512 * worlds)
+collision = { rigid_contact_max_per_world = 32, max_triangle_pairs_per_world = 512 }
+model = { rigid_gap = 0.005, rigid_body_angular_damping = 0.0 }
+solver = { iterations = 1, parallel_tree = true, drive_stiffness_theta = 0.0, baumgarte = 1.0, articulation_constraint_max = 160, nesterov_momentum = true, update_mass_matrix_interval = 1, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "sweep", mass_solve = "articulated_body", closure_direct_contact_sweeps = 12, closure_direct_dense_max_dofs = 64, closure_direct_eps = 1e-4 } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[kamino]
+status = "works"
+# Kamino, from the legged-terrain study (skild-ai/newton ef410d6e9; no Kamino re-tune result for this row): SCC
+# sparse dynamics with alpha = gamma = 0.2 and 8 alternating iterations, 4 substeps (5 ms), Newton's pipeline
+# contacts on substeps 0 and 2 (collide_every 2, 9 % faster than every substep and still H), Kamino's own collision
+# detector off; contacts detected 2 mm out, 32 contacts per world (also the model's rigid_contact_max).
+# Tier H at every ladder point 1-98,304 worlds: 2.96 / 10.80 / 95.93 ms per frame at 1 / 1,024 / 16,384 worlds, peak
+# 179,789 world-frames/s at 65,536. First fail 131,072 worlds: "Sparse SCC projection exceeds the supported int32 index
+# range" (size limit; GPU memory 90.6 GB at 98,304). Worst metric: squat pelvis position 10.7 mm (limit 11). Walking
+# falls tier held (+0.0 pt). No flag.
+sim = { fps = 50, substeps = 4, collide_every = 2 }
+# rigid_contact_max = 32 * worlds; max_triangle_pairs = max(1_000_000, 512 * worlds)
+collision = { rigid_contact_max_per_world = 32, max_triangle_pairs_per_world = 512 }
+model = { rigid_gap = 0.002 }
+solver = { dynamics_solver = "scc", sparse_dynamics = true, constraints = { alpha = 0.2, gamma = 0.2 }, scc = { max_alternating_iterations = 8 } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

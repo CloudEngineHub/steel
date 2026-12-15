@@ -1,0 +1,91 @@
+example = "loop_cassie"
+source = "Agility Cassie on seeded terrain; presets from the Steel legged-terrain study and its Steel and MuJoCo-Warp re-tunes at skild-ai/newton a43b52fbf; model MuJoCo Menagerie agility_cassie @ bf756430"
+default = "steel"
+
+[check]
+# The push scene (3 s, 40 N sideways for 0.1 s at 1 s) at 64 worlds: the measured worlds 0, 1, 9, 16, 24, 32, 39, 47,
+# 54, 62, 63 stand on terrain variants of reference.npz, so test_final checks all of tier H on each of them
+# (closure gap, foot penetration peak and p99, pelvis and joint tracking, no fall) and finiteness in every world.
+args = ["--world-count", "64", "--scene", "push", "--num-frames", "150"]
+
+[gallery]
+short = "Agility Cassie on rough terrain: four BALL loop closures, leaf springs and a 50 Hz balance law through a squat."
+title = "Cassie on terrain"
+frame = 150
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+# MuJoCo-Warp, from the MJWarp re-tune of the legged-terrain study (skild-ai/newton a43b52fbf = this pin): the
+# study's earlier MuJoCo-Warp preset with the contact gap cut from 5 to 0.2 mm, which cuts the heightfield triangle-pair
+# work (collision is ~64 % of the frame at 32,768 worlds). 16 substeps (1.25 ms) collide every substep, discrete
+# integrator, pyramidal cones; contacts solref 1 ms (MuJoCo clamps it to 2 dt) / solimp 0.995, the four connects solref
+# 1 ms / solimp 0.9999, applied to the MuJoCo-Warp model after construction. nconmax 48 / njmax 320 per world leave
+# headroom so a fallen unmeasured world cannot overflow. 15 substeps (gap 1 mm) penetrate 1.02-1.12 mm; 14 substeps
+# penetrated 1.19 mm at 262,144 worlds. Rigid contacts: the solver's get_max_contact_count(). Tier H at every ladder
+# point 1-393,216 worlds (RTX PRO 6000, warp 1.20.0): 7.42 / 17.86 / 82.87 ms per frame at 1 / 1,024 / 16,384 worlds,
+# peak 210,072 world-frames/s at 98,304; 458,752 worlds GPU OOM (96 GB), 524,288 the heightfield size limit of Newton's
+# finalize.
+[mujoco]
+sim = { fps = 50, substeps = 16, collide_every = 1 }
+collision = { max_triangle_pairs_per_world = 512 }
+model = { rigid_gap = 0.0002, geom_solref = [0.001, 1.0], geom_solimp = [0.995, 0.995, 0.001, 0.5, 2.0], eq_solref = [0.001, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0] }
+solver = { use_mujoco_contacts = false, use_mujoco_cpu = false, nconmax = 48, njmax = 320, cone = "pyramidal", integrator = "discrete" }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, Quadro RTX 6000"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+# Steel, from the Steel re-run of the legged-terrain study on Newton main + skild-ai/newton#135-139 (skild-ai/newton
+# f7ba37a7 for 1-131,072 worlds, a merge build 34d01e60 above). 2 substeps, 1 iteration: the loop
+# closures go through the sparse direct factor (closure_direct_factor) and the contacts through Steel's regular
+# matrix-free sweep beside it (closure_direct_contacts = "sweep", 20 sweeps), with the articulated-body mass solve;
+# drive_stiffness_theta 1 treats the stiff leaf-spring drives implicitly (theta 0 drops robots on marginal patches),
+# baumgarte 1. No refinement of the direct solve (it only tightens a closure gap already 5x under the 0.1 mm bound,
+# for +6-8 % time). 64 rigid contacts per world on the model and the pipeline: Steel sizes its contact scratch from
+# model.rigid_contact_max (1.8x faster and 10x less memory than the default estimate); 256 rows per world so a fallen
+# world cannot overflow. Collide every substep (once per frame fails on the line feet for every solver).
+# Tier H (measured-world rule) at every ladder point 1-393,216 worlds (RTX PRO 6000, warp 1.20.0): 1.666 / 3.022 /
+# 17.158 ms per frame at 1 / 1,024 / 16,384 worlds, peak 1,001,316 world-frames/s at 65,536; 524,288 worlds hit the
+# heightfield size limit of Newton's finalize. Flag: from 32,768 worlds 1-5 unmeasured robots per run fall (outside
+# the measured-world H rule; 0 up to 16,384; the published 3-substep preset dropped 1-2 per run).
+[steel]
+sim = { fps = 50, substeps = 2, collide_every = 1 }
+collision = { rigid_contact_max_per_world = 64, max_triangle_pairs_per_world = 512 }
+model = { rigid_gap = 0.005, rigid_contact_max_per_world = 64 }
+solver = { iterations = 1, parallel_tree = true, drive_stiffness_theta = 1.0, baumgarte = 1.0, articulation_constraint_max = 256, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "sweep", closure_direct_contact_sweeps = 20, closure_direct_contact_refinements = 0, closure_direct_dense_max_dofs = 64, closure_direct_eps = 1e-4, mass_solve = "articulated_body" } }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, Quadro RTX 6000"
+
+# Kamino, from the legged-terrain study (skild-ai/newton ef410d6e9): SCC dynamics with
+# sparse dynamics, constraint alpha = gamma = 0.2, 24 alternating iterations x 1 inequality sweep, 3 substeps,
+# collide every substep, contact gap 5 mm (2 mm let one patch penetrate 1.64 mm on landing), 48 contacts per world
+# on the model (Kamino sizes its per-world contact buffers from model.rigid_contact_max) and the pipeline. Contacts
+# come from the example's Newton pipeline. Kamino's default PADMM at 4 substeps falls over; 12-16 alternations drop
+# robots on marginal patches; 2 substeps penetrate 1.02 mm.
+# Tier H at every ladder point 1-65,536 worlds (RTX PRO 6000, warp 1.20.0): 2.42 / 6.82 / 65.57 ms per frame at
+# 1 / 1,024 / 16,384 worlds, peak 255,350 world-frames/s at 65,536; 98,304 worlds exceed int32 in Kamino's sparse
+# SCC projection.
+[kamino]
+sim = { fps = 50, substeps = 3, collide_every = 1 }
+collision = { rigid_contact_max_per_world = 48, max_triangle_pairs_per_world = 512 }
+model = { rigid_gap = 0.005, rigid_contact_max_per_world = 48 }
+solver = { dynamics_solver = "scc", sparse_dynamics = true, constraints = { alpha = 0.2, gamma = 0.2 }, scc = { max_alternating_iterations = 24, inequality_sweeps_per_iteration = 1 } }
+status = "works"
+checked = "2026-12-15, newton a43b52fbf, Quadro RTX 6000"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

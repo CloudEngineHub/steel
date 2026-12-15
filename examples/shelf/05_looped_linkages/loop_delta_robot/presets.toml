@@ -20,6 +20,23 @@ status = "untested"
 [mujoco]
 status = "untested"
 
+[mujoco_pnp]
+kind = "mujoco"
+status = "works"
+# --scenario pnp. MJWarp's discrete integrator at 6 steps per 20 ms frame (3.3 ms): the 5 ball closures are CONNECT
+# equalities with time constant 0.5 dt and damping ratio 0.5 (MJWarp's safety clamp raises the time constant to 2 dt)
+# and solimp 0.9999; one solver iteration and one line-search iteration (equality rows only); every unused constraint
+# type is disabled and the constraint buffers are sized to the 15 rows. Targets at the end of each step. From the
+# parallel-platform study (skild-ai/newton main ef410d6e9, warp 1.20.0, RTX PRO 6000; the later MJWarp re-tune at
+# skild-ai/newton a43b52fbf found nothing faster): tier H at every ladder point 1 ... 2,097,152 worlds, 3,145,728 out of
+# GPU memory; 1.320 / 1.652 / 4.449 ms per frame at 1 / 1,024 / 16,384 worlds, peak 3.81M world-frames/s at 32,768; gap
+# 0.041 mm, platform 0.868 mm, 0.003 deg.
+check = { args = ["--num-frames", "165", "--scenario", "pnp"] }
+sim = { fps = 50, substeps = 6, target_phase = 1.0 }
+solver = { integrator = "discrete", iterations = 1, ls_iterations = 1, njmax = 16, nconmax = 1 }
+model = { eq_solref = [0.0016666666666666668, 0.5], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], disable = ["limit", "frictionloss", "spring", "damper", "sensor", "contact"], graph_conditional = false }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
 [featherstone]
 status = "untested"
 
@@ -41,8 +58,39 @@ sim = { fps = 50, substeps = 2 }
 solver = { solve_mode = "serial", iterations = 28, articulated_contact_response = "immediate" }
 checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
+[steel_pnp]
+kind = "steel"
+status = "works"
+# --scenario pnp: a 0.5 kg part on 3.8 g pick-and-place moves with stiff servos. The [steel] preset above (serial, 2 x
+# 28 iterations) opens the loops to 0.87 mm here and lags the reference by 2.8 mm. The direct closure solve (kernel
+# override closure_direct_factor "sparse") solves the 15 ball-closure rows each step, so 1 iteration holds; 5 steps per
+# 20 ms frame keep the platform within 1 mm of the reference (the error is first order in the step). closure_row_basis
+# "world" and the direct solve's row regularization closure_direct_eps 3e-3 (default 1e-3) are the speed levers of the
+# delta re-tune; Baumgarte 1.0; parallel_tree spreads each world's tree over a warp. From the delta Steel re-tune
+# (skild-ai/newton a43b52fbf, warp 1.20.0, RTX PRO 6000): tier H at every ladder point 1 ... 2,097,152 worlds, 3,145,728
+# out of GPU memory; 0.924 / 1.015 / 3.977 ms per frame at 1 / 1,024 / 16,384 worlds, peak 4.12M world-frames/s at
+# 16,384; gap 0.062 mm, platform 0.932 mm, 0.092 deg (the orientation bound 0.1 deg has 8 % margin).
+check = { args = ["--num-frames", "165", "--scenario", "pnp"] }
+sim = { fps = 50, substeps = 5, target_phase = 1.0 }
+solver = { iterations = 1, baumgarte = 1.0, parallel_tree = true, closure_row_basis = "world", kernel_overrides = { closure_direct_factor = "sparse", closure_direct_eps = 0.003 } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
 [kamino]
 status = "untested"
+
+[kamino_pnp]
+kind = "kamino"
+status = "works"
+# --scenario pnp. SCC (the DVI solver) with the earworm example's settings and one alternation between the bilateral and
+# unilateral solves (no contacts or limits); Baumgarte alpha 1.0 (0.05 leaves the loops 8-12x wider at the same cost);
+# LLTBRCM with parallel factorization; 6 steps per 20 ms frame. Targets at the end of each step. From the
+# parallel-platform study (skild-ai/newton main ef410d6e9, warp 1.20.0, RTX PRO 6000): tier H at every ladder point 1
+# ... 262,144 worlds, 393,216 out of GPU memory; 1.863 / 3.687 / 38.28 ms per frame at 1 / 1,024 / 16,384 worlds, peak
+# 0.435M world-frames/s at 32,768; gap 0.029 mm, platform 0.873 mm, 0.0006 deg.
+check = { args = ["--num-frames", "165", "--scenario", "pnp"] }
+sim = { fps = 50, substeps = 6, target_phase = 1.0 }
+solver = { dynamics_solver = "scc", sparse_dynamics = true, sparse_jacobian = true, use_fk_solver = false, constraints = { alpha = 1.0, beta = 0.011, gamma = 0.015 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true }, tolerance = 1e-5, regularization = 1e-8, max_alternating_iterations = 1, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1 } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

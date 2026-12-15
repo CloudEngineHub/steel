@@ -1,0 +1,130 @@
+example = "loop_hoberman_throw"
+source = "loop_hoberman_throw/example.py (the many-closure scaling study's Hoberman sphere thrown / dropped on the ground)"
+default = "steel"
+
+[check]
+# Arguments `python -m shelf check` passes in test mode: the whole throw (3 s at 50 fps), scored against
+# reference_throw.npz. The [<solver>_drop] tables check the drop (1.2 s at 200 fps) against reference_drop.npz.
+args = ["--num-frames", "150"]
+
+[gallery]
+short = "A Hoberman sphere of 91 closed loops, thrown with spin, bounces and rolls on the ground."
+title = "Hoberman sphere throw"
+frame = 30
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+# The tuned presets below come from the many-closure scaling study's thrown-Hoberman-sphere row (skild-ai/newton
+# main ef410d6e9), RTX PRO 6000 Blackwell, every world at the same pose, timed as the
+# mean ms per frame over full-horizon CUDA-graph replays of the throw from its initial state (3 rounds). Tier H: throw
+# loop gap <= 0.1 mm, penetration <= 1 mm, first-bounce COM velocity error <= 0.05 m/s (horizontal and vertical);
+# drop loop gap, penetration, COM error at 1 s <= 5 mm and scissor angle within 1 deg; a preset holds H only if the
+# throw passes at every ladder point and the drop at 1 / 1,024 / 16,384 worlds with the same settings and substeps.
+[mujoco]
+status = "works"
+# From the many-closure scaling study (skild-ai/newton main ef410d6e, mujoco-warp 4.1.0). Loop closures as CONNECT
+# pairs (SolverMuJoCo makes them from the REVOLUTE closures) at solref 16 ms / solimp 0.9999 on every equality; contacts
+# from Newton's collision pipeline (use_mujoco_contacts = false, 48 per world, 10 mm gap) with a direct contact law on
+# every geom: stiffness -2e6, damping -3000, solimp 0.97; discrete integrator, Newton solve, pyramidal cone. 20
+# substeps: the first-bounce rebound error (flight vz) sits at 0.042-0.060 m/s for 8-16 substeps and every contact
+# solref / solimp / cone variant, so identical worlds land on either side of the limit; 20 is the first count with
+# margin everywhere. Tier H at every ladder point (throw ratio 0.61-0.65, drop 0.71-0.74): 22.2 / 124.8 / 1,488 ms per
+# frame at 1 / 1,024 / 16,384 worlds, peak 11,009 world-frames/s at 16,384; ladder 1-65,536 worlds, first fail 98,304
+# (GPU OOM). The MJWarp re-tune (main a43b52fb = this pin) found no better setting: retimed 124.5 / 1,486.6 ms at 1,024
+# / 16,384.
+sim = { fps = 50, substeps = 20 }
+collision = { rigid_contact_max_per_world = 48 }
+solver = { use_mujoco_contacts = false, nconmax = 48, njmax = 738, integrator = "discrete", solver = "newton", cone = "pyramidal", iterations = 100, ls_iterations = 50 }
+model = { rigid_gap = 0.01, eq_solref = [0.016, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], geom_solref = [-2000000.0, -3000.0], geom_solimp = [0.97, 0.97, 0.001, 0.5, 2.0] }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[mujoco_drop]
+kind = "mujoco"
+status = "works"
+# The drop with the [mujoco] settings (same substeps per frame, so a quarter of the substep): recorded drop ratio 0.71-0.74
+# at 1 / 1,024 / 16,384 worlds (20.6 / 111.1 / 1,397.8 ms per frame).
+check = { args = ["--scenario", "drop", "--num-frames", "240"] }
+sim = { fps = 200, substeps = 20 }
+collision = { rigid_contact_max_per_world = 48 }
+solver = { use_mujoco_contacts = false, nconmax = 48, njmax = 738, integrator = "discrete", solver = "newton", cone = "pyramidal", iterations = 100, ls_iterations = 50 }
+model = { rigid_gap = 0.01, eq_solref = [0.016, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], geom_solref = [-2000000.0, -3000.0], geom_solimp = [0.97, 0.97, 0.001, 0.5, 2.0] }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+status = "works"
+# The many-closure scaling study's Steel pick, re-run on merge 238434e2 (main 95de5367f + skild-ai/newton#136-139).
+# The 91 closures and the ~14 ground contacts per world go through the experimental sparse direct closure
+# solve (kernel_overrides): one sparse factor of the 455 closure rows per world (eps 1e-3), contact rows eliminated
+# through it and swept 16 times, articulated-body mass solve, one outer iteration. 6 substeps and 16 sweeps are floors
+# (5 substeps or 12 sweeps miss the first-bounce horizontal velocity at scale; a 2 mm gap misses too). Contact
+# refinements 0: the pin's default 1 stiffens the closures under contact (gap 0.048 -> 0.0096 mm) for +46-51 % per
+# frame, while the tier is bound by the flight velocity error (0.036 of 0.05 m/s), which refinement barely moves.
+# articulation_constraint_max = 5 x 91 closure rows + 128 contact rows; 48 contacts per world (peak ~14); 3 mm gap.
+# Free-root angular damping 0 (Steel's default 0.05 1/s spins the sphere down before it lands).
+# Tier H at every ladder point (throw ratio 0.71-0.72, drop 0.76-0.79): 7.90 / 28.4 / 364.2 ms per frame at 1 / 1,024 /
+# 16,384 worlds, peak 45,884 world-frames/s at 65,536; ladder 1-131,072 worlds, first fail 196,608 (GPU OOM).
+sim = { fps = 50, substeps = 6 }
+collision = { rigid_contact_max_per_world = 48 }
+solver = { iterations = 1, baumgarte = 0.5, parallel_tree = true, update_mass_matrix_interval = 1, drive_stiffness_theta = 0.0, friction_anchor_beta = 0.0, articulation_constraint_max = 583, free_body_constraint_max = 64, kernel_overrides = { mass_solve = "articulated_body", closure_direct_factor = "sparse", closure_direct_eps = 1e-3, closure_direct_contacts = "elim", closure_direct_contact_sweeps = 16, closure_direct_contact_refinements = 0 } }
+model = { rigid_gap = 0.003, rigid_body_angular_damping = 0.0 }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[steel_drop]
+kind = "steel"
+status = "works"
+# The drop with the [steel] settings (same substeps per frame, so a quarter of the substep): recorded drop ratio 0.76-0.79
+# at 1 / 1,024 / 16,384 worlds (9.25 / 31.5 / 398.4 ms per frame).
+check = { args = ["--scenario", "drop", "--num-frames", "240"] }
+sim = { fps = 200, substeps = 6 }
+collision = { rigid_contact_max_per_world = 48 }
+solver = { iterations = 1, baumgarte = 0.5, parallel_tree = true, update_mass_matrix_interval = 1, drive_stiffness_theta = 0.0, friction_anchor_beta = 0.0, articulation_constraint_max = 583, free_body_constraint_max = 64, kernel_overrides = { mass_solve = "articulated_body", closure_direct_factor = "sparse", closure_direct_eps = 1e-3, closure_direct_contacts = "elim", closure_direct_contact_sweeps = 16, closure_direct_contact_refinements = 0 } }
+model = { rigid_gap = 0.003, rigid_body_angular_damping = 0.0 }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[kamino]
+status = "unstable"
+# From the many-closure scaling study (main ef410d6e): SCC (ex-DVI) at its default iteration settings, joint Baumgarte
+# alpha 1, contact Baumgarte gamma 1, 16 substeps; every joint is a constraint (no tree), contacts from Newton's
+# pipeline, 256 per world (it overflowed 48 while sinking in the smoke runs), 10 mm gap. The only Kamino setting the
+# study found with penetration < 1 mm (the Hoberman flower's SCC form sinks 44 mm at 4 substeps). It MISSES tier H
+# everywhere: throw ratio 4.89 (tier M; first-bounce horizontal velocity error 0.244 m/s against 0.05, vertical 0.055),
+# drop ratio 3.33 (scissor angle 3.3 deg off against 1). 385 / 2,645 ms per frame at 1 / 1,024 worlds, peak 387
+# world-frames/s at 1,024; ladder 1-1,024 worlds, first fail 4,096 (GPU OOM). The Kamino re-tune has no result for this
+# row.
+sim = { fps = 50, substeps = 16 }
+collision = { rigid_contact_max_per_world = 256 }
+solver = { dynamics_solver = "scc", constraints = { alpha = 1.0, gamma = 1.0 } }
+model = { rigid_gap = 0.01 }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+note = "check failed: AssertionError: tier H (throw): flight_vxy 0.2399 > 0.05"
+
+[kamino_drop]
+kind = "kamino"
+status = "unstable"
+# The drop with the [kamino] settings: recorded drop ratio 3.33 (misses tier H) at 1 / 1,024 worlds (361 / 2,723 ms).
+check = { args = ["--scenario", "drop", "--num-frames", "240"] }
+sim = { fps = 200, substeps = 16 }
+collision = { rigid_contact_max_per_world = 256 }
+solver = { dynamics_solver = "scc", constraints = { alpha = 1.0, gamma = 1.0 } }
+model = { rigid_gap = 0.01 }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+note = "check failed: AssertionError: tier H (drop): phi_err_deg 3.327 > 1.0"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

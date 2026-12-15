@@ -1,0 +1,76 @@
+example = "loop_five_bar"
+source = "common/loop_mechanisms.py mechanism five_bar, with the parallel-platform study's motion, preload and frame rate (example.py)"
+default = "steel"
+
+[check]
+# Arguments `python -m shelf check` passes in test mode: the whole 5 s sweep at 120 fps, the frames in reference.npz.
+args = ["--num-frames", "600"]
+
+[gallery]
+short = "Two driven cranks sweep a five-bar arm's end-effector into its stretched singular poses and back."
+title = "Five-bar"
+frame = 150
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+[mujoco]
+status = "works"
+# MJWarp's discrete integrator (implicit in the PD stiffness) at 1 step per 1/120 s frame: the revolute closure is an
+# equality with time constant 1 dt (8.3 ms, damping ratio 1) and solimp 0.9999; one solver iteration and 4 line-search
+# iterations (equality rows only). Every unused constraint type is disabled and the constraint buffers are sized to the
+# 6 rows. Explicit-stiffness integrators need 2-3 steps per frame here, and default equalities miss the gap. From the
+# MJWarp re-tune (skild-ai/newton a43b52fbf, warp 1.20.0, RTX PRO 6000; the parallel-platform study's physics plus the
+# buffer and disable knobs): tier H at every ladder point 1 ... 8,388,608 worlds, 12,582,912 out of GPU memory; 0.198 /
+# 0.222 / 0.288 ms per frame at 1 / 1,024 / 16,384 worlds, peak 87.1M world-frames/s at 131,072; gap 0.070 mm,
+# end-effector 0.141 mm, 0.054 deg.
+sim = { fps = 120, substeps = 1 }
+solver = { integrator = "discrete", iterations = 1, ls_iterations = 4, njmax = 6, nconmax = 1 }
+model = { eq_solref = [0.008333333333333333, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], disable = ["contact", "limit", "frictionloss", "spring", "damper", "sensor"], graph_conditional = false }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+status = "works"
+# The direct closure solve (kernel override closure_direct_factor "sparse"; the dense tiny path at 4 DOF) solves the
+# revolute closure's rows exactly each step, so 1 iteration at 1 step per 1/120 s frame holds the loop; Baumgarte 1.5
+# closes each step's drift within the next (gap 0.015 vs 0.023 mm at 1.0, same cost). World-axis closure rows: the
+# planar loop on a fixed base never tilts, so they give the eig basis's answer, a little faster. The row capacity is
+# the exact 5 rows (default 32) and the overflow warning is off; both are speed only.
+# From the parallel-platform Steel re-tune (skild-ai/newton a43b52fbf, warp 1.20.0, RTX PRO 6000; on the
+# parallel-platform study's direct-solve pick): tier H at every ladder point 1 ... 8,388,608 worlds,
+# 12,582,912 out of GPU memory; 0.131 / 0.138 / 0.202 ms per frame at 1 / 1,024 / 16,384 worlds, peak 93.8M
+# world-frames/s at 65,536; gap 0.015 mm, end-effector 0.143 mm, 0.054 deg. At 1 step per frame the end-effector
+# error is the shared time discretization, the same for all three solvers.
+sim = { fps = 120, substeps = 1 }
+solver = { iterations = 1, baumgarte = 1.5, closure_row_basis = "world", articulation_constraint_max = 5, warn_constraint_overflow = false, kernel_overrides = { closure_direct_factor = "sparse" } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[kamino]
+status = "works"
+# SCC (the DVI solver) with the earworm example's settings, one alternation between the bilateral and unilateral solves
+# and one inequality sweep (there are no contacts or limits); Baumgarte alpha 1.0 (the cap) holds at 1 step per 1/120 s
+# frame with 7x the gap margin of alpha 0.05 (which needs 2 steps). LLTBRCM with parallel factorization factors the
+# bilateral block. From the parallel-platform study (skild-ai/newton main ef410d6e9, warp 1.20.0, RTX PRO 6000): tier H
+# at every ladder point 1 ... 1,048,576 worlds, 1,572,864 out of GPU memory; 0.285 / 0.370 / 2.192 ms per frame at 1 /
+# 1,024 / 16,384 worlds, peak 8.11M world-frames/s at 131,072; gap 0.014 mm, end-effector 0.147 mm, 0.054 deg.
+sim = { fps = 120, substeps = 1 }
+solver = { dynamics_solver = "scc", sparse_dynamics = true, sparse_jacobian = true, use_fk_solver = false, constraints = { alpha = 1.0, beta = 0.011, gamma = 0.015 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true }, tolerance = 1e-5, regularization = 1e-8, max_alternating_iterations = 1, inequality_sweeps_per_iteration = 1, bilateral_solve_interval = 1 } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

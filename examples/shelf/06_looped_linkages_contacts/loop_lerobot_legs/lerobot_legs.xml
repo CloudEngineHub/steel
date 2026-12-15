@@ -1,0 +1,135 @@
+<mujoco model="mjcf">
+  <compiler angle="radian" autolimits="true" />
+  <default>
+    <default class="mjcf">
+      <joint frictionloss="0" armature="0.005" limited="false" />
+      <position kp="50" dampratio="1" />
+      <default class="visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2" />
+      </default>
+      <default class="collision">
+        <geom group="3" />
+      </default>
+    </default>
+  </default>
+  <sensor>
+    <gyro name="imu_ang_vel" site="torso" />
+    <velocimeter name="imu_lin_vel" site="torso" />
+    <accelerometer name="imu_lin_acc" site="torso" />
+    <subtreeangmom name="root_angmom" body="torso_subassembly" />
+  </sensor>
+  <worldbody>
+    <body name="torso_subassembly" pos="0 0 0" quat="1 0 0 0" childclass="mjcf">
+      <inertial pos="-0.00114344 -0.000332817 0.0495407" mass="2.90375" fullinertia="0.0354956 0.00454723 0.0341916 -5.22042e-06 6.42201e-05 4.37957e-05" />
+      <site group="3" name="torso" pos="-0.000116211 -0.000137208 0.11678" quat="0.999998 0 0.00176287 0" />
+      <body name="hipx_subassembly" pos="-0.000819037 -0.133159 0.04164" quat="0.821908 0.0571233 0.0414078 -0.565234">
+        <joint axis="0 0 1" name="hipz_right" type="hinge" frictionloss="0" armature="0.0226574181459" damping="0.513890006059" limited="false" />
+        <inertial pos="-0.0174892 -0.0267104 -0.0909238" mass="1.05831" fullinertia="0.00121944 0.00118799 0.00120815 -4.05239e-05 -0.000116419 -0.000177107" />
+        <body name="hipy_subassembly" pos="-0.01897 -0.0289 -0.09689" quat="0.388859 0.13275 0.0879729 -0.907429">
+          <joint axis="0 0 1" name="hipx_right" type="hinge" frictionloss="0" armature="0.133269754407" damping="0.737616370831" limited="false" />
+          <inertial pos="0.00443984 -0.00140958 -0.0603705" mass="0.451845" fullinertia="0.000889028 0.000809829 0.000829135 4.17064e-05 1.0373e-06 -3.88246e-05" />
+          <body name="tigh_subassembly" pos="0.012638 -0.0276823 -0.112055" quat="0.289457 0.00726416 0.730479 -0.618516">
+            <joint axis="0 0 1" name="hipy_right" type="hinge" frictionloss="0" armature="0.14077316233" damping="1.45524910678" limited="false" />
+            <inertial pos="0.050629 0.0799706 -0.035375" mass="2.60644" fullinertia="0.0182936 0.0088455 0.0246433 -0.00853541 0.000926243 0.00152373" />
+            <body name="shin_subassembly" pos="0.17 0.294449 -0.0305" quat="0 0.963177 -0.26887 0">
+              <joint axis="0 0 1" name="knee_right" type="hinge" frictionloss="0" armature="0.002" damping="0" limited="false" />
+              <inertial pos="-0.0751425 -0.0482284 5.91249e-05" mass="0.637285" fullinertia="0.000654315 0.00148161 0.00182965 -0.000652411 -0.000111479 -6.66625e-05" />
+              <body name="ankle_subassembly" pos="-0.221803 -0.135659 0.02" quat="0 0.835223 0.549911 0">
+                <joint axis="0 0 1" name="ankley_right" type="hinge" frictionloss="0" armature="0.002" damping="0" limited="false" />
+                <inertial pos="-8.342e-09 -0.00037364 0.02" mass="0.032674" fullinertia="1.20385e-05 8.75802e-06 4.66865e-06 3e-12 4e-12 -1e-12" />
+                <body name="foot_subassembly" pos="-0 -0.01594 0.02" quat="0.5 0.5 0.5 -0.5">
+                  <joint axis="0 0 1" name="anklex_right" type="hinge" frictionloss="0" armature="0.002" damping="0" limited="false" />
+                  <inertial pos="8.523e-09 -0.0138418 -0.052232" mass="0.122498" fullinertia="0.000163413 0.000162266 7.07692e-05 -1.15e-10 -3e-11 1.11374e-05" />
+                  <site group="3" name="foot_right" pos="-6.3535e-08 -0.035 -0.0480606" quat="0.5 -0.5 0.5 0.5" />
+                  <geom name="sole_R" type="box" size="0.0748219 0.0301059 0.005" pos="-1.938163e-05 -0.03000004 -0.0531316" quat="0.5000001 -0.4999999 0.4999998 0.5000002" friction="0.6 0.005 0.0001" condim="3" contype="1" conaffinity="1" group="3" rgba="0.85 0.45 0.2 1" mass="0" />
+                </body>
+              </body>
+              <body name="ankle_crank_up_R" pos="-0.0452137 -0.0276536 0.02" quat="1 0 0 0">
+                <inertial pos="0.02353655 -0.002286524 0.01006377" mass="0.0179171" fullinertia="1.457699e-06 9.938035e-06 1.000712e-05 8.31806e-07 -1.891183e-08 1.838472e-09" />
+                <joint name="ankle_motor_up_R" type="hinge" axis="-1.726109e-18 2.77788e-18 1" armature="0.0287581" damping="0.178542" frictionloss="0" limited="false" />
+                <body name="ankle_rod_long_R" pos="0.04976564 -0.004835 -5.872234e-18" quat="1 0 0 0">
+                  <inertial pos="-0.09035771 -0.06122592 0.0001952256" mass="0.0574835" fullinertia="0.0001446693 0.0003100338 0.0004539699 -0.0002105774 1.748309e-06 1.118417e-06" />
+                  <joint name="ankle_rod_ball_long_R" type="ball" armature="1e-3" damping="0" frictionloss="0" limited="false" />
+                </body>
+              </body>
+              <body name="ankle_crank_lo_R" pos="-0.0904274 -0.0553071 -0.023" quat="1 0 0 0">
+                <inertial pos="0.02353687 -0.00228646 -0.007063771" mass="0.0179171" fullinertia="1.457705e-06 9.937877e-06 1.000697e-05 8.318306e-07 1.891503e-08 -1.833077e-09" />
+                <joint name="ankle_motor_lo_R" type="hinge" axis="-1.726109e-18 2.77788e-18 1" armature="0.0292679" damping="0.181707" frictionloss="0" limited="false" />
+                <body name="ankle_rod_short_R" pos="0.0497655 -0.0048349 8.819175e-18" quat="1 0 0 0">
+                  <inertial pos="-0.06769692 -0.04747603 0.001270248" mass="0.05277" fullinertia="8.084269e-05 0.0001615203 0.0002416411 -0.0001131354 2.351151e-06 1.715003e-06" />
+                  <joint name="ankle_rod_ball_short_R" type="ball" armature="1e-3" damping="0" frictionloss="0" limited="false" />
+                </body>
+              </body>
+            </body>
+            <body name="knee_crank_R" pos="0.058 0.100459 -0.0305" quat="1 0 0 0">
+              <inertial pos="-0.01901461 0.00930095 -0.001970131" mass="0.0400746" fullinertia="1.006391e-05 2.321655e-05 3.029302e-05 8.457139e-06 1.501244e-06 -7.343364e-07" />
+              <joint name="knee_motor_R" type="hinge" axis="4.612876e-17 3.669934e-17 -1" armature="0.0910408" damping="1.67171" frictionloss="0" limited="false" />
+              <body name="knee_rod_R" pos="-0.0449146 0.02197 -2.215263e-17" quat="1 0 0 0">
+                <inertial pos="0.03965787 0.09930823 0.0007057668" mass="0.109625" fullinertia="0.0003033114 0.0001780053 0.0004713396 -0.000205618 1.226072e-06 4.003979e-06" />
+                <joint name="knee_rod_pin_R" type="ball" armature="1e-3" damping="0" frictionloss="0" limited="false" />
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="hipx_subassemby_sym" pos="-0.000819037 0.13316 0.04164" quat="0.817502 -0.0568006 0.0418493 0.571589">
+        <joint axis="0 0 1" name="hipz_left" type="hinge" frictionloss="0" armature="0.0226574181459" damping="0.513890006059" limited="false" />
+        <inertial pos="-0.0174888 0.0267097 -0.0909261" mass="1.05831" fullinertia="0.00121943 0.00118798 0.0012082 4.0549e-05 -0.000116358 0.000177075" />
+        <body name="hipy_subassembly_sym" pos="-0.01897 0.0289 -0.09689" quat="0.39832 -0.133662 0.086581 0.903316">
+          <joint axis="0 0 1" name="hipx_left" type="hinge" frictionloss="0" armature="0.133877916753" damping="0.739874062978" limited="false" />
+          <inertial pos="0.00443977 0.00141012 -0.0603704" mass="0.451847" fullinertia="0.000889033 0.000809832 0.000829147 -4.17071e-05 1.03689e-06 3.88214e-05" />
+          <body name="tigh_subassembly_sym" pos="0.012638 0.0276823 -0.112055" quat="0.058861 -0.359211 -0.636097 -0.680355">
+            <joint axis="0 0 1" name="hipy_left" type="hinge" frictionloss="0" armature="0.14077316233" damping="1.45524910678" limited="false" />
+            <inertial pos="-0.0441387 -0.0841718 -0.0353782" mass="2.60644" fullinertia="0.0187282 0.00866228 0.0248939 -0.00850175 -0.000852413 -0.00155814" />
+            <body name="shin_subassembly_sym" pos="-0.17 -0.294449 -0.0305" quat="0.723237 0 0 -0.6906">
+              <joint axis="0 0 1" name="knee_left" type="hinge" frictionloss="0" armature="0.002" damping="0" limited="false" />
+              <inertial pos="0.00172454 -0.0893774 -1.40814e-05" mass="0.637284" fullinertia="0.00183662 0.000289677 0.00182542 -6.53641e-05 2.67582e-06 0.00013032" />
+              <body name="ankle_subassembly_2" pos="-0 -0.26 -0.02" quat="0.888104 -0 0 -0.459642">
+                <joint axis="0 0 1" name="ankley_left" type="hinge" frictionloss="0" armature="0.002" damping="0" limited="false" />
+                <inertial pos="8.342e-09 -0.00037364 0.02" mass="0.032674" fullinertia="1.20385e-05 8.75802e-06 4.66865e-06 -3e-12 4e-12 1e-12" />
+                <body name="foot_subassembly_2" pos="0 -0.01594 0.02" quat="0.498399 0.498399 -0.501595 0.501595">
+                  <joint axis="0 0 1" name="anklex_left" type="hinge" frictionloss="0" armature="0.002" damping="0" limited="false" />
+                  <inertial pos="8.523e-09 -0.0138418 -0.052232" mass="0.122498" fullinertia="0.000163413 0.000162266 7.07692e-05 -1.15e-10 -3e-11 1.11374e-05" />
+                  <site group="3" name="foot_left" pos="-6.3535e-08 -0.035 -0.0480606" quat="0.5 -0.5 0.5 0.5" />
+                  <geom name="sole_L" type="box" size="0.0748296 0.030106 0.005" pos="-0.0001459205 -0.03000002 -0.05312198" quat="0.4988682 -0.4988682 0.5011294 0.5011291" friction="0.6 0.005 0.0001" condim="3" contype="1" conaffinity="1" group="3" rgba="0.85 0.45 0.2 1" mass="0" />
+                </body>
+              </body>
+              <body name="ankle_crank_up_L" pos="1.817528e-17 -0.053 -0.0195" quat="1 0 0 0">
+                <inertial pos="0.01423164 0.01888533 -0.01006372" mass="0.0179171" fullinertia="6.888992e-06 4.506772e-06 1.000716e-05 -4.153596e-06 1.144342e-08 1.51841e-08" />
+                <joint name="ankle_motor_up_L" type="hinge" axis="-5.761347e-17 -8.337279e-18 1" armature="0.028736" damping="0.174689" frictionloss="0" limited="false" />
+                <body name="ankle_rod_long_L" pos="0.0300907 0.0399318 -1.798705e-18" quat="1 0 0 0">
+                  <inertial pos="0.005123936 -0.10908 -0.001054528" mass="0.0574888" fullinertia="0.0004529657 2.254493e-06 0.0004544633 2.248777e-05 2.15276e-07 -3.105857e-06" />
+                  <joint name="ankle_rod_ball_long_L" type="ball" armature="1e-3" damping="0" frictionloss="0" limited="false" />
+                </body>
+              </body>
+              <body name="ankle_crank_lo_L" pos="1.015046e-17 -0.106 0.0225" quat="1 0 0 0">
+                <inertial pos="0.01423112 0.01888563 0.007063724" mass="0.0179171" fullinertia="6.888887e-06 4.506909e-06 1.000719e-05 -4.153647e-06 -1.144284e-08 -1.518383e-08" />
+                <joint name="ankle_motor_lo_L" type="hinge" axis="-5.761347e-17 -8.337279e-18 1" armature="0.0293883" damping="0.178803" frictionloss="0" limited="false" />
+                <body name="ankle_rod_short_L" pos="0.0300907 0.039932 6.019314e-18" quat="1 0 0 0">
+                  <inertial pos="0.005140663 -0.08247346 -0.0004799298" mass="0.0527645" fullinertia="0.0002399106 2.060256e-06 0.0002412798 1.550067e-05 9.462037e-08 -2.179662e-06" />
+                  <joint name="ankle_rod_ball_short_L" type="ball" armature="1e-3" damping="0" frictionloss="0" limited="false" />
+                </body>
+              </body>
+            </body>
+            <body name="knee_crank_L" pos="-0.058 -0.100459 -0.0305" quat="1 0 0 0">
+              <inertial pos="-0.01901472 0.009300924 -0.001970131" mass="0.0400746" fullinertia="1.006389e-05 2.321677e-05 3.029321e-05 8.457165e-06 1.501252e-06 -7.343343e-07" />
+              <joint name="knee_motor_L" type="hinge" axis="4.580883e-17 6.377353e-17 1" armature="0.0909148" damping="1.44816" frictionloss="0" limited="false" />
+              <body name="knee_rod_L" pos="-0.044915 0.0219699 2.423942e-18" quat="1 0 0 0">
+                <inertial pos="-0.06617448 -0.08399916 0.0007057019" mass="0.109624" fullinertia="0.0003873957 9.391445e-05 0.0004713332 -0.0001570674 -2.854228e-06 -3.063438e-06" />
+                <joint name="knee_rod_pin_L" type="ball" armature="1e-3" damping="0" frictionloss="0" limited="false" />
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <equality>
+    <connect name="knee_loop_R" body1="knee_rod_R" body2="shin_subassembly" anchor="0.1048376 0.197952 -6.656528e-18" solimp="0.9999 0.9999 0.001" solref="0.004 1" />
+    <connect name="ankle_loop_long_R" body1="ankle_rod_long_R" body2="foot_subassembly" anchor="-0.1803698 -0.1229539 0.001" solimp="0.9999 0.9999 0.001" solref="0.004 1" />
+    <connect name="ankle_loop_short_R" body1="ankle_rod_short_R" body2="foot_subassembly" anchor="-0.1351561 -0.09530051 0.002" solimp="0.9999 0.9999 0.001" solref="0.004 1" />
+    <connect name="knee_loop_L" body1="knee_rod_L" body2="shin_subassembly_sym" anchor="-0.119012 -0.1897679 9.499491e-11" solimp="0.9999 0.9999 0.001" solref="0.004 1" />
+    <connect name="ankle_loop_long_L" body1="ankle_rod_long_L" body2="foot_subassembly_2" anchor="0.01085682 -0.2181338 -0.001499571" solimp="0.9999 0.9999 0.001" solref="0.004 1" />
+    <connect name="ankle_loop_short_L" body1="ankle_rod_short_L" body2="foot_subassembly_2" anchor="0.01070193 -0.1649147 -0.001500429" solimp="0.9999 0.9999 0.001" solref="0.004 1" />
+  </equality>
+</mujoco>

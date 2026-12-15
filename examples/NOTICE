@@ -37,6 +37,22 @@ unchanged. Used by tactile_gear_grasp.
 Copyright (c) 2026 MMintLab.
 MIT; complete notice: licenses/hydroshear-LICENSE.txt. See THIRD_PARTY.md.
 
+Bundled ToddlerBot model data:
+loop_toddlerbot_neck (tb_scene.xml and tb_home.json, derived from MuJoCo
+Menagerie toddlerbot_2xc at commit bf75643).
+Copyright (c) 2023 Haochen Shi.
+MIT; complete notice: licenses/ToddlerBot-MIT.txt.
+
+Bundled MuJoCo Menagerie Robotiq 2F-85 model (robotiq_2f85 @ da76818e):
+loop_robotiq_curl.
+Copyright (c) 2013, ROS-Industrial.
+BSD-2-Clause; complete notice: licenses/Robotiq-2F85-BSD-2-Clause.txt.
+
+Bundled MuJoCo Menagerie IIT SoftFoot model (iit_softfoot/softfoot.xml @ 78ff4530):
+loop_iit_softfoot.
+Copyright (c) 2024, Istituto Italiano di Tecnologia.
+BSD-3-Clause; complete notice: licenses/IIT-SoftFoot-BSD-3-Clause.txt.
+
 Bundled Universal Robots model data:
 UR10e: spinning_top, brick_pour, box_turn, toaster, toy_train.
 UR5e: air_hockey.
@@ -67,3 +83,27 @@ Complete notices, including the restricted Disney Research terms, are in
 licenses/runtime-assets/. Model files and policies are not bundled here.
 THIRD_PARTY.md and third_party_inventory.json record the component terms,
 pinned sources, file hashes and distribution boundaries.
+
+LimX Luna model data:
+loop_limx_luna bundles a simulation model derived from the LimX Dynamics
+Luna (HU_L04) MJCF of https://github.com/limxdynamics/luna-description
+(commit e49a9a8); the changes are listed in its README.
+Copyright 2025 LimX Dynamics Technology Co., Ltd.
+Apache-2.0; complete notice: licenses/LimX-luna-description-Apache-2.0.txt.
+
+Bundled LeRobot humanoid model data:
+loop_lerobot_legs (lerobot_legs.xml), derived from huggingface/lerobot-humanoid-model
+(https://github.com/huggingface/lerobot-humanoid-model, commit 398fafc3), modified as
+described in the example's README.md.
+Apache-2.0; complete text: licenses/lerobot-humanoid-model-Apache-2.0.txt.
+
+Bundled Unitree H2 model data:
+loop_unitree_h2 (h2_sim.xml, h2_visual_meshes.npz, h2_setup.json; from unitree_ros de7f712).
+Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics").
+BSD-3-Clause; complete notice: licenses/Unitree-H2-BSD-3-Clause.txt.
+
+Bundled Agility Cassie model data:
+loop_cassie (cassie.xml, cassie.json), derived from MuJoCo Menagerie
+agility_cassie at bf756430.
+Copyright (c) 2022 Agility Robotics.
+MIT; complete notice: licenses/MuJoCo-Menagerie-agility_cassie-MIT.txt.
