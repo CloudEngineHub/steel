@@ -59,7 +59,8 @@ Start a new scene from these, then run the loop in section 2.
 |---|---|---|
 | `row_watermark` | `True` while tuning | Costs almost nothing; without it you cannot size capacities (section 4.1). |
 | row capacities | measured, 1.3-2x the requested high-water mark | Defaults are 512 free-body rows, an articulation family sized from the model (32 to 256 rows; a fixed 32 when these scenes were audited), and their sum for propagation. Four of 105 audited scenes dropped rows at the fixed defaults; three of them showed nothing on video. |
-| `enable_joint_limits` | `True` if the model authors limits | Steel's default is `False`: authored limits are not simulated at all. |
+| `enable_joint_limits`, `drive_mode` | `True` if the model authors limits; `drive_mode="rows"` for PhysX-like clamped drives | Steel's default `enable_joint_limits=None` does not simulate authored limits and warns when a tree DOF authors a finite one. `drive_mode="augmented"` leaves implicit drive reactions unbounded; `rows` bounds them, but its drive rows count against `articulation_constraint_max` and `joint_limit_activation_gap=None` then creates every limit row, so check `check_constraint_capacity()`. |
+| `shape_margin` vs `shape_gap` | `shape_margin=0.0`; set detection via `shape_gap` / `rigid_gap`, with `gap_a + gap_b` below the thinnest grasped wall | `shape_margin` (`newton:contactMargin`, PhysX `restOffset`) inflates both surfaces outward and leaves a `margin_a + margin_b` resting gap (2 mm leaves a 4 mm floating grasp). `rigid_gap` (0.1 m) is copied into each shape added with `gap=None`, so set it before adding shapes. |
 | `solve_mode`, `articulated_contact_response` | serial + immediate for articulated robots and small scenes; colored + propagation for piles of free bodies | Colored propagation won on every large free-body pile timed and lost on robots and small scenes (section 6.2). Loop-closing joints need immediate. |
 | substeps x iterations | Steel's 12 iterations and the substeps your scene's time step needs | Then trade: a convergence-limited scene wants the fewest substeps with more iterations; a time-step-limited one wants substeps (section 6.1). |
 | `friction_anchor_beta` | `None` (anchors, 0.2) if anything is held or pinched; `0.0` (point friction) otherwise | Anchors hold carried objects that point friction plus warm start loses (section 4.6); point friction is 17-25% cheaper where nothing is held. |
@@ -137,7 +138,8 @@ Work top to bottom: an earlier row makes the later rows' numbers meaningless.
 | contact count at the contact buffer size | contact buffer full | raise the pipeline's `rigid_contact_max` | high-water below capacity | small |
 | A start pose or velocity is lost on the first step | written to `body_q`/`body_qd` only; Steel integrates `joint_q`/`joint_qd` | write the start into the state's joint coordinates (section 4.2) | joint coordinates near the requested start one step later | none |
 | Mechanism fights its drives from frame 1, energy where none should be | shapes of one mechanism overlap at rest | collision-filter pairs (section 4.3) | energy and peak speed drop | none |
-| Joints far past their limits | `enable_joint_limits=False` (Steel's default) | `enable_joint_limits=True` | limit excess small | a few rows per limited DOF near a limit |
+| Grasps float / visible gap between resting surfaces | `shape_margin > 0` (outward surface offset, summed across both shapes) | `shape_margin=0.0`; put speculative detection in `shape_gap` / `rigid_gap` (`gap_a + gap_b` below the thinnest wall) | surface gap ~0 mm at rest | none |
+| Joints far past their limits | limits off (`enable_joint_limits=None`, Steel's default, warns), fixed activation gap skipped, overflow, or `drive_mode="augmented"` | `enable_joint_limits=True`, `joint_limit_activation_gap=None`, `drive_mode="rows"`, size capacities (drive rows and, under `rows`, every limit row count) | limit excess small; zero overflow | a few rows per limited DOF near a limit; every finite limit row under `rows` |
 | Light bodies pressed into the ground or another body by a heavy one | Gauss-Seidel convergence at a large mass ratio (above ~1000:1, a heavy impactor) | 2x substeps, 2x iterations, `baumgarte=0.5` (section 4.4) | no light body below rest by more than half its size | 2.6-2.8x frame time |
 | A resting stack of increasing masses slumps or topples (~100-1000:1) | too few sweeps per frame for the load to reach the bottom | Nesterov momentum; then a sweep budget, spent as iterations in the fewest substeps (section 4.5) | the stack stands the whole check | small to 1.5x |
 | A rope, chain or driven mechanism goes non-finite or fails its check at low substeps; more iterations do not help | time-step limited dynamics | more substeps, few iterations (section 4.5) | the check passes at the world count you run | ~linear in substeps |
@@ -362,10 +364,11 @@ for a uniform disk of radius `R`).
 
 ### 4.9 Joint limits, damping, adhesion and mesh contacts
 
-- **Limits.** `enable_joint_limits` defaults to `False`.
-  A fixed `joint_limit_activation_gap=0.1` builds limit rows only near a limit and was 8-40% faster than the
-  speed-aware default on 8 scenes. A joint that can cross the gap in one step misses its row: keep the gap above
-  2 x max |qd| x dt.
+- **Limits.** `enable_joint_limits` defaults to `None`, which ignores limits and warns when a tree DOF authors a
+  finite one. A fixed `joint_limit_activation_gap=0.1` builds limit rows only near a limit and was 8-40% faster than
+  the speed-aware default on 8 scenes. The `None` gap is speed-aware only under `drive_mode="augmented"`; under
+  `"rows"` it creates every finite limit's row each step. A joint that can cross the gap in one step misses its
+  row: keep the gap above 2 x max |qd| x dt.
 - **Joint damping** was explicit on the build measured (`f6fc82a8b`): it was unstable when
   `dt * damping / m_eff > 2` (light links next to strong damping). The examples' current pin integrates passive
   damping implicitly (newton-physics/newton#5010), so that limit is gone; passive springs stay explicit.
@@ -466,8 +469,8 @@ can change between steps; everything else is fixed at construction. Two limits a
 | `free_body_constraint_max` | `None` (from the model, 512-1024) | free-body rows per world (immediate) | from watermarks |
 | `propagation_constraint_max` | `None` (sum) | propagation rows per world | from watermarks; propagation only |
 | `row_watermark` | `False` | high-water counters for `constraint_row_watermarks()` | on while tuning |
-| `enable_joint_limits` | `False` | limit rows | on when limits are authored |
-| `joint_limit_activation_gap` | `None` (speed-aware) | distance from a limit at which its row exists | 0.1, above 2 max\|qd\| dt |
+| `enable_joint_limits` | `None` (off; warns on authored limits) | limit rows | on when limits are authored |
+| `joint_limit_activation_gap` | `None` (speed-aware; every limit row under `drive_mode="rows"`) | distance from a limit at which its row exists | 0.1, above 2 max\|qd\| dt |
 | `enable_joint_velocity_limits` | `False` | velocity-limit rows | on when the task needs them |
 | `friction_anchor_beta` | `None` (0.2; 0 with `contact_compliance` or a non-`fixed_normal` friction mode) | friction anchors; 0 is point friction | anchors for grasps; 0 where nothing is held |
 | `contact_warmstart` | `False` | start matched contacts from last impulse | see 4.7 |

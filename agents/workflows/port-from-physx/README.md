@@ -18,9 +18,14 @@ signatures from earlier ports are in [lessons.md](lessons.md).
    - Parity fails → fix the stack (reset timing, quaternion conventions, asset import, observation history). Do not
      go on: no Steel result can be interpreted until upgraded PhysX matches.
 3. Add Steel behind one flag or preset in the same upgraded application. Construct `SolverSteel` with
-   `row_watermark=True`. Smoke-test import, reset, zero-action stepping, controls, contacts, external wrenches and
-   viewers before running a policy or planner. Treat a wrong-looking viewer as a visualization bug until the
-   trajectory data says otherwise.
+   `row_watermark=True`, `enable_joint_limits=True` when the model authors limits (Steel's default `None` ignores
+   them and warns), and `drive_mode="rows"` when matching PhysX clamped drives. Under `rows`,
+   `joint_limit_activation_gap=None` creates the row of every finite limit each step and drive rows count against
+   `articulation_constraint_max`, so gate every run on `check_constraint_capacity()`. Verify `shape_margin = 0.0` on
+   rigid colliders (use `shape_gap` / `rigid_gap` for detection — `shape_margin` adds a `margin_a + margin_b`
+   outward resting gap) while keeping all task-critical collision pairs enabled. Smoke-test
+   import, reset, zero-action stepping, controls, contacts, external wrenches and viewers before running a policy or
+   planner. Treat a wrong-looking viewer as a visualization bug until the trajectory data says otherwise.
 4. [check-parity](../../steps/check-parity/README.md), Steel against upgraded PhysX, no randomization.
    - Dropped rows → [size-capacities](../../steps/size-capacities/README.md), then repeat.
    - A difference you cannot explain → [debug-instability](../debug-instability/README.md) with the PhysX trace as

@@ -19,6 +19,17 @@ details differ for Steel, the checks do not. Treat them as things to check, not 
 
 ## Actuation and forces
 
+- **Authored joint limits are ignored by default in Steel (`enable_joint_limits=None`).** `None` warns at
+  construction when a tree DOF authors a finite limit; that warning is how a port notices. Without
+  `enable_joint_limits=True`, fingers and other light joints can spin tens of rad past their limits under contact
+  or aggressive policy commands. Even with limits on, a small fixed `joint_limit_activation_gap` can be skipped in
+  one substep by a fast joint (`2 * max|qd| * dt > gap`), and `drive_mode="augmented"` only clamps the explicit
+  drive force while leaving the implicit `dt * kd + dt^2 * ke` reaction unbounded. For PhysX-like clamped drives
+  and reliable finger limits, set `enable_joint_limits=True` and `drive_mode="rows"`, and keep
+  `joint_limit_activation_gap=None`: it is speed-aware under `augmented`, and under `rows` it creates the row of
+  every finite limit each step. Drive rows are allocated first and count against `articulation_constraint_max`,
+  and a drive row that does not fit is not applied, so with `rows` gate every run on
+  `check_constraint_capacity()`.
 - **Explicit actuator gains applied twice**, once by the framework and once by the backend adapter.
 - **External wrenches cleared after the first internal substep.** Forces and targets applied by the application
   must hold for every solver substep.
@@ -35,6 +46,23 @@ details differ for Steel, the checks do not. Treat them as things to check, not 
 
 ## Contacts and collision model
 
+- **`shape_margin` is an outward surface inflation, not a detection distance (floating grasps).** In Newton/Steel,
+  `shape_margin` (`newton:contactMargin`, PhysX `restOffset`) shifts both contact surfaces outward so two colliding
+  shapes rest `margin_a + margin_b` apart: a 2 mm setting leaves a 4 mm phantom gap, and even 0.5 mm leaves a 1 mm
+  gap. Keep `shape_margin = 0.0` for rigid contact and put speculative detection in `shape_gap` (`rigid_gap`,
+  `newton:contactGap`, PhysX `contactOffset - restOffset`). Detection uses `gap_a + gap_b` per pair; keep that sum
+  below the thinnest grasped wall, since a larger gap can break thin-wall grasps. `ModelBuilder.rigid_gap` (0.1 m) is
+  only the default copied into each shape added with `ShapeConfig.gap=None`, so set it before adding shapes;
+  changing it later leaves existing shapes unchanged.
+- **Disabling or over-coarsening task-critical colliders hides pass-through until policy evaluation.** Filtering out
+  cable or wire collisions, or dropping most of a cable's segments to save step time, lets fingers pass through them
+  during data generation and breaks parity with PhysX and the real robot. Keep task-relevant collision pairs on and
+  keep every cable or wire collider, with a tight polyline tolerance.
+- **Real grasps failing without an assist force usually trace to stacked config errors.** Before blaming the solver
+  or adding assist forces, verify `shape_margin = 0.0`, a tight `shape_gap`, `enable_joint_limits=True`,
+  `drive_mode="rows"`, `friction_anchor_beta` at its `None` default (anchors), `contact_warmstart` left off, and
+  converged substeps x iterations (doubling either leaves the grasp unchanged), then replay reference PhysX
+  trajectories open-loop.
 - **Collision APIs on instanced ancestors were not inherited** by the leaf meshes in the new backend; a collider
   overlay was needed. Check the finalized model's collision shapes, not the source asset's annotations.
 - **A clone or import path substituted a convex hull** for a detailed mesh or SDF. Check the realized collision
