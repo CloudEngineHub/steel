@@ -27,9 +27,11 @@ On `f6fc82a8b` the old names still work and warn (`matrix_free` maps to `serial`
 propagation, `split` runs `serial`). Use the spelling your installed `SolverSteel.__init__` accepts; the
 advisor detects it. Code citations below are to `newton/_src/solvers/steel/solver_steel.py` (`ss:`) at
 `f6fc82a8b` unless they say otherwise. The examples' current pin spells every option as `f6fc82a8b` does but
-turns `nesterov_momentum` on by default on CUDA, sizes `articulation_constraint_max` from the model unless it is
-given, and takes free-body spin and rolling friction from shape friction modes instead of `steel:condim`; upstream
-Newton main has since adopted the same spellings, Nesterov momentum and both of those changes.
+turns `nesterov_momentum` on by default on CUDA, sizes `articulation_constraint_max` and, under the immediate
+response, `free_body_constraint_max` from the model unless they are given, takes free-body spin and rolling friction
+from shape friction modes instead of `steel:condim`, and releases velocity-limit impulses once a DOF slows
+(`velocity_limit_mode="releasable"`); Newton 1.9.0 has the same spellings, Nesterov momentum (off by default), the
+articulation sizing and the friction modes.
 
 **Hardware.** One NVIDIA RTX PRO 6000 Blackwell per measurement.
 
@@ -162,7 +164,7 @@ grasp slip, warm-start bursts and match rates, and the failed check.
 | Family | Option (default) | Holds |
 |---|---|---|
 | articulation (dense) | `articulation_constraint_max` (`None`: sized from the model, 32 to 256) | joint limits, mimic and loop rows, joint friction, drive rows with `drive_mode="rows"`, dense torsion rows; under the immediate response also every contact of an articulated body; under propagation, contacts within one articulation |
-| free body | `free_body_constraint_max` (512) | free-body contacts under the immediate response; under propagation only free-body velocity-limit rows |
+| free body | `free_body_constraint_max` (`None`: sized from the model, 512 to 1024 under the immediate response, else 512) | free-body contacts under the immediate response; under propagation only free-body velocity-limit rows |
 | propagation | `propagation_constraint_max` (`None`: the other two summed) | every contact under propagation except same-articulation ones, free bodies included, plus one spare row per positive-torsion-radius contact |
 
 `propagation_constraint_max` may only be set with the propagation response (`ValueError` otherwise, ss:2901). A
@@ -461,7 +463,7 @@ can change between steps; everything else is fixed at construction. Two limits a
 | `baumgarte` | 0.2 | position correction of contact and limit rows | up to 0.5 for sinking under heavy loads |
 | `relaxation` | 1.0 | SOR factor | 0.6 helped a momentum rope; above 1 hurt a heavy impactor |
 | `articulation_constraint_max` | `None` (from the model, 32-256) | dense rows per world; `None` sizes it from joint rows and estimated dense contacts | from watermarks |
-| `free_body_constraint_max` | 512 | free-body rows per world (immediate) | from watermarks |
+| `free_body_constraint_max` | `None` (from the model, 512-1024) | free-body rows per world (immediate) | from watermarks |
 | `propagation_constraint_max` | `None` (sum) | propagation rows per world | from watermarks; propagation only |
 | `row_watermark` | `False` | high-water counters for `constraint_row_watermarks()` | on while tuning |
 | `enable_joint_limits` | `False` | limit rows | on when limits are authored |

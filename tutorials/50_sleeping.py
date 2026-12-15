@@ -79,12 +79,13 @@ def simulate_worlds(rec, deterministic):
 
     solver = SolverSteel(model, enable_sleeping=True)
     # the default pipeline can order contacts differently on each collide; this one sorts them
-    pipeline = newton.CollisionPipeline(model, deterministic=deterministic)
+    mode = wp.DeterministicMode.RUN_TO_RUN if deterministic else wp.DeterministicMode.NOT_GUARANTEED
+    pipeline = newton.CollisionPipeline(model, deterministic=mode)
     contacts = pipeline.contacts()
     observed = solver.observables({"body_awake"})
     state_0, state_1, control = model.state(), model.state(), model.control()
 
-    pipe = "CollisionPipeline(deterministic=True)" if deterministic else "default pipeline"
+    pipe = "CollisionPipeline(deterministic=RUN_TO_RUN)" if deterministic else "default pipeline"
     run = rec.variant(f"{WORLDS} worlds, {pipe}", shown, scene="worlds")
     for _ in range(rec.frames(6.0)):
         awake = observed.body_awake

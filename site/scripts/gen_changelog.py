@@ -14,7 +14,7 @@ Needs a Newton clone with the upstream remote fetched and the integration head a
 GitHub CLI (``gh api``) for PR metadata. Responses are cached in ``.changelog_cache.json`` next to
 this script; pass ``--refresh`` to refetch.
 
-    python gen_changelog.py --repo path/to/newton --upstream upstream/main --release v1.8.0 \
+    python gen_changelog.py --repo path/to/newton --upstream upstream/main --release v1.9.0 \
         --branch skild/main --out CHANGELOG.md
 """
 
@@ -105,6 +105,22 @@ REWRITE = {
     "22a34f901": "Add an experimental sparse direct loop-closure solve (closure_direct_factor=\"sparse\")",
     "e5876676e": "Add contact rows to the sparse direct loop-closure solve (closure_direct_contacts=\"elim\")",
     "1f0ad0983": "Speed up Nesterov momentum on large, densely coupled articulations such as closed loops",
+    "c427013c0": "Add implicit Coriolis, centrifugal and gyroscopic terms for articulations (velocity_terms_theta)",
+    "2c3e8b430": "Solve small mechanisms in the sparse direct loop-closure solve with a dense per-world factor",
+    "2c93088eb": "Pack several worlds per warp in the sparse direct solve's contact sweep",
+    "b560a5038": "Generate the dense closure solve for its factor's fill pattern and choose it by size",
+    "2752e6f9f": "Run sleeping model-change notifications on the device, so they can be graph-captured",
+    "3bc9b994d": "Check shape friction, friction modes and adhesion on the device in eager notifications",
+    "1f1435540": "Read the per-variant adhesion table directly when validating model changes",
+    "866493717": "Keep Nesterov momentum stable when three or more mimic constraints share a DOF",
+    "1c5ade164": "Use sparse mass factors for branched articulations up to 128 DOFs and for mixed topologies",
+    "cf2bf0703": "Elide unused buffers and fuse dense row preparation",
+    "ba95c4eaf": "Build loop-closure rows in each row group's eigenbasis (closure_row_basis)",
+    "cba1acb7f": "Read one shared articulation layout in the tree passes (shared_articulation_model)",
+    "5361d02e3": "Flag unnotified finite rigid-body velocity limits in the constraint status check",
+    "6004ce60e": "Review follow-ups for the dense closure solve's size choice and the packed contact sweep",
+    "5c04f385f": "Bound normalized loop-closure errors near singular poses",
+    "5a90c251b": "Add joint-limit and mimic rows, and Nesterov momentum, to the sparse direct loop-closure solve",
 }
 
 # Merge commits of fork PRs: the PR author, since the merge commit names whoever merged it. A merge needs a REWRITE.
@@ -116,6 +132,22 @@ MERGE_AUTHOR = {
     "22a34f901": "vishal-2000",
     "e5876676e": "vishal-2000",
     "1f0ad0983": "jaredmejia",
+    "c427013c0": "vishal-2000",
+    "2c3e8b430": "vishal-2000",
+    "2c93088eb": "vishal-2000",
+    "b560a5038": "vishal-2000",
+    "2752e6f9f": "jaredmejia",
+    "3bc9b994d": "jaredmejia",
+    "1f1435540": "jaredmejia",
+    "866493717": "jaredmejia",
+    "1c5ade164": "xueminchi",
+    "cf2bf0703": "xueminchi",
+    "ba95c4eaf": "vishal-2000",
+    "cba1acb7f": "vishal-2000",
+    "5361d02e3": "jaredmejia",
+    "6004ce60e": "vishal-2000",
+    "5c04f385f": "jaredmejia",
+    "5a90c251b": "vishal-2000",
 }
 
 AREA_OVERRIDE: dict[str, str] = {
@@ -127,6 +159,13 @@ AREA_OVERRIDE: dict[str, str] = {
     "22a34f901": "Joints and drives",
     "e5876676e": "Joints and drives",
     "1f0ad0983": "Performance",
+    "c427013c0": "Joints and drives",
+    "2c3e8b430": "Performance",
+    "2c93088eb": "Performance",
+    "b560a5038": "Performance",
+    "2752e6f9f": "API and observables",
+    "3bc9b994d": "Performance",
+    "1f1435540": "Performance",
     "#5201": "Performance",
     "#5200": "Performance",
     "#5175": "Performance",
@@ -172,7 +211,7 @@ def main() -> None:
     ap.add_argument("--repo", required=True, help="Newton clone with the upstream remote and the branch head")
     ap.add_argument("--scrub-patterns", help="file of regexes, one per line, that must not appear in branch titles")
     ap.add_argument("--upstream", default="upstream/main")
-    ap.add_argument("--release", default="v1.8.0")
+    ap.add_argument("--release", default="v1.9.0")
     ap.add_argument("--branch", default="4a09e805b7")
     ap.add_argument("--out", default=str(HERE.parent.parent / "CHANGELOG.md"))
     ap.add_argument("--refresh", action="store_true")

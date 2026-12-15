@@ -446,6 +446,7 @@ class Example:
     def build_solver(self):
         """Build the solver and everything bound to its instance; the tuner calls this again to swap it."""
         collision = self.preset.collision
+        mode = wp.DeterministicMode.RUN_TO_RUN if self.deterministic else wp.DeterministicMode.NOT_GUARANTEED
         self.collision_pipeline = newton.CollisionPipeline(
             self.model,
             broad_phase=collision.need("broad_phase"),
@@ -453,10 +454,9 @@ class Example:
             rigid_contact_max=collision.need("rigid_contact_max_per_world") * self.world_count,
             max_triangle_pairs=max(1_000_000, collision.need("max_triangle_pairs_per_world") * self.world_count),
             include_static_kinematic_pairs=collision.need("include_static_kinematic_pairs"),
-            deterministic=self.deterministic,
+            deterministic=mode,
         )
         self.contacts = self.collision_pipeline.contacts()
-        mode = wp.DeterministicMode.RUN_TO_RUN if self.deterministic else wp.DeterministicMode.NOT_GUARANTEED
         self.solver = self.preset.make_solver(self.model, deterministic=mode)
         self.observables = None
         if self.record_hz == 100:

@@ -53,15 +53,15 @@ which constraints are satisfied best when the iterations run out: rows solved la
 Interleaving lets contacts and internal rows trade impulses every iteration."""
 here = """\
 Solving every internal row after the contacts held the hinge limit exactly but let the loaded \
-box pass through the arm, and released the grasp. Phased matched interleaved within 0.2 mm of \
+box pass through the arm, and released the grasp. Phased matched interleaved within 0.1 mm of \
 slip. The box falls at 4, 8, 16 and 64 iterations alike: it is the order, not the iteration \
 count."""
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-On the arm scene, phased was 7% slower per step than interleaved and contact_then_internal 8 to \
-18% slower (1, 64 and 1024 worlds)."""
+On the arm scene, phased was 6 to 8% slower per step than interleaved and contact_then_internal 8 \
+to 20% slower (1, 64 and 1024 worlds)."""
 
 [[concept.consider]]
 term = "Failure modes"

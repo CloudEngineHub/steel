@@ -62,7 +62,7 @@ these rigid bodies well."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-Two solves per step plus the exchange: 15.4 vs 10.3 ms per eager step with XPBD alone (one \
+Two solves per step plus the exchange: 14.2 vs 9.8 ms per eager step with XPBD alone (one \
 world, printed by the script). Config(iterations=2) instead of the staggered mode costs about \
 twice as much per step."""
 

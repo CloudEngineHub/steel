@@ -11,10 +11,9 @@ SteelViz.register("sleep", (root, lib) => {
     <svg class="vizsvg" data-role="chart" role="img" aria-label="Measured number of awake bodies over 10 seconds."></svg>`);
   const scene = f.querySelector("[data-role=scene]"), chart = f.querySelector("[data-role=chart]"), out = f.querySelector(".readout");
   const STEPS = [
-    { t: 0.4, asleep: [], wake: false, text: "Islands are rebuilt every step from contacts. Each tower is one island; the ground supports it without joining it. The towers are still settling." },
-    { t: 0.8, asleep: [0], wake: false, text: "An island falls asleep once every body stays below 0.05 m/s and 0.15 rad/s for 0.5 s; islands settle one at a time. A sleeping island's state is frozen and its rows and dynamics are skipped." },
-    { t: 3.0, asleep: [0, 1, 2, 3], ball: true, wake: false, text: "By about 2.7 s every body is asleep, the ball included. Collision detection keeps running, so wake events are not missed." },
-    { t: 7.2, asleep: [0, 2, 3], wake: true, text: "At 7 s a ball is pushed into the second tower. The contact with a moving body wakes that island only; the other three stay asleep." },
+    { t: 0.4, asleep: [], wake: false, text: "Islands are rebuilt every step from contacts. Each tower is one island; the ground supports it without joining it. An island falls asleep once every body stays below 0.05 m/s and 0.15 rad/s for 0.5 s, and the towers start at rest, so all four are still in that quiet time." },
+    { t: 0.6, asleep: [0, 1, 2, 3], ball: true, wake: false, text: "At 0.53 s every body is asleep, the ball included. A sleeping island's state is frozen and its rows and dynamics are skipped. Collision detection keeps running, so wake events are not missed." },
+    { t: 7.5, asleep: [0, 2, 3], wake: true, text: "At 7 s a ball is pushed into the second tower. The contact with a moving body wakes that island only; the other three stay asleep." },
   ];
   function render(i) {
     const s = STEPS[i], awakeC = css("--series-2"), sleepC = css("--sleep");

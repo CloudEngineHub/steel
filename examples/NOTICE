@@ -29,6 +29,14 @@ The demo and the alphaNIST policy are by ooctipus (policy trained in MuJoCo
 Warp). Policy and assets are downloaded at run time and not bundled; see
 licenses/runtime-assets/isaaclab-nist.txt.
 
+HydroShear tactile model port and GelSight Mini background image:
+common/tactile.py ports the marker model of HydroShear
+(https://github.com/MMintLab/hydroshear, commit f815b82) to Warp, and
+common/data/gs_mini/bg.png is HydroShear's GelSight Mini background image,
+unchanged. Used by tactile_gear_grasp.
+Copyright (c) 2026 MMintLab.
+MIT; complete notice: licenses/hydroshear-LICENSE.txt. See THIRD_PARTY.md.
+
 Bundled Universal Robots model data:
 UR10e: spinning_top, brick_pour, box_turn, toaster, toy_train.
 UR5e: air_hockey.

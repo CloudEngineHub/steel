@@ -38,16 +38,11 @@ def _register_rigid_solver_custom_attributes(builder: newton.ModelBuilder, rigid
         SolverKamino.register_custom_attributes(builder)
 
 
-def _make_kamino_config(settings: dict[str, object]) -> SolverKamino.Config:
+def _make_kamino_config(settings: presets.Settings) -> SolverKamino.Config:
     # Start from SolverKamino.Config() (not Config.from_model) and apply the preset's
     # settings; nested tables set fields of the nested configs.
     config = SolverKamino.Config()
-    for key, value in settings.items():
-        if isinstance(value, dict):
-            for sub_key, sub_value in value.items():
-                setattr(getattr(config, key), sub_key, sub_value)
-        else:
-            setattr(config, key, value)
+    presets.apply_settings(config, settings)
     return config
 
 

@@ -48,16 +48,11 @@ def _configure_kamino_rigid_view(view: ModelView) -> None:
         setattr(view, name, wp.clone(getattr(view, name)))
 
 
-def _make_kamino_config(settings: dict[str, object]) -> SolverKamino.Config:
+def _make_kamino_config(settings: presets.Settings) -> SolverKamino.Config:
     # Start from SolverKamino.Config() (not Config.from_model) and apply the preset's
     # settings; nested tables set fields of the nested configs.
     config = SolverKamino.Config()
-    for key, value in settings.items():
-        if isinstance(value, dict):
-            for sub_key, sub_value in value.items():
-                setattr(getattr(config, key), sub_key, sub_value)
-        else:
-            setattr(config, key, value)
+    presets.apply_settings(config, settings)
     return config
 
 

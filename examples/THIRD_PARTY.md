@@ -43,7 +43,7 @@ original mesh or URDF is absent.
 
 Newton-derived examples retain their original copyright and Apache-2.0 SPDX
 headers. The pinned Newton dependency is
-[e75e68ff](https://github.com/skild-ai/newton/blob/e75e68ff9767cf6233784159edd1cbe178cd61d5/LICENSE.md).
+[a43b52fbf](https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/LICENSE.md).
 
 The 27 Steel WebGPU ports (16 builder scenes and 11 exported scenes) identify
 **steel-webgpu as their direct source** in the source header and `presets.toml`.
@@ -174,23 +174,20 @@ parts from the same Isaac Lab assets, credited to the Isaac Lab project; they ke
 ## Newton dependency assets
 
 `newton.examples.get_asset()` resolves files inside the pinned Newton
-installation. The inventory lists all 40 built-in assets by path and Git blob
+installation. The inventory lists all 35 built-in assets by path and Git blob
 ID and lists the Shelf call sites separately. Newton supplies these files at
 runtime. The Steel Shelf wheel and sdist exclude them.
 
 Three files in `fanuc_palletizer/` (LICENSE, README and trajectory CSV) carry
-[CC BY 4.0](https://github.com/skild-ai/newton/blob/e75e68ff9767cf6233784159edd1cbe178cd61d5/newton/examples/assets/fanuc_palletizer/LICENSE).
+[CC BY 4.0](https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/newton/examples/assets/fanuc_palletizer/LICENSE).
 FANUC authored the trajectory and Newton adapted it. The remaining files,
 including the root-level `palletizer_scene.usda`, use Newton's
-[Apache-2.0 repository license](https://github.com/skild-ai/newton/blob/e75e68ff9767cf6233784159edd1cbe178cd61d5/LICENSE.md).
+[Apache-2.0 repository license](https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/LICENSE.md).
 
-The tabletop assets (crane, mug, bolt, nut, washer, plate rack and plate) were
+The tabletop assets (crane, bolt, nut, washer, plate rack and plate) were
 created by the Skild AI team; the crane's base is procedural, and its 138
 visual-only detail meshes come from the detailed crane built for the Steel
-launch video scene. The
-[Pelican bicycle note](https://github.com/skild-ai/newton/blob/e75e68ff9767cf6233784159edd1cbe178cd61d5/newton/examples/assets/steel_tabletop/pelican_bicycle.md)
-credits original CAD by liinbor (LuckyIYI) of the Skild AI team under
-Apache-2.0 and links its permanent source tag. The Newton helpers separately load Franka and Menagerie robot models;
+launch video scene. The Newton helpers separately load Franka and Menagerie robot models;
 those model notices are preserved above rather than inferred from Newton's code license.
 
 ### Newton test and Warp example assets

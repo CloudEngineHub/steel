@@ -448,9 +448,10 @@ class Example:
     def build_solver(self):
         """Build the solver and everything bound to its instance; the tuner calls this again to swap it."""
         self.solver = self.preset.make_solver(self.model)
-        if self.solver_type == "kamino":
+        # The example runs Newton's collision pipeline unless the solver owns one
+        if self.solver.collision_pipeline is not None:
             self.collision_pipeline = None
-            self.contacts = newton.Contacts(self.model.rigid_contact_max, 0, device=self.model.device)
+            self.contacts = self.solver.contacts
         else:
             self.collision_pipeline = newton.CollisionPipeline(self.model)
             self.contacts = self.collision_pipeline.contacts()
@@ -464,7 +465,7 @@ class Example:
             self.graph = None
 
     def simulate(self):
-        contacts = None if self.solver_type == "kamino" else self.contacts
+        contacts = None if self.collision_pipeline is None else self.contacts
         for substep in range(self.sim_substeps):
             self.state_0.clear_forces()
             self.viewer.apply_forces(self.state_0)
@@ -529,8 +530,6 @@ class Example:
         self.viewer.begin_frame(self.sim_time)
         self.viewer.log_state(self.state_0)
         if self.contacts is not None:
-            if self.solver_type == "kamino" and self.viewer.show_contacts:
-                self.solver.update_contacts(self.contacts, self.state_0)
             self.viewer.log_contacts(self.contacts, self.state_0)
         self.viewer.end_frame()
 

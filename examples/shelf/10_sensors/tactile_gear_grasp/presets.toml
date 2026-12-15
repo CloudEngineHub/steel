@@ -22,8 +22,8 @@ status = "unstable"
 # at the default 10 a held 4.8 N press load crept to 0.1 N over 6 s.
 sim = { fps = 60, substeps = 16 }
 solver = { iterations = 30, use_mujoco_contacts = false, nconmax = 1024, njmax = 4096, impratio = 100.0, cone = "elliptic" }
-checked = "2026-12-06, newton 06dd39d0a, NVIDIA GeForce RTX 4090"
-note = "check failed: AssertionError: the learned policy dropped the gear"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+note = "check failed: AssertionError: the learned policy squeezed 11.1 N, no less than the reflex"
 
 [featherstone]
 status = "untested"
@@ -40,7 +40,7 @@ status = "works"
 # gear held within 4 um, 45k world-frames/s with the sensor. 12 iterations widen the force spread to 9.22-10.64 N.
 sim = { fps = 60, substeps = 4 }
 solver = { iterations = 24 }
-checked = "2026-12-06, newton 06dd39d0a, NVIDIA GeForce RTX 4090"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

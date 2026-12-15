@@ -66,7 +66,7 @@ class Example:
         self.sim_time = 0.0
         self.world_count = args.world_count if args else 1
         self.kamino = self.preset.kind == "kamino"  # kamino and its kamino_dvi variant
-        # Kamino's own collision detector is a Kamino option; every other solver uses Newton's pipeline
+        # Whether SolverKamino runs its own Newton collision pipeline inside step()
         self.use_kamino_contacts = (args.use_kamino_contacts if args else False) and self.kamino
         self.sim_substeps = self.preset.substeps
         self.sim_dt = self.frame_dt / self.sim_substeps
@@ -212,19 +212,23 @@ class Example:
         """Build the solver and everything bound to its instance; the tuner calls this again to swap it."""
         if self.kamino:
             self.config = self.preset.make_config(self.model)
-            self.config.use_collision_detector = self.use_kamino_contacts
-            self.solver = newton.solvers.SolverKamino(self.model, config=self.config)
+            # The Moreau-Jean integrator detects contacts at the step midpoint, so it needs an owned pipeline
+            owns_pipeline = self.use_kamino_contacts or self.config.integrator == "moreau"
+            self.solver = newton.solvers.SolverKamino(
+                self.model,
+                config=self.config,
+                collision_pipeline=newton.CollisionPipeline(self.model) if owns_pipeline else None,
+            )
         else:
             self.solver = self.preset.make_solver(self.model)
 
-        # Configure CD components based on whether we want to use Kamino's
-        # internal contact solver or Newton's collision pipeline
-        if not self.use_kamino_contacts:
+        # The example runs Newton's collision pipeline unless the solver owns one
+        if self.solver.collision_pipeline is not None:
+            self.collision_pipeline = None
+            self.contacts = self.solver.contacts
+        else:
             self.collision_pipeline = newton.CollisionPipeline(self.model)
             self.contacts = self.collision_pipeline.contacts()
-        else:
-            self.collision_pipeline = None
-            self.contacts = newton.CollisionPipeline(self.model).contacts()
         self.solver_observables = self.solver.observables(
             contacts=self.contacts, kinds={self.solver.ObservableKind.CONTACT_F}
         )
@@ -243,25 +247,16 @@ class Example:
                 self._advance_time()
                 self._update_animation()
             self.viewer.apply_forces(self.state_0)
-            if not self.use_kamino_contacts:
+            if self.collision_pipeline is not None:
                 self.collision_pipeline.collide(self.state_0, self.contacts)
-                self.solver.step(
-                    self.state_0,
-                    self.state_1,
-                    self.control,
-                    self.contacts,
-                    self.sim_dt,
-                    observables=self.solver_observables,
-                )
-            else:
-                self.solver.step(
-                    self.state_0,
-                    self.state_1,
-                    self.control,
-                    self.contacts,
-                    self.sim_dt,
-                    observables=self.solver_observables,
-                )
+            self.solver.step(
+                self.state_0,
+                self.state_1,
+                self.control,
+                None if self.collision_pipeline is None else self.contacts,
+                self.sim_dt,
+                observables=self.solver_observables,
+            )
             if self.sim_substeps % 2 == 1 and substep == self.sim_substeps - 1:
                 # an odd count under graph capture: copy the last result into state_0 instead of swapping,
                 # so every replay of the captured graph starts from the newest state
@@ -392,7 +387,12 @@ class Example:
 
         parser = newton.examples.create_parser()
         newton.examples.add_world_count_arg(parser)
-        newton.examples.add_kamino_contacts_arg(parser)
+        parser.add_argument(
+            "--use-kamino-contacts",
+            action=argparse.BooleanOptionalAction,
+            default=True,
+            help="SolverKamino runs its own Newton collision pipeline inside step() instead of the example.",
+        )
         parser.add_argument(
             "--animated",
             action=argparse.BooleanOptionalAction,
@@ -406,7 +406,6 @@ class Example:
             help="Override effort limit for all joint DOFs (default: use USD values).",
         )
         parser.set_defaults(world_count=1)
-        parser.set_defaults(use_kamino_contacts=True)
         return parser
 
 

@@ -10,12 +10,12 @@ Four towers settle and fall asleep (shown in blue) once their bodies stay below 
 0.15 rad/s for 0.5 s. Islands are rebuilt every step from contacts, and sleeping islands skip \
 their rows and their dynamics. A ball pushed at 7 s wakes only the tower it hits. A second \
 scene runs 64 worlds of the same towers, with the default collision pipeline and with \
-CollisionPipeline(deterministic=True); the replay shows world 0 and the chart counts every \
+CollisionPipeline(deterministic=wp.DeterministicMode.RUN_TO_RUN); the replay shows world 0 and the chart counts every \
 world."""
 look = [
   "One world: the towers settle, and by about 0.5 s every body is asleep.",
   "At 7 s the ball wakes and topples one tower; the other three stay asleep, and the toppled tower is still awake at 10 s.",
-  "64 worlds, default pipeline: every body is asleep by about 0.5 s, as with CollisionPipeline(deterministic=True).",
+  "64 worlds, default pipeline: every body is asleep by about 0.5 s, as with CollisionPipeline(deterministic=wp.DeterministicMode.RUN_TO_RUN).",
   "With nesterov_momentum=False (separate run) only 10% of the bodies slept after 6 s with the default pipeline: its contact order changes between calls, and without momentum resting boxes keep a jitter whose fast tail reaches the 0.15 rad/s threshold.",
 ]
 try = [
@@ -58,8 +58,8 @@ left 90% awake."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-In this table sleeping cut the step from 2.0 to 0.29 ms in one world, 2.3 to 0.46 ms in 64 \
-worlds and 3.5 to 1.0 ms in 1024 worlds, where every island slept; the saving depends on how \
+In this table sleeping cut the step from 2.1 to 0.28 ms in one world, 2.4 to 0.42 ms in 64 \
+worlds and 3.2 to 0.75 ms in 1024 worlds, where every island slept; the saving depends on how \
 many islands are asleep in the timed window."""
 
 [[concept.consider]]
@@ -80,7 +80,7 @@ matching on in the collision pipeline, and zero otherwise."""
 [[concept.consider]]
 term = "Use it when"
 text = """\
-Large mostly-resting scenes, with CollisionPipeline(deterministic=True) or a larger \
+Large mostly-resting scenes, with CollisionPipeline(deterministic=wp.DeterministicMode.RUN_TO_RUN) or a larger \
 sleep_angular_threshold in batched setups; measure on your own setup."""
 
 [timing]

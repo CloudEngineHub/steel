@@ -17,20 +17,20 @@ What Newton's importer reads from PhysX USD, and where Steel uses it.
 |---|---|---|
 | `physxRigidBody:angularDamping` | `steel:rigid_body_angular_damping` | Free bodies and floating bases; default 0.05 as in PhysX. |
 | `physxRigidBody:linearDamping` | `steel:rigid_body_linear_damping` | Same bodies; default 0. |
-| `physxRigidBody:maxLinearVelocity` | `steel:rigid_body_max_linear_velocity` | m/s. Enforced as free-body rows, which take free-body capacity. |
+| `physxRigidBody:maxLinearVelocity` | `steel:rigid_body_max_linear_velocity` | m/s. Enforced as free-body rows, which take free-body capacity, when a free body has a finite limit at construction. |
 | `physxRigidBody:maxAngularVelocity` | `steel:rigid_body_max_angular_velocity` | Converted from deg/s to rad/s on import. |
 | `physxRigidBody:maxDepenetrationVelocity` | `steel:rigid_body_max_depenetration_velocity` | Bounds the contact correction velocity of free bodies. |
 | `physxRigidBody:disableGravity` | body gravity flag | Steel honors per-body gravity disable. |
 | `physxCollision:contactOffset`, `restOffset` | `ShapeConfig.gap`, `margin` | `gap` = contactOffset − restOffset. The gap decides which speculative contacts Steel sees. |
 | `physxCollision:minTorsionalPatchRadius` | `steel:min_torsional_patch_radius` | Turns on contact torsion; the importer also gives the shape a friction mode with torsional friction, which a positive radius requires. `torsionalPatchRadius` (depth scaling) is not used. |
 | `physxJoint:armature` | `Model.joint_armature` |  |
-| `physxJoint:maxJointVelocity` | `Model.joint_velocity_limit` | Enforced only with `enable_joint_velocity_limits=True`. |
+| `physxJoint:maxJointVelocity` | `Model.joint_velocity_limit` | Enforced only with `enable_joint_velocity_limits=True`. On the integration branch the rows release impulse once the DOF slows; `velocity_limit_mode="stateless"` gives PhysX's clamp. |
 | `physxJoint:jointFriction` | not read | Author `newton:steel:jointFrictionLoadCoefficient` and set `enable_joint_friction=True`; the rows interact with drives differently from PhysX. |
 | Drive stiffness, damping, max force (`UsdPhysics` drive) | `joint_target_ke`, `joint_target_kd`, `joint_effort_limit` | Check angular gain units after import, and that gains are applied once (see below). |
-| Joint limits | `joint_limit_lower`, `joint_limit_upper` | Imported, but enforced only with `enable_joint_limits=True`. |
+| Joint limits | `joint_limit_lower`, `joint_limit_upper` | Imported, but enforced only with `enable_joint_limits=True`; the integration branch warns at construction when they are left off. |
 | `physxArticulation:enabledSelfCollisions` | articulation self-collision |  |
 | `physxMaterial:compliantContactStiffness`, `Damping` | shape `ke`, `kd` | Not used by Steel; its contacts are hard. Hydroelastic contacts with `contact_compliance` are the soft-contact route. |
-| Material friction and restitution combine modes | `friction_combine`, `restitution_combine` | Solver options, not read from USD; integration branch only. Newton 1.8 averages. |
+| Material friction and restitution combine modes | `friction_combine`, `restitution_combine` | Solver options, not read from USD; integration branch only. Newton 1.9 averages. |
 
 ## Solver option equivalents
 

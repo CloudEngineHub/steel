@@ -13,7 +13,7 @@ returns a different split every frame; contact_regularization makes each pad car
 pair of elastic gel pads would."""
 look = [
   "The two pads always add up to the load: 0.27 N of weight, then 2.74 N down against the push.",
-  "Without regularization the split jumps between frames: at 48 iterations the pads fight with -1.22 and +1.49 N while holding the 0.27 N part.",
+  "Without regularization the split jumps between frames: at 48 iterations the pads fight with -0.96 and +1.23 N while holding the 0.27 N part.",
   "Regularization 0.2 with 48 iterations holds 0.132 / 0.132 N, then -1.368 / -1.368 N under the push, the even split.",
 ]
 try = [
@@ -42,7 +42,7 @@ moment, so the share between the pads is free. The solver's sum is exact; its sp
 the sweep order and warm start produce. Tactile and force-sensor models that read per-pad shear \
 need the unique split, which regularization gives."""
 here = """\
-Without regularization the two pads' shares differ by up to 2.7 N and change frame to frame while their sum \
+Without regularization the two pads' shares differ by up to 2.2 N and change frame to frame while their sum \
 stays right; with contact_regularization=0.2 each pad carries half the load."""
 
 [[concept.consider]]

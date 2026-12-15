@@ -11,7 +11,8 @@ the solver's status plus four groups of settings:
 * ``collision`` -- collision pipeline settings.
 * ``solver``    -- keyword arguments for the solver constructor, or fields of its
   ``Config`` for config-driven solvers (Kamino, implicit MPM). Nested tables set
-  fields of nested configs.
+  fields of nested configs. A ``collision_pipeline`` table builds a
+  ``newton.CollisionPipeline`` from its keys for the solver to own and run in ``step()``.
 * ``model``     -- per-solver model or builder tweaks that the example applies.
 
 Coupled examples put one sub-table per entry under the preset, e.g.
@@ -156,6 +157,10 @@ class Preset:
         """Build the solver from the ``solver`` settings; ``kwargs`` add arguments that are not settings."""
         cls = self.solver_class(solver)
         settings = dict(self.solver)
+        pipeline = settings.pop("collision_pipeline", None)
+        if pipeline is not None and "collision_pipeline" not in kwargs:
+            newton = importlib.import_module("newton")
+            kwargs["collision_pipeline"] = newton.CollisionPipeline(model, **pipeline)
         params = inspect.signature(cls.__init__).parameters
         if "config" in params and hasattr(cls, "Config") and "config" not in kwargs:
             return cls(model, config=self.make_config(model, cls), **kwargs)
@@ -175,8 +180,9 @@ class Preset:
         where = f"{self.path} [{self.name}.solver]"
         # Top-level fields go to the constructor (they decide how nested configs are derived);
         # nested tables are applied afterwards to the nested configs it created.
-        scalars = {k: v for k, v in self.solver.items() if not isinstance(v, dict)}
-        nested = {k: v for k, v in self.solver.items() if isinstance(v, dict)}
+        settings = {k: v for k, v in self.solver.items() if k != "collision_pipeline"}
+        scalars = {k: v for k, v in settings.items() if not isinstance(v, dict)}
+        nested = {k: v for k, v in settings.items() if isinstance(v, dict)}
         fields = {f.name for f in dataclasses.fields(config_cls)} if dataclasses.is_dataclass(config_cls) else None
         unknown = [k for k in scalars if fields is not None and k not in fields]
         if unknown:
@@ -202,6 +208,11 @@ class Preset:
         if gap is None:
             return
         builder.rigid_gap = float(gap)
+
+
+def apply_settings(obj, settings: Settings) -> None:
+    """Set each setting as a field of ``obj``, recursing into nested configs; unknown fields raise."""
+    _apply(obj, dict(settings), settings._where)
 
 
 def _apply(obj, settings: dict[str, Any], where: str) -> None:

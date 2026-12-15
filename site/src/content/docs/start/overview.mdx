@@ -9,7 +9,7 @@ import Term from '~/components/Term.astro';
 
 Steel (Scalable Throughput-optimized Engine for Embodied Learning) is a GPU solver for articulated robots and rigid bodies in [Newton](https://github.com/newton-physics/newton). It integrates robots in joint coordinates, solves contacts and joint constraints with a projected Gauss-Seidel sweep that does not assemble the world's constraint matrix, and schedules every world of a batch on its own, so different robots, tasks and scenes can share one batch. Newton is the open-source physics engine hosted by the Linux Foundation.
 
-<p class="chips"><span class="chip"><b>newton.solvers.SolverSteel</b></span><span class="chip">experimental in Newton 1.8</span></p>
+<p class="chips"><span class="chip"><b>newton.solvers.SolverSteel</b></span><span class="chip">experimental in Newton 1.9</span></p>
 
 We benchmark Steel against PhysX and MuJoCo Warp on single-task and mixed-task Isaac Lab workloads in the [launch post](https://www.skild.ai/blogs/steel).
 
@@ -17,7 +17,7 @@ We benchmark Steel against PhysX and MuJoCo Warp on single-task and mixed-task I
 
 Steel was built for robot learning at scale: thousands of environments per GPU, fixed memory, every step capturable in a <Term name="graph">CUDA graph</Term>, and batches that mix embodiments. Tree joints hold exactly because the state is the joint coordinates; constraint rows are needed only for contacts, limits, optional drive rows, mimic couplings and loop closures. In the default serial sweep each world's rows are solved by one GPU <Term name="warp">warp</Term> in sequence, which keeps <Term name="gs">Gauss-Seidel</Term>'s convergence while thousands of worlds run in parallel.
 
-Steel is experimental in Newton 1.8: `SolverSteel`, its constructor options and its `steel:` attributes may change without the normal deprecation period.
+Steel is experimental in Newton 1.9: `SolverSteel`, its constructor options and its `steel:` attributes may change without the normal deprecation period.
 
 ## Newton's articulated-body solvers
 

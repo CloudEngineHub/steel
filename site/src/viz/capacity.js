@@ -51,11 +51,14 @@ SteelViz.register("capacity", (root, lib) => {
     // contact torsion) per estimated dense contact, 32 to 256 unless the joint rows alone need more
     const jointCap = g("dof") * (2 * g("el") + 2 * g("ev") + g("ef") + g("ed")) + loops;
     const auto = jointCap > 256 ? jointCap : Math.min(256, Math.max(32, jointCap + g("ec") * (g("et") ? 4 : 3)));
+    // free_body_constraint_max=None under immediate: 3 rows (6 with spin and rolling) per free-body contact plus the
+    // velocity-limit rows, 512 to 1024
+    const freeAuto = Math.min(1024, Math.max(512, fc * (3 + extra) + freeLim));
     // spin and rolling rows on free-body contacts: free-body rows under immediate, propagation rows under propagation
     const fam = resp === "immediate"
       ? [
           { name: "articulation", cap: auto, opt: "articulation_constraint_max", parts: [3 * (ac + sc), tc, joint, 0] },
-          { name: "free body", cap: 512, opt: "free_body_constraint_max", parts: [fc * (3 + extra), 0, 0, freeLim] },
+          { name: "free body", cap: freeAuto, opt: "free_body_constraint_max", parts: [fc * (3 + extra), 0, 0, freeLim] },
         ]
       : [
           { name: "articulation", cap: auto, opt: "articulation_constraint_max", parts: [3 * sc, 0, joint, 0] },

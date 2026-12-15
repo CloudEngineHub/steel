@@ -11,7 +11,7 @@ most rows each family needed, so you can size free_body_constraint_max and \
 articulation_constraint_max. Rows beyond the capacity are dropped, flagged in \
 solver.constraint_overflow, and reported by check_constraint_capacity()."""
 look = [
-  "The nine boxes need about 310 free-body rows at peak, which the default 512 fits.",
+  "The nine boxes need about 310 free-body rows at peak, which the default capacity, 512 for this scene, fits.",
   "With 200 rows, contacts are dropped as the boxes land and check_constraint_capacity() raises; here the boxes sink only a few millimetres, but in a larger scene objects fall through.",
 ]
 try = [
@@ -40,8 +40,8 @@ unit = "m"
 [concept]
 name = "Row capacity"
 what = """\
-Rows live in fixed per-world buffers: 512 rows for free bodies by default, and for \
-articulations a size the solver picks from the model at construction, 32 to 256 rows. Rows that do not fit are dropped and the world is flagged in constraint_overflow, \
+Rows live in fixed per-world buffers whose default sizes the solver picks from the model at \
+construction: 512 to 1024 rows for free bodies and 32 to 256 for articulations. Rows that do not fit are dropped and the world is flagged in constraint_overflow, \
 which a kernel can read during a captured run."""
 here = """\
 Nine falling boxes need about 310 free-body rows; a capacity of 200 drops contacts as they \
@@ -50,8 +50,8 @@ land."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-Memory grows with capacity × worlds: for 1024 eight-box worlds the solver allocates 156 MB at \
-128 rows, 224 MB at the default 512 and 494 MB at 2048; time barely changes above the rows the \
+Memory grows with capacity × worlds: for 1024 eight-box worlds the solver allocates 146 MB at \
+128 rows, 219 MB at 512 (the default here) and 484 MB at 2048; time barely changes above the rows the \
 scene needs."""
 
 [[concept.consider]]
@@ -61,7 +61,7 @@ Dropped contacts let objects sink or fall through, sometimes only for a frame. W
 keep their rows follows the order of reservation, which by default changes every step; a \
 contact that penetrated while dropped is pushed out when it gets rows back, which adds energy \
 and can make the state diverge. With deterministic=RUN_TO_RUN and \
-CollisionPipeline(deterministic=True) the selection repeats for the same inputs; in a measured \
+CollisionPipeline(deterministic=wp.DeterministicMode.RUN_TO_RUN) the selection repeats for the same inputs; in a measured \
 folding-chain scene the kept set changed much less between steps and repeated runs matched \
 bitwise. That helps reproduce an overflow but does not fix it."""
 

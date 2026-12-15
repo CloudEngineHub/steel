@@ -46,8 +46,8 @@ sim = { fps = 100, substeps = 10 }
 entries.xpbd = {}
 entries.featherstone = {}
 entries.mujoco = {}
-entries.kamino.solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, use_collision_detector = true, integrator = "moreau", dvi = { max_alternating_iterations = 8, use_schur_complement = true } }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+entries.kamino.solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, integrator = "moreau", collision_pipeline = {}, dvi = { max_alternating_iterations = 8, use_schur_complement = true } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [xpbd_featherstone_mujoco_kamino_steel]
 status = "works"
@@ -56,6 +56,6 @@ sim = { fps = 100, substeps = 10 }
 entries.xpbd = {}
 entries.featherstone = {}
 entries.mujoco = {}
-entries.kamino.solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, use_collision_detector = true, integrator = "moreau", dvi = { max_alternating_iterations = 8, use_schur_complement = true } }
+entries.kamino.solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, integrator = "moreau", collision_pipeline = {}, dvi = { max_alternating_iterations = 8, use_schur_complement = true } }
 entries.steel.solver = { solve_mode = "serial", iterations = 12 }
-checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"

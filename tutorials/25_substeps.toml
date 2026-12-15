@@ -10,8 +10,8 @@ The same 30 Hz frame is split into 2, 4, 8 or 16 steps, keeping 48 PGS sweeps pe
 Smaller steps make each contact's correction smaller and the problem easier to converge, so a \
 tall stack of eleven 8 cm boxes that topples at large steps stands at small ones."""
 look = [
-  "2 × 24, 4 × 12 and 8 × 6: the stack drifts sideways and falls within 3 s.",
-  "16 × 3: it stands, with about 4.6 mm of sag.",
+  "2 × 24, 4 × 12 and 8 × 6: the stack drifts sideways and falls, usually within 3 s.",
+  "16 × 3: it stands, with about 4.5 mm of sag.",
 ]
 try = [
   "Try 8 substeps × 12 iterations.",
@@ -43,8 +43,8 @@ with or without momentum; when it falls changes between runs and Newton builds."
 [[concept.consider]]
 term = "Cost"
 text = """\
-Per 1/30 s frame on the 8-box stack: 2×24 3.4 ms, 4×12 4.1, 8×6 5.2, 16×3 7.5 in one world; \
-5.2, 6.7, 9.3 and 14.4 ms in 1024 worlds."""
+Per 1/30 s frame on the 8-box stack: 2×24 3.5 ms, 4×12 4.1, 8×6 5.2, 16×3 7.4 in one world; \
+5.0, 6.4, 8.8 and 13.4 ms in 1024 worlds."""
 
 [[concept.consider]]
 term = "Failure modes"
@@ -65,4 +65,4 @@ per = "frame"
 "2 x 24" = "11-box stack falls"
 "4 x 12" = "11-box stack falls"
 "8 x 6" = "11-box stack falls"
-"16 x 3" = "11-box stack stands, 4.6 mm sag"
+"16 x 3" = "11-box stack stands, 4.5 mm sag"

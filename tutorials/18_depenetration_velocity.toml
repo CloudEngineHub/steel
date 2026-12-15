@@ -12,7 +12,7 @@ thrown about 75 cm up. steel:rigid_body_max_depenetration_velocity caps the spee
 correction per free body, matching PhysX's maxDepenetrationVelocity, so the boxes separate \
 gently."""
 look = [
-  "Unbounded: the top box jumps about 75 cm and lands back on the stack.",
+  "Unbounded: the top box jumps about 75 cm and comes down either on the stack or beside it, which varies between runs.",
   "0.2 m/s: the stack pushes apart in about 0.2 s and stays put.",
 ]
 try = ["Try 1.0 m/s.", "Combine it with baumgarte=0.8."]

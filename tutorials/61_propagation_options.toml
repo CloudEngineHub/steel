@@ -53,10 +53,10 @@ of 32 is enough."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-same_articulation_rows was 2× slower in one world and 6.3× at 1024 worlds (12.5 vs 2.0 ms); \
-cached_response=False was 9% slower in one world; setting propagation_constraint_max=64 \
-together with free_body_constraint_max=8 reduced solver-owned memory from 388 to 263 MB at 1024 \
-worlds."""
+same_articulation_rows was faster here: 0.73 vs 1.03 ms per step in one world and 1.35 vs 1.70 \
+ms at 1024 worlds, with 13% more solver memory at 1024 worlds; cached_response=False was 10% \
+slower in one world; setting propagation_constraint_max=64 together with \
+free_body_constraint_max=8 reduced solver-owned memory from 371 to 244 MB at 1024 worlds."""
 
 [[concept.consider]]
 term = "Interactions"

@@ -13,7 +13,7 @@ Writes ``site/src/data/reference.json``, which the reference pages render at bui
 
     git -C path/to/newton fetch upstream --tags
     python scripts/gen_reference.py --source path/to/newton \
-        --refs "Newton 1.8.0=v1.8.0" "Newton main=upstream/main"
+        --refs "Newton 1.9.0=v1.9.0" "Newton main=upstream/main"
 
 ``--source`` is a clone of the Newton build the docs describe (skild-ai/newton ``main``) with the upstream
 remote fetched, so the availability refs resolve.
@@ -36,25 +36,28 @@ OUT = HERE.parent / "src" / "data" / "reference.json"
 CATEGORIES = {
     "Solve": ["solve_mode", "articulated_contact_response", "iterations", "relaxation", "cfm", "row_schedule",
               "nesterov_momentum", "velocity_iterations", "velocity_drive_mode", "deterministic",
-              "enable_bilateral_preelimination", "bilateral_preelimination_include_mimics"],
+              "enable_bilateral_preelimination", "bilateral_preelimination_include_mimics",
+              "velocity_terms_theta", "closure_row_basis"],
     "Stabilization": ["baumgarte", "contact_regularization", "contact_speculative_scale", "contact_gap_gate"],
     "Contacts and friction": ["friction_anchor_beta", "friction_mode", "friction_combine", "contact_friction_scale",
                               "contact_warmstart", "contact_warmstart_decay", "enable_restitution",
                               "restitution_velocity_threshold", "restitution_combine",
                               "contact_friction_position_iterations", "contact_friction_gap_max",
                               "contact_shared_anchor", "contact_friction_shared_anchor", "contact_torsion_device",
-                              "contact_compliance", "free_rigid_torsional_friction", "free_rigid_rolling_friction"],
+                              "contact_compliance", "free_rigid_torsional_friction", "free_rigid_rolling_friction",
+                              "articulated_rolling_friction", "pinch_blocks"],
     "Joints and drives": ["enable_joint_limits", "joint_limit_activation_gap", "enable_joint_velocity_limits",
-                          "velocity_limit_activation_fraction", "fuse_joint_velocity_limits", "enable_joint_friction",
-                          "drive_mode", "drive_stiffness_theta"],
+                          "velocity_limit_activation_fraction", "velocity_limit_mode", "fuse_joint_velocity_limits",
+                          "enable_joint_friction", "drive_mode", "drive_stiffness_theta"],
     "Capacity and diagnostics": ["articulation_constraint_max", "free_body_constraint_max",
-                                 "propagation_constraint_max", "row_watermark", "warn_constraint_overflow"],
+                                 "propagation_constraint_max", "propagation_contact_max",
+                                 "propagation_same_articulation_contact_max", "row_watermark", "warn_constraint_overflow"],
     "Propagation response": ["propagation_same_articulation_rows", "propagation_cached_response",
-                             "propagation_cached_response_body_max", "propagation_color_order"],
+                             "propagation_cached_response_body_max", "propagation_color_order", "propagation_interval"],
     "Sleeping": ["enable_sleeping", "sleep_linear_threshold", "sleep_angular_threshold", "sleep_quiet_time",
                  "sleep_skip_constraints"],
     "Performance": ["update_mass_matrix_interval", "parallel_tree", "reuse_kinematics", "use_parallel_streams",
-                    "double_buffer"],
+                    "double_buffer", "shared_articulation_model"],
 }
 
 # When to change an option. Hand-written guidance; every option must have an entry.
@@ -117,17 +120,28 @@ WHEN = {
     "contact_compliance": "Experimental. Soft fingertips or pads modeled with hydroelastic contacts.",
     "free_rigid_torsional_friction": "Sweeps over spin friction of free bodies without editing shapes.",
     "free_rigid_rolling_friction": "Sweeps over rolling friction of free bodies without editing shapes.",
+    "articulated_rolling_friction": "Set True when cable or robot links must resist rolling (shapes whose "
+                                    "friction mode enables rolling).",
+    "pinch_blocks": "Leave None (on with cables). Set True for grasps of light objects between fingers of "
+                    "other articulations that slip under the row-by-row sweep.",
     "enable_joint_limits": "Set True whenever the model authors joint limits. Off, limits are not simulated. "
                            "DISTANCE joint limits hold only on articulation roots.",
     "joint_limit_activation_gap": "A fixed gap such as 0.1 builds limit rows only near a limit and is often faster "
                                   "than the speed-aware default. Keep it above 2 * max|qd| * dt.",
     "enable_joint_velocity_limits": "Set True when the task depends on joint velocity limits.",
     "velocity_limit_activation_fraction": "Raise toward 1 to skip rows of DOFs far below their limit.",
+    "velocity_limit_mode": "Leave \"releasable\". \"stateless\" reproduces the PhysX-style clamp of earlier "
+                           "releases, for comparing against older results.",
     "fuse_joint_velocity_limits": "Leave on; set False to keep explicit velocity-limit rows on driven DOFs.",
     "enable_joint_friction": "Set True for models that author joint friction (MJCF frictionloss). It disables "
                              "several fast paths, so leave it off otherwise.",
     "drive_mode": "\"rows\" when drive torques must respect the effort limit exactly (torque-limited robots, "
                   "sim-to-real), or to solve drives together with contacts.",
+    "velocity_terms_theta": "0.5 for fast closed loops whose period drifts with the explicit Coriolis and "
+                            "gyroscopic terms; keep 0.0 otherwise. 0.5 can still diverge at a large step "
+                            "times angular rate, and can cost phase accuracy on slow loops.",
+    "closure_row_basis": "Leave at \"eig\". \"world\" builds the world-axis rows of earlier pins, to compare "
+                         "against results recorded before the eigenbasis rows.",
     "drive_stiffness_theta": "0.0 integrates drive stiffness symplectically, as MuJoCo integrates position "
                              "actuators, for mechanisms that flex on impact and should spring back without "
                              "losing drive energy each step. Only with drive_mode=\"augmented\".",
@@ -139,6 +153,10 @@ WHEN = {
                                 "the immediate sweep keeps running with these impulses in global memory, slower per "
                                 "sweep; colored propagation is usually faster for such large worlds.",
     "propagation_constraint_max": "Size from row_watermark under the propagation response.",
+    "propagation_contact_max": "Leave None; set it from row_watermark to shrink the colored sweep's unit lists in "
+                               "many-world propagation runs.",
+    "propagation_same_articulation_contact_max": "Leave None; set it to cap the storage for self-contacts of one "
+                                                 "articulation when memory is tight.",
     "row_watermark": "On while tuning. Read constraint_row_watermarks() after a full episode.",
     "warn_constraint_overflow": "Turn off only when you check constraint_overflow yourself.",
     "propagation_same_articulation_rows": "Robots with many self-contacts under the propagation response, to move those "
@@ -148,6 +166,7 @@ WHEN = {
                                             "tree walk.",
     "propagation_color_order": "\"rotating\" spreads Gauss-Seidel bias over a symmetric grasp on a sorted contact "
                                "stream; \"longest_first\" can shorten sweeps with uneven row counts.",
+    "propagation_interval": "Raise above 1 to propagate long rod trees less often; keep 1 for inextensible rods.",
     "enable_sleeping": "Settling scenes with many passive objects. Excludes warm start and velocity iterations. In "
                        "many worlds, pair it with CollisionPipeline(deterministic=True), or most islands can stay "
                        "awake; check body_awake.",
@@ -165,6 +184,8 @@ WHEN = {
     "use_parallel_streams": "Models with several articulation sizes, or many independent single-DOF joints on one "
                             "base.",
     "double_buffer": "Time it on your scene; results are unchanged.",
+    "shared_articulation_model": "Leave on; results are unchanged. Set False only to time the per-articulation "
+                                 "kernels.",
 }
 
 MODEL_ROLE = r":(?:attr|class|meth|func):`~?newton\.((?:Model|State|Control|Contacts|ModelBuilder\.ShapeConfig)\.\w+)`"
@@ -173,7 +194,7 @@ MODEL_ROLE = r":(?:attr|class|meth|func):`~?newton\.((?:Model|State|Control|Cont
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--source", required=True, help="Newton checkout to document")
-    ap.add_argument("--refs", nargs="*", default=["Newton 1.8.0=v1.8.0", "Newton main=upstream/main"],
+    ap.add_argument("--refs", nargs="*", default=["Newton 1.9.0=v1.9.0", "Newton main=upstream/main"],
                     help="label=git-ref pairs checked for option availability in the same clone")
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
@@ -293,13 +314,13 @@ def leading_units(text: str) -> str:
     return m.group(1) if m else ""
 
 
-def usd_name(kw: dict, constants: dict[str, str]) -> str:
+def usd_name(name: str, kw: dict, constants: dict[str, str]) -> str:
     if "usd_attribute_name" not in kw:  # ModelBuilder.CustomAttribute's default: newton:<namespace>:<name>
-        return f"newton:steel:{ast.literal_eval(kw['name'])}"
-    name = ast.literal_eval(kw["usd_attribute_name"])
-    if name == "*":  # resolved by a transformer that reads a module constant
+        return f"newton:steel:{name}"
+    usd = ast.literal_eval(kw["usd_attribute_name"])
+    if usd == "*":  # resolved by a transformer that reads a module constant
         return constants.get("_JOINT_FRICTION_LOAD_COEFFICIENT_USD", "")
-    return name
+    return usd
 
 
 def custom_attributes(cls: ast.ClassDef, constants: dict[str, str]) -> list[dict]:
@@ -312,27 +333,49 @@ def custom_attributes(cls: ast.ClassDef, constants: dict[str, str]) -> list[dict
     for m in re.finditer(pair, doc, re.M | re.S):
         bullets[m.group(1)] = (m.group(1), " " + m.group(2) + re.sub(r"^\s*\[[^\]]*\]", "", m.group(4)))
         bullets[m.group(3)] = (m.group(3), m.group(4))
+    # A loop such as `for name in ("a", "b"): ...CustomAttribute(name=name, ...)` registers one attribute per value.
+    loop_names = {}
+    for loop in ast.walk(method):
+        if isinstance(loop, ast.For) and isinstance(loop.target, ast.Name):
+            for call in ast.walk(loop):
+                loop_names[id(call)] = (loop.target.id, ast.literal_eval(loop.iter))
     out = []
     for call in ast.walk(method):
         if not (isinstance(call, ast.Call) and ast.unparse(call.func).endswith("CustomAttribute")):
             continue
         kw = {k.arg: k.value for k in call.keywords}
-        name = ast.literal_eval(kw["name"])
-        text = bullets.get(name, ("", ""))[1]
-        mjcf = ast.literal_eval(kw["mjcf_attribute_name"]) if "mjcf_attribute_name" in kw else ""
-        # A prefixed name is not well-formed MJCF without a namespace declaration, so no file can author it.
-        mjcf = "" if ":" in mjcf else mjcf
-        out.append({
-            "name": f"steel:{name}",
-            "frequency": ast.unparse(kw["frequency"]).split(".")[-1].lower(),
-            "dtype": ast.unparse(kw["dtype"]).replace("wp.", ""),
-            "default": ast.unparse(kw["default"]).replace("_DEFAULT_ANGULAR_DAMPING", "0.05"),
-            "usd": usd_name(kw, constants),
-            "mjcf": mjcf,
-            "units": leading_units(text),
-            "doc": rst_to_html(re.sub(r"^\s*\[[^\]]*\]\s*", "", re.sub(r"\s+", " ", text)).strip(" .") + "."),
-        })
+        var, values = loop_names.get(id(call), (None, ()))
+        if isinstance(kw["name"], ast.Name) and kw["name"].id == var:
+            out += [entry(name, kw, bullets, constants) for name in values]
+        else:
+            out.append(entry(ast.literal_eval(kw["name"]), kw, bullets, constants))
     return out
+
+
+# Attributes the register_custom_attributes docstring does not list; text from Newton's articulations concept page.
+UNLISTED_ATTRIBUTES = {
+    "dahl_eps_max": " Dahl hysteresis of a rod joint: the hysteretic moment relative to the joint's stiffness. "
+                    "Set with ``dahl_tau`` on the participating rod joints; 0 (default) turns it off.",
+    "dahl_tau": " Dahl hysteresis of a rod joint: the deformation scale over which the hysteretic moment evolves. "
+                "Set with ``dahl_eps_max``.",
+}
+
+
+def entry(name: str, kw: dict, bullets: dict, constants: dict[str, str]) -> dict:
+    text = bullets.get(name, ("", UNLISTED_ATTRIBUTES.get(name, "")))[1]
+    mjcf = ast.literal_eval(kw["mjcf_attribute_name"]) if "mjcf_attribute_name" in kw else ""
+    # A prefixed name is not well-formed MJCF without a namespace declaration, so no file can author it.
+    mjcf = "" if ":" in mjcf else mjcf
+    return {
+        "name": f"steel:{name}",
+        "frequency": ast.unparse(kw["frequency"]).split(".")[-1].lower(),
+        "dtype": ast.unparse(kw["dtype"]).replace("wp.", ""),
+        "default": ast.unparse(kw["default"]).replace("_DEFAULT_ANGULAR_DAMPING", "0.05"),
+        "usd": usd_name(name, kw, constants),
+        "mjcf": mjcf,
+        "units": leading_units(text),
+        "doc": rst_to_html(re.sub(r"^\s*\[[^\]]*\]\s*", "", re.sub(r"\s+", " ", text)).strip(" .") + "."),
+    }
 
 
 def model_inputs(doc: str) -> list[dict]:

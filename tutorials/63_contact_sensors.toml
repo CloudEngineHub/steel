@@ -50,8 +50,8 @@ faster, and keeping their rows gives that back."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-One world: 1.43 ms per step awake, 0.27 ms asleep, 1.66 ms asleep with rows kept; 8 worlds: \
-1.69, 0.41 and 1.75 ms."""
+One world: 1.47 ms per step awake, 0.26 ms asleep, 1.50 ms asleep with rows kept; 8 worlds: \
+1.69, 0.35 and 1.75 ms."""
 
 [[concept.consider]]
 term = "Failure modes"

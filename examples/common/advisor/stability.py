@@ -701,7 +701,7 @@ def _rule_joint_limits(facts: dict, ep: dict, kw: dict, actions: list[Action], f
             Action(
                 "enable_joint_limits",
                 {"solver.enable_joint_limits": True},
-                f"{limited} DOFs have finite limits but SolverSteel's default is enable_joint_limits=False: the limits are "
+                f"{limited} DOFs have finite limits but SolverSteel ignores them unless enable_joint_limits=True: they are "
                 f"not simulated (largest excess this episode {excess:.3f}).",
                 ["Other solvers enforce authored limits; with them off, joints travel freely past them."],
                 "a few rows per limited DOF near its limit",

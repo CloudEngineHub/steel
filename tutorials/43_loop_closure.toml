@@ -12,7 +12,7 @@ hinge-axis rows) solved in the same sweep as everything else, so its residual de
 iteration count. enable_bilateral_preelimination projects the closure rows once per step \
 before the sweep."""
 look = [
-  "2 iterations: the loop opens by up to 17 cm.",
+  "2 iterations: the loop opens by up to 2.3 cm.",
   "12 iterations: under 2 mm, with Nesterov momentum on by default.",
   "2 iterations with pre-elimination: under 2 mm.",
 ]
@@ -41,7 +41,7 @@ revolute or three rotation rows for a weld. Iterating them with everything else 
 residual. enable_bilateral_preelimination projects them once per step through a regularized \
 Schur complement before the sweep."""
 here = """\
-At 2 iterations the four-bar opens by up to 165 mm; 12 iterations hold it to 1.8 mm (5.5 mm \
+At 2 iterations the four-bar opens by up to 23 mm; 12 iterations hold it to 1.8 mm (5.5 mm \
 with nesterov_momentum=False, separate run) and pre-elimination at 2 iterations to 1.9 mm."""
 
 [[concept.consider]]

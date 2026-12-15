@@ -63,7 +63,7 @@ def simulate(rec, deterministic, slot):
         # a deep pile needs more free-body rows than the default 512
         solver = SolverSteel(model, deterministic=mode, free_body_constraint_max=4096)
         # the contact order must be fixed too
-        pipeline = newton.CollisionPipeline(model, deterministic=deterministic)
+        pipeline = newton.CollisionPipeline(model, deterministic=mode)
         contacts = pipeline.contacts()
         state_0, state_1, control = model.state(), model.state(), model.control()
         run = rec.variant(f"{name}, run {k + 1}", model, ghost=k == 1, slot=slot)
