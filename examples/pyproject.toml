@@ -3,7 +3,7 @@ name = "steel-shelf"
 version = "0.3.0"
 description = "Curated Newton examples, one folder per physics feature, with a tested solver preset per solver."
 readme = "README.md"
-license = "Apache-2.0 AND BSD-3-Clause"
+license = "Apache-2.0 AND BSD-3-Clause AND MIT"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY.md", "third_party_inventory.json", "licenses/*.txt", "licenses/runtime-assets/*.txt"]
 requires-python = ">=3.11"
 dependencies = [

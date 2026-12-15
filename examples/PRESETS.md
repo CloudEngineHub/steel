@@ -5,7 +5,7 @@ click an example for its `presets.toml`. *other* lists coupled presets (several 
 scene) and `none` (examples that build no physics solver).
 
 ✅ works · ⚠️ unstable · — unsupported · · untested. **Bold** is the example's default.
-82 examples, 860 presets: 183 works, 0 unstable, 28 unsupported, 649 untested.
+83 examples, 870 presets: 184 works, 1 unstable, 30 unsupported, 655 untested.
 
 
 ## 00_basics
@@ -139,3 +139,9 @@ scene) and `none` (examples that build no physics solver).
 | [particle_pad_drawer](shelf/09_coupling/particle_pad_drawer/presets.toml) | · | · | · | · | · | · | · | · | · | · | semi_implicit_xpbd ✅, mujoco_xpbd ✅, **steel_xpbd ✅** |
 | [proxy_joint_gripper](shelf/09_coupling/proxy_joint_gripper/presets.toml) | · | · | · | · | · | · | · | · | · | · | mujoco_vbd ✅, **steel_vbd ✅** |
 | [shapes_onto_sand](shelf/09_coupling/shapes_onto_sand/presets.toml) | · | · | · | · | · | · | · | · | · | · | mujoco_implicit_mpm ✅, **steel_implicit_mpm ✅** |
+
+## 10_sensors
+
+| Example | xpbd | vbd | mujoco | featherstone | semi_implicit | feather_pgs | steel | kamino | implicit_mpm | style3d | other |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| [tactile_gear_grasp](shelf/10_sensors/tactile_gear_grasp/presets.toml) | · | · | ⚠️ | · | · | · | **✅** | · | — | — |  |

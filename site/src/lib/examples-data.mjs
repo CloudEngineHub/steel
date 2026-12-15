@@ -25,6 +25,7 @@ const CATEGORY_LABELS = {
 	articulations: 'Articulations',
 	thin_shells_and_rods: 'Thin shells and rods',
 	coupling: 'Coupling',
+	sensors: 'Sensors',
 };
 
 let cached = null;

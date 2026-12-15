@@ -1,0 +1,64 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# Page text for 65_grip_pad_forces.py. Fields: tutorials/README.md.
+
+id = "grip-pad-forces"
+title = "Per-pad forces in a grip"
+about = """\
+Two pads squeeze a 27 g part with 10 N each; from 1.5 s a 3 N push lifts it against the pads. \
+Each pad's vertical (shear) force comes from the contact_f observable, which is what a fingertip \
+force sensor or a tactile pad reads. Only the sum of the two is set by balance, so rigid PGS \
+returns a different split every frame; contact_regularization makes each pad carry half, as a \
+pair of elastic gel pads would."""
+look = [
+  "The two pads always add up to the load: 0.27 N of weight, then 2.74 N down against the push.",
+  "Without regularization the split jumps between frames: at 48 iterations the pads fight with -1.22 and +1.49 N while holding the 0.27 N part.",
+  "Regularization 0.2 with 48 iterations holds 0.132 / 0.132 N, then -1.368 / -1.368 N under the push, the even split.",
+]
+try = [
+  "Push the part sideways (y) or twist it about the pad normal and watch each pad's share.",
+  "Try contact_regularization=0.2 with the default iterations.",
+]
+spacing = [0, 0.15, 0]
+
+[param]
+name = "contact_regularization"
+text = """\
+Default 0. Relaxes each contact impulse toward zero with weight g/(1+g), which makes an \
+undetermined load split unique; 0.2 with 48 iterations converges in this scene."""
+
+[metric]
+key = "left_n"
+label = "vertical force each pad applies to the part"
+unit = "N"
+multi = ["left_n", "right_n", "even_split_n"]
+
+[concept]
+name = "Shear sensing in a two-pad grip"
+what = """\
+A part held between two pads gives three balance equations for each pad's shear force and \
+moment, so the share between the pads is free. The solver's sum is exact; its split is whatever \
+the sweep order and warm start produce. Tactile and force-sensor models that read per-pad shear \
+need the unique split, which regularization gives."""
+here = """\
+Without regularization the two pads' shares differ by up to 2.7 N and change frame to frame while their sum \
+stays right; with contact_regularization=0.2 each pad carries half the load."""
+
+[[concept.consider]]
+term = "Accuracy"
+text = """\
+The sum of the pad forces, and therefore a wrist force-torque reading, is right either way. \
+Only per-pad readings need regularization."""
+
+[[concept.consider]]
+term = "Convergence"
+text = """\
+In a larger gear-grasp scene 24 iterations reached only part of the even split (0.8 / 2.2 N of \
+a 3 N push); 48 reached it."""
+
+[[concept.consider]]
+term = "Use it when"
+text = """\
+Simulated tactile pads, fingertip force sensors, or slip detection that compares the two \
+fingers."""

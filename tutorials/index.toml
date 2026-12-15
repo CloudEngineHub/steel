@@ -110,6 +110,7 @@ tutorials = [
   "propagation-options",
   "rl-setup",
   "contact-sensors",
+  "grip-pad-forces",
 ]
 
 [[group]]

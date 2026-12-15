@@ -8,8 +8,9 @@ The exact files, source revisions, notices and content hashes are recorded in
 ## What the package contains
 
 Project source code and original project documentation artwork are Apache-2.0.
-The package also contains exported robot model data under BSD-3-Clause, so the
-wheel and sdist declare **`Apache-2.0 AND BSD-3-Clause`**. These are the terms of
+The package also contains exported robot model data under BSD-3-Clause and a
+tactile sensor port with its background image under MIT (HydroShear, below), so the
+wheel and sdist declare **`Apache-2.0 AND BSD-3-Clause AND MIT`**. These are the terms of
 distinct components, not a choice of license for every file.
 
 Both distributions include all 11 tracked `scene.json` / `scene.bin` pairs and
@@ -55,6 +56,28 @@ it is retained in full in
 NOTICE. It provides Apache-2.0 code terms and, under *Bundled models*, the
 UR10e, UR5e and Kinova Gen3 notices used above. It lists the Franka model under Apache-2.0; the
 appended BSD/Willow Garage terms are supplemented above.
+
+## HydroShear tactile model and GelSight Mini background image (MIT)
+
+`common/tactile.py` ports the marker model of
+[HydroShear](https://github.com/MMintLab/hydroshear) (Dang et al., RSS 2026, arXiv 2603.00446) at
+[`f815b82`](https://github.com/MMintLab/hydroshear/tree/f815b82fdf3451852acd918933020a82cede1f3b) to Warp:
+`HydroFotsSensor.step_hydrosoft_forces`, `get_marker_shear` and `get_marker_dilation` in
+`rl/hydroshear_sensors/hydroshear_sensors.py`, the marker grid of `generate_tactile_points`, and the parameters and
+randomization ranges of `configs/sensor/hydroshear.yaml`. `tests/test_tactile_hydroshear.py` re-states the same
+dense formulas in numpy to check the port. `common/data/gs_mini/bg.png` is HydroShear's GelSight Mini background
+image (`rl/tacsl_sensors/tactile_utils/gs_mini_data/mmint_gs_mini_2D9C-N227_07072025_bg_R_no_dots.png`), unchanged.
+HydroShear is
+`Copyright (c) 2026 MMintLab` under the MIT License, retained in full in
+[licenses/hydroshear-LICENSE.txt](licenses/hydroshear-LICENSE.txt).
+
+The RGB image follows the example-based method of Taxim (Si and Yuan, arXiv 2109.04027), written from the method
+description; no Taxim code is included. TacSL (Akinola et al., NVIDIA) uses the same method; its renderer
+(`rl/tacsl_sensors/tactile_utils/gelsight_render.py` in the HydroShear tree) carries an NVIDIA proprietary notice
+and none of it is used here. No measured calibration table is included: the GelSight Mini `polycalib.npz` in the
+HydroShear tree comes from TacSL's `gs_mini_data` folder, whose license is not stated, so it is not redistributed.
+By default `common/tactile.py` computes the table from three coloured lights (`light_table`); a user can pass the
+path of their own calibration (`calib=`).
 
 The 11 `scene.json` / `scene.bin` pairs can be checked against public
 [steel-webgpu](https://github.com/skild-ai/steel-webgpu) `assets/scenes/`:
@@ -250,4 +273,7 @@ including the card mesh and textures for the house of cards. Their per-example
 README files describe the source and transformations, and their LICENSE files are
 included in both distributions. Original linkage reference JSON/NPZ trajectories
 are project-generated Apache-2.0 data; their generating scripts are retained.
+The GelSight Mini background image under `common/data/gs_mini/` is MIT data from HydroShear (above).
+The grip policy weights of `tactile_gear_grasp` (`grip_policy.npz`) are project-trained Apache-2.0 data;
+`grip_policy.md` next to them describes how they were trained.
 `additional_bundled_assets` lists the exact files, hashes, notices and provenance.

@@ -1,0 +1,54 @@
+example = "tactile_gear_grasp"
+source = "new example: Steel contributors (tactile model ported from HydroShear, MIT; see THIRD_PARTY.md)"
+default = "steel"
+
+[check]
+# 9 s: grasp and lift (2.5 s), then the three loads.
+args = ["--num-frames", "540"]
+
+[gallery]
+short = "Gel-pad fingers hold a gear under push, twist and side loads; a tactile slip reflex grips only as hard as needed."
+frame = 330
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+[mujoco]
+status = "unstable"
+# Newton's collision pipeline with MuJoCo's solver. impratio 100 with the elliptic cone holds a pressed load;
+# at the default 10 a held 4.8 N press load crept to 0.1 N over 6 s.
+sim = { fps = 60, substeps = 16 }
+solver = { iterations = 30, use_mujoco_contacts = false, nconmax = 1024, njmax = 4096, impratio = 100.0, cone = "elliptic" }
+checked = "2026-12-06, newton 06dd39d0a, NVIDIA GeForce RTX 4090"
+note = "check failed: AssertionError: the learned policy dropped the gear"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+status = "works"
+# 4 substeps x 24 iterations (RTX 4090 sweep, 4096 worlds): pad normal force 9.96-10.05 N for a 10 N command,
+# gear held within 4 um, 45k world-frames/s with the sensor. 12 iterations widen the force spread to 9.22-10.64 N.
+sim = { fps = 60, substeps = 4 }
+solver = { iterations = 24 }
+checked = "2026-12-06, newton 06dd39d0a, NVIDIA GeForce RTX 4090"
+
+[kamino]
+status = "untested"
+
+[implicit_mpm]
+status = "unsupported"
+reason = "rigid gripper scene"
+
+[style3d]
+status = "unsupported"
+reason = "rigid gripper scene"

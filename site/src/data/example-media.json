@@ -611,6 +611,14 @@
    "preview_seconds": 5.0,
    "poster": 4.0
   },
+  "tactile_gear_grasp": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 9.0,
+   "preview_start": 3.0,
+   "preview_seconds": 5.0,
+   "poster": 7.3
+  },
   "toaster": {
    "preset": "steel",
    "speed": 2.0,

@@ -198,6 +198,7 @@ shelf/
     07_articulations/             robots: arms, legs, hands, controllers
     08_thin_shells_and_rods/      cables
     09_coupling/                  two solvers in one scene
+    10_sensors/                   reading contact: tactile pads
 ```
 
 Each example folder holds `example.py` and `presets.toml`.
