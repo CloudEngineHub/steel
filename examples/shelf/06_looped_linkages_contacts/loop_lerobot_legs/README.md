@@ -23,6 +23,7 @@ python -m shelf bench loop_lerobot_legs --world-count 16384 --frames 390 --warmu
   `../../../licenses/lerobot-humanoid-model-Apache-2.0.txt`. The upstream repository has no NOTICE file.
 - `lerobot_legs.xml` is the LeRobot terrain study's simulation model (md5 `3374c4d3...`). It is
   unchanged here. It was derived from the vendor MJCF in two steps, listed below.
+- `lerobot_visual_meshes.npz` holds the vendor visual meshes (`mjcf/assets`), decimated, for drawing only (below).
 - `reference.npz`, `terrain_seeds.json` and `example.py` are project-generated (Apache-2.0). `reference.npz` is a
   Steel self-reference and a frozen study output (see Reference below); `terrain_seeds.json` is an input.
 
@@ -83,9 +84,12 @@ and the terrain study's then made the simulation model from that.
    - For Steel, no angular damping on the free root (Steel's default is 0.05 1/s; the reference and the other
      solvers have none).
 
-When a viewer renders, `example.py` adds visual-only capsules (no mass, no collision), because the simulation model
-draws only the two soles. The capsules run from each body to its child joints and loop anchors: grey for the leg
-segments, orange for the cranks and rods. Headless runs (`check`, `bench`) build the study's model exactly.
+When a viewer renders, `example.py` draws the vendor visual meshes from `lerobot_visual_meshes.npz` (290 KB): the
+vendor MJCF's meshes (the linkage parts on the added crank and rod bodies, where the loop gallery mated them in the CAD
+pose), merged per body and colour, loose parts under 4 mm dropped, decimated to 30,831 triangles (from 1,093,448) and
+quantized to 16 bits per axis. The vendor model has no ankle-rod tubes (only their rod ends), so each ankle rod also
+gets an orange capsule between its two balls. All are visual-only shapes (no mass, no collision); the sole boxes are
+hidden (Show Collision brings them back). Headless runs (`check`, `bench`) build the study's model exactly.
 
 ## Scene
 

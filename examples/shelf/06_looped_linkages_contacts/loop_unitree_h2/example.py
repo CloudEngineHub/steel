@@ -31,6 +31,9 @@ from common import presets
 
 import h2_scene as H2
 
+# terrain colour, display only: a warm grey shared by the legged-terrain examples, apart from every robot colour
+TERRAIN_COLOR = (0.60, 0.57, 0.51)
+
 HERE = Path(__file__).resolve().parent
 SCENES = {
     # duration [s], scripted targets, pushes (start [s], duration [s], force [N] on the torso_link COM)
@@ -153,8 +156,9 @@ class Example:
 
         self.viewer.set_model(self.model)
         if self.world_count > 1:
-            # display only (the worlds share the origin): the sampled worlds, up to 9 terrains, in a 3 x 3 grid
-            if hasattr(self.viewer, "set_visible_worlds"):
+            # display only (the worlds share the origin): every world on a grid up to 64 worlds; above that the
+            # sampled worlds, up to 9 terrains, in a 3 x 3 grid (viewer speed)
+            if self.world_count > 64 and hasattr(self.viewer, "set_visible_worlds"):
                 self.viewer.set_visible_worlds(H2.sampled_worlds(self.world_count)[:9])
             self.viewer.set_world_offsets((2.8, 2.8, 0.0))
             camera = (wp.vec3(6.5, -6.5, 3.2), -16.0, 135.0)
@@ -238,7 +242,7 @@ class Example:
             t.add_builder(robot)
             p = patches[v]
             hf = newton.Heightfield(data=p["heights"], nrow=p["n"], ncol=p["n"], hx=p["hx"], hy=p["hy"])
-            t.add_shape_heightfield(heightfield=hf, cfg=terrain_cfg, label=f"terrain_{v}")
+            t.add_shape_heightfield(heightfield=hf, cfg=terrain_cfg, color=TERRAIN_COLOR, label=f"terrain_{v}")
             builder.replicate(t, n)  # spacing 0: every world at the origin, colliding only with its own patch
         model = builder.finalize()
         # free-root angular damping off (Steel default 0.05 1/s; the other solvers and the reference have none)

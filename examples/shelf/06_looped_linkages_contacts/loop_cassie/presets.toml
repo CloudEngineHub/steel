@@ -35,7 +35,7 @@ collision = { max_triangle_pairs_per_world = 512 }
 model = { rigid_gap = 0.0002, geom_solref = [0.001, 1.0], geom_solimp = [0.995, 0.995, 0.001, 0.5, 2.0], eq_solref = [0.001, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0] }
 solver = { use_mujoco_contacts = false, use_mujoco_cpu = false, nconmax = 48, njmax = 320, cone = "pyramidal", integrator = "discrete" }
 status = "works"
-checked = "2026-12-15, newton a43b52fbf, Quadro RTX 6000"
+checked = "2026-12-16, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -65,7 +65,7 @@ collision = { rigid_contact_max_per_world = 64, max_triangle_pairs_per_world = 5
 model = { rigid_gap = 0.005, rigid_contact_max_per_world = 64 }
 solver = { iterations = 1, parallel_tree = true, drive_stiffness_theta = 1.0, baumgarte = 1.0, articulation_constraint_max = 256, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "sweep", closure_direct_contact_sweeps = 20, closure_direct_contact_refinements = 0, closure_direct_dense_max_dofs = 64, closure_direct_eps = 1e-4, mass_solve = "articulated_body" } }
 status = "works"
-checked = "2026-12-15, newton a43b52fbf, Quadro RTX 6000"
+checked = "2026-12-16, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # Kamino, from the legged-terrain study (skild-ai/newton ef410d6e9): SCC dynamics with
 # sparse dynamics, constraint alpha = gamma = 0.2, 24 alternating iterations x 1 inequality sweep, 3 substeps,
@@ -82,7 +82,7 @@ collision = { rigid_contact_max_per_world = 48, max_triangle_pairs_per_world = 5
 model = { rigid_gap = 0.005, rigid_contact_max_per_world = 48 }
 solver = { dynamics_solver = "scc", sparse_dynamics = true, constraints = { alpha = 0.2, gamma = 0.2 }, scc = { max_alternating_iterations = 24, inequality_sweeps_per_iteration = 1 } }
 status = "works"
-checked = "2026-12-15, newton a43b52fbf, Quadro RTX 6000"
+checked = "2026-12-16, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

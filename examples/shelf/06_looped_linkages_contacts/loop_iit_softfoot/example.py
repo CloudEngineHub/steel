@@ -16,7 +16,8 @@
 # springs and hinge ranges; the 46 collision boxes (heel and phalanges); no self-collision. Contact is frictionless
 # (friction_mode NONE): with friction the pose under load depends on where each phalanx first sticks, so even
 # converged references disagree by up to a degree. The three collision meshes (cube and arches) never come within
-# 16 mm of an obstacle and are left out; there are no visual meshes, so the viewer shows the collision boxes.
+# 16 mm of an obstacle and are left out. When drawn, the viewer shows the vendor meshes (softfoot_visual_meshes.npz,
+# decimated, visual only) in place of the collision boxes; headless runs build the model without them.
 #
 # The rig: a 1 kg carriage on a horizontal slide (PD, its scripted velocity as the velocity target) carries the
 # vertical load slide of the Menagerie scene.xml (position drive 1000 N/m, damping 100 N s/m) holding the foot's
@@ -371,8 +372,9 @@ def _xyzw_mat(q):
     return _quat_mat(np.array([w, x, y, z]))
 
 
-def build_template(mech, gap):
-    """One world: explicit mass properties, joint frames world-aligned at q = 0, the foot boxes."""
+def build_template(mech, gap, visuals=False):
+    """One world: explicit mass properties, joint frames world-aligned at q = 0, the foot boxes (and, with visuals,
+    the vendor meshes: drawing only)."""
     b = newton.ModelBuilder(up_axis=newton.Axis.Z, gravity=(0.0, 0.0, -GRAV))
     ids = []
     for i, n in enumerate(mech.names):
@@ -470,7 +472,30 @@ def build_template(mech, gap):
     for i in range(len(shapes)):  # no self-collision (the vendor's contype / conaffinity)
         for k in range(i + 1, len(shapes)):
             b.add_shape_collision_filter_pair(shapes[i], shapes[k])
+    if visuals:
+        add_visuals(b)
     return b, jid
+
+
+def add_visuals(robot):
+    """Decimated vendor meshes (softfoot_visual_meshes.npz), visual only (no collision, no mass); the collision boxes
+    are hidden from the default view."""
+    data = np.load(os.path.join(HERE, "softfoot_visual_meshes.npz"))
+    meta = json.loads(str(data["meta"]))
+    body = {str(lab).split("/")[-1]: i for i, lab in enumerate(robot.body_label)}
+    for s in range(robot.shape_count):  # the stand-in shapes stay in the model, drawn only under Show Collision
+        robot.shape_flags[s] &= ~int(newton.ShapeFlags.VISIBLE)
+    cfg = newton.ModelBuilder.ShapeConfig(density=0.0, has_shape_collision=False, has_particle_collision=False)
+    for k, m in enumerate(meta["meshes"]):
+        lo, hi = data[f"m{k}_box"].astype(np.float64)
+        verts = lo + data[f"m{k}_v"].astype(np.float64) / 65535.0 * (hi - lo)
+        faces = data[f"m{k}_f"].astype(np.int32).ravel()
+        mesh = newton.Mesh(verts.astype(np.float32), faces, compute_inertia=False)
+        w, x, y, z = m["quat_wxyz"]
+        robot.add_shape_mesh(
+            body[m["body"]], xform=wp.transform(m["pos"], wp.quat(x, y, z, w)), mesh=mesh, cfg=cfg,
+            color=tuple(m["rgb"]),
+        )  # fmt: skip
 
 
 def add_obstacles(b, gap):
@@ -761,7 +786,8 @@ class Example:
 
         self.mech = build_mech()
         gap = self.preset.model.need("rigid_gap")
-        template, jid = build_template(self.mech, gap)
+        # vendor meshes only when the viewer draws: headless runs (check, bench) build the same model without them
+        template, jid = build_template(self.mech, gap, visuals=not isinstance(viewer, newton.viewer.ViewerNull))
         builder = newton.ModelBuilder(up_axis=newton.Axis.Z, gravity=(0.0, 0.0, -GRAV))
         add_obstacles(builder, gap)
         builder.replicate(template, self.world_count, spacing=(0.0, 0.0, 0.0))

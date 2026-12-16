@@ -63,7 +63,7 @@ appended BSD/Willow Garage terms are supplemented above.
 | Bundled files | Example | Terms | Source |
 | --- | --- | --- | --- |
 | `2f85.xml` and its 8 meshes in `assets/` (Robotiq 2F-85), unmodified | `loop_robotiq_curl` | [BSD-2-Clause, Copyright (c) 2013, ROS-Industrial](licenses/Robotiq-2F85-BSD-2-Clause.txt) | [mujoco_menagerie `da76818e` robotiq_2f85](https://github.com/google-deepmind/mujoco_menagerie/tree/da76818e269b82289eba39808e2fb91d679d6994/robotiq_2f85) |
-| `softfoot.xml` (IIT SoftFoot), unmodified; its meshes are not bundled | `loop_iit_softfoot` | [BSD-3-Clause, Copyright (c) 2024, Istituto Italiano di Tecnologia](licenses/IIT-SoftFoot-BSD-3-Clause.txt) | [mujoco_menagerie `78ff4530` iit_softfoot](https://github.com/google-deepmind/mujoco_menagerie/tree/78ff4530713028c0571bd97d3c77c5b455a8ab59/iit_softfoot) |
+| `softfoot.xml` (IIT SoftFoot), unmodified; `softfoot_visual_meshes.npz` (its 10 meshes, decimated, drawing only) | `loop_iit_softfoot` | [BSD-3-Clause, Copyright (c) 2024, Istituto Italiano di Tecnologia](licenses/IIT-SoftFoot-BSD-3-Clause.txt) | [mujoco_menagerie `78ff4530` iit_softfoot](https://github.com/google-deepmind/mujoco_menagerie/tree/78ff4530713028c0571bd97d3c77c5b455a8ab59/iit_softfoot) |
 
 Each example folder keeps the upstream `LICENSE` next to the model, and its README.md lists what the example
 changes at load time (pose, collision approximation, loop closures as loop joints, per-solver workarounds; the
@@ -74,9 +74,10 @@ Apache-2.0 data (a float64 reference of the scene, not model geometry); `make_re
 
 | Bundled files | Example | Terms | Source |
 | --- | --- | --- | --- |
-| `cassie.xml` and `cassie.json` (derived from `agility_cassie/cassie.xml`), `LICENSE` | `loop_cassie` | [MIT, Copyright (c) 2022 Agility Robotics](licenses/MuJoCo-Menagerie-agility_cassie-MIT.txt) | [mujoco_menagerie `bf756430` agility_cassie](https://github.com/google-deepmind/mujoco_menagerie/tree/bf756430b615819654b640f321c71ba5c3ebeef8/agility_cassie) |
+| `cassie.xml` and `cassie.json` (derived from `agility_cassie/cassie.xml`), `cassie_visual_meshes.npz` (decimated meshes), `LICENSE` | `loop_cassie` | [MIT, Copyright (c) 2022 Agility Robotics](licenses/MuJoCo-Menagerie-agility_cassie-MIT.txt) | [mujoco_menagerie `bf756430` agility_cassie](https://github.com/google-deepmind/mujoco_menagerie/tree/bf756430b615819654b640f321c71ba5c3ebeef8/agility_cassie) |
 
-The example's README.md lists what the derived files change from the Menagerie model; no meshes are bundled.
+The example's README.md lists what the derived files change from the Menagerie model; `cassie_visual_meshes.npz` holds
+the Menagerie visual meshes, decimated, which the example draws but does not simulate.
 Its `reference.npz`, `squat_targets.npz` and `terrain_seeds.json` are project-generated Apache-2.0 data.
 
 ## HydroShear tactile model and GelSight Mini background image (MIT)
@@ -133,25 +134,28 @@ The MuJoCo model files in the `mjorg_*` scenes keep their own notices.
 
 | Bundled files | Example | Upstream | Required notice |
 | --- | --- | --- | --- |
-| `tb_scene.xml` (derived), `tb_home.json` (derived), `LICENSE.toddlerbot` | loop_toddlerbot_neck | [MuJoCo Menagerie `toddlerbot_2xc` at `bf75643`](https://github.com/google-deepmind/mujoco_menagerie/tree/bf756430b615819654b640f321c71ba5c3ebeef8/toddlerbot_2xc) | [MIT, Copyright (c) 2023 Haochen Shi](licenses/ToddlerBot-MIT.txt) |
+| `tb_scene.xml` (derived), `tb_home.json` (derived), `toddlerbot_visual_meshes.npz` (decimated meshes), `LICENSE.toddlerbot` | loop_toddlerbot_neck | [MuJoCo Menagerie `toddlerbot_2xc` at `bf75643`](https://github.com/google-deepmind/mujoco_menagerie/tree/bf756430b615819654b640f321c71ba5c3ebeef8/toddlerbot_2xc) | [MIT, Copyright (c) 2023 Haochen Shi](licenses/ToddlerBot-MIT.txt) |
 | `h2_sim.xml` (derived), `h2_visual_meshes.npz` (decimated meshes), `h2_setup.json`, `LICENSE` | loop_unitree_h2 | [unitreerobotics/unitree_ros at `de7f712`](https://github.com/unitreerobotics/unitree_ros/tree/de7f712acbe0b9dde77ca4e1c35183396c2a9b82/robots/h2_description) `H2_loop.xml` | [BSD-3-Clause, Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics")](licenses/Unitree-H2-BSD-3-Clause.txt) |
 
 `tb_scene.xml` is `toddlerbot_2xc.xml` with the geometry, meshes, actuators, tendons, keyframes and waist joints
 removed and the torso fixed (a comment at its top says so); `tb_home.json` is that file's home keyframe.
-No meshes are bundled. `additional_bundled_assets` in the inventory lists the files and their hashes.
+`toddlerbot_visual_meshes.npz` holds the Menagerie visual meshes, decimated, which the example draws but does not
+simulate. `additional_bundled_assets` in the inventory lists the files and their hashes.
 
 `loop_limx_luna` bundles a simulation model derived from the LimX Dynamics Luna (HU_L04) looped MJCF of
 [limxdynamics/luna-description](https://github.com/limxdynamics/luna-description/tree/e49a9a800409411a956cee4afbed82346061e7cf)
 (Apache-2.0, Copyright 2025 LimX Dynamics Technology Co., Ltd.; complete notice and licence:
 [licenses/LimX-luna-description-Apache-2.0.txt](licenses/LimX-luna-description-Apache-2.0.txt), also `LICENSE` and
-`NOTICE` next to the model). Its README lists every change from the vendor file; no vendor meshes are bundled. The
+`NOTICE` next to the model). Its README lists every change from the vendor file; `luna_visual_meshes.npz` holds the vendor visual meshes, decimated,
+which the example draws but does not simulate. The
 example's stances, targets, terrain seeds and reference trajectories are project-generated Apache-2.0 data from the
 study harness described in its README.
 
 `loop_lerobot_legs` bundles `lerobot_legs.xml`, a looped-leg simulation model derived from
 [huggingface/lerobot-humanoid-model](https://github.com/huggingface/lerobot-humanoid-model) at `398fafc3`
 (`models/bipedal_plateform_no_arms/mjcf`), Apache-2.0 ([full notice](licenses/lerobot-humanoid-model-Apache-2.0.txt);
-the example folder's `LICENSE` is the same text). The per-example README lists every modification. Its
+the example folder's `LICENSE` is the same text). The per-example README lists every modification;
+`lerobot_visual_meshes.npz` holds the vendor visual meshes, decimated, which the example draws but does not simulate. Its
 `reference.npz` and `terrain_seeds.json` are project-generated Apache-2.0 data.
 
 ## Models and policies downloaded at runtime

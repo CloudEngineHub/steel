@@ -85,6 +85,7 @@ function readExample(category, name, presetsPath) {
 			checked: table.checked ?? '',
 			reason: table.reason ?? '',
 			isDefault: key === data.default,
+			args: sceneArgs((table.check ?? data.check)?.args),
 		});
 	}
 	presets.sort((a, b) => b.isDefault - a.isDefault || rank(a) - rank(b));
@@ -112,6 +113,18 @@ function rank(p) {
 	if (p.name.split('_').includes('steel') && !p.variantOf) return 1;
 	if (p.solver) return 2 + SOLVERS.indexOf(p.solver);
 	return 20;
+}
+
+// Flags that select the scene a preset was tuned for; the page's run commands repeat them.
+const SCENE_FLAGS = ['--scene', '--scenario', '--env', '--variant'];
+
+/** The scene-selecting flags (and their values) of a preset's check arguments. */
+function sceneArgs(args) {
+	const out = [];
+	for (let i = 0; i < (args ?? []).length - 1; i++) {
+		if (SCENE_FLAGS.includes(args[i])) out.push(args[i], String(args[i + 1]));
+	}
+	return out;
 }
 
 /** The preset the media shows: [steel] when it has settings, else a coupled preset that includes Steel. */

@@ -25,11 +25,16 @@ and builds the Newton model from that compile:
 - **Kept:** inertias (MuJoCo's diagonalisation of the vendor's `fullinertia`), armature 0.001 kg m^2, damping
   0.04 / 0.001 N m s/rad, springs 0.8 / 0.001 N m/rad, hinge ranges, the 46 collision boxes (heel and phalanges),
   no self-collision (the vendor's contype / conaffinity).
-- **Dropped:** the mesh files are not shipped (MuJoCo compiles the file with its mesh geoms removed; every body has
-  an explicit `<inertial>`, so no mass changes). That drops the visual meshes, so the viewer shows the collision
-  boxes, and the three collision meshes of the cube and the arches, which stay at least 16 mm from every obstacle
-  in the reference run. The five spatial tendons (limit 0.286 m) are not simulated: they never reach their limit on
-  this path, and check computes their length from the recorded joint angles with MuJoCo's kinematics instead.
+- **Dropped:** the mesh geoms are not simulated (MuJoCo compiles the file with its mesh geoms removed; every body has
+  an explicit `<inertial>`, so no mass changes). That drops the three collision meshes of the cube and the arches,
+  which stay at least 16 mm from every obstacle in the reference run. The five spatial tendons (limit 0.286 m) are
+  not simulated: they never reach their limit on this path, and check computes their length from the recorded joint
+  angles with MuJoCo's kinematics instead.
+- **Drawn:** `softfoot_visual_meshes.npz` (221 KB) holds the vendor's 10 meshes as `softfoot.xml` places them (the
+  phalanx visuals and the cube and arch meshes), merged per body and colour, decimated to 24,948 triangles (from
+  304,926) and quantized to 16 bits per axis. The viewer draws them as visual-only shapes (no collision, no mass) and
+  hides the collision boxes (Show Collision brings them back); they are added only when the example is drawn (not
+  under `--viewer null`), so check and bench build the same model as before.
 - **Frictionless contact** (`friction_mode = NONE`, MuJoCo condim 1). With the vendor's friction the pose under load
   depends on where each phalanx first sticks: converged float64 references disagree by 0.2-1.2 deg in the hold pose,
   the size of the check bound. Frictionless, they agree to 1e-5 deg.

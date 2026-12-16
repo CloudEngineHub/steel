@@ -35,8 +35,12 @@ python -m shelf bench loop_limx_luna --world-count 16384 --warmup 30 --frames 36
     goes non-finite without it, and Steel's explicit damping needs an inertia floor);
   - the 10 one-gram marker bodies lumped into their parents (exact mass and inertia), kept as sites;
   - the six `<connect>` loops keep the vendor anchors and solref 0.001 1 (written explicitly).
-- No meshes are shipped: the simulation uses only the sole boxes and capsules, and the scene renders those
-  (the vendor visual meshes are 69 MB).
+- The simulation uses only the sole boxes and capsules. What the viewer draws: `luna_visual_meshes.npz` (298 KB),
+  the vendor visual meshes of `HU_L04_01.xml` (`meshes/HU_L04_01`, 69 MB) on all 40 bodies that have one, rods and
+  cranks included, decimated to 31,299 triangles (from 1,301,238) and quantized to 16 bits per axis. They are
+  visual-only shapes (no collision, no mass), added only when the example is drawn (not under `--viewer null`), so
+  check and bench build the same model; the sole boxes and capsules are hidden from the default view (Show
+  Collision brings them back).
 - Drives (in `example.py`): kp = a (2 pi 10 Hz)^2 and kd = 4 a 2 pi 10 Hz per motor (a = motor armature; the
   luna-beyondmimic training rule), times the study's stance gain scale (kp x16, kd x8): a PD hold with the vendor
   gains alone cannot keep the robot up. Effort limits = the vendor `ctrlrange` (hips / knees 200, achilles /

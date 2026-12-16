@@ -23,6 +23,32 @@ from common import presets
 
 TERRAIN_SCENES = ("drop", "push", "walk")
 
+# Display colours: one saturated hue per body (the showcase clips' look), keyed by the body's name so Steel's
+# parent-first body order and Kamino's file order colour a part the same. Shape colours only; no solver reads them.
+BODY_COLORS = [
+    (0.96, 0.33, 0.20),
+    (0.12, 0.56, 0.98),
+    (1.00, 0.76, 0.06),
+    (0.16, 0.78, 0.44),
+    (0.66, 0.36, 0.95),
+    (0.98, 0.45, 0.70),
+    (0.05, 0.78, 0.80),
+    (1.00, 0.55, 0.10),
+    (0.50, 0.82, 0.18),
+    (0.30, 0.42, 0.95),
+]
+
+
+def _color_bodies(model):
+    """Give every robot shape its body's display colour (model.shape_color, which only the viewer reads)."""
+    names = [label.rsplit("/", 1)[-1] for label in model.body_label]
+    slot = {name: i for i, name in enumerate(sorted(set(names)))}
+    colors = model.shape_color.numpy()
+    for s, b in enumerate(model.shape_body.numpy()):
+        if b >= 0:
+            colors[s] = BODY_COLORS[slot[names[b]] % len(BODY_COLORS)]
+    model.shape_color.assign(colors)
+
 
 def _download_asset():
     """The DR Legs asset folder (the one runtime download of this example)."""
@@ -181,6 +207,7 @@ class Example:
         self.control = self.model.control()
 
         # Attach the model to the viewer for visualization
+        _color_bodies(self.model)
         self.viewer.set_model(self.model)
 
         # Reset the simulation state to a valid initial configuration above the ground
@@ -468,6 +495,7 @@ class Example:
             self.reference = T.load_reference()
             self.results = {}
 
+        _color_bodies(self.model)
         self.viewer.set_model(self.model)
         if W > 1:
             self.viewer.set_world_offsets((2.6, 2.6, 0.0))  # display only: the worlds share the origin

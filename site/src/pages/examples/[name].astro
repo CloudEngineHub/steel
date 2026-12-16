@@ -23,13 +23,19 @@ const folder = `${sourceUrl}/${example.path}`;
 const blob = folder.replace('/tree/', '/blob/');
 const files = exampleFiles(example);
 const rate = media.examples[example.name]?.speed ?? 1;
+// The clip may show another preset or scene than the default (media `preset` / `args`).
+const shown = media.examples[example.name]?.preset ?? example.featured;
+const shownArgs = media.examples[example.name]?.args ?? [];
+const play = (preset, args = []) =>
+	[`uv run shelf play ${example.name}`, ...(preset ? ['--solver', preset] : []), ...args].join(' ');
 const commands = [
 	'cd examples',
 	`# the default preset (${example.defaultPreset}), then the others`,
 	`uv run shelf play ${example.name}`,
 	...example.presets
 		.filter((p) => !p.isDefault && p.status !== 'unsupported')
-		.map((p) => `uv run shelf play ${example.name} --solver ${p.name}`),
+		.map((p) => play(p.name, p.args)),
+	...(shownArgs.length ? ['# the clip above', play(shown === example.defaultPreset ? null : shown, shownArgs)] : []),
 	'# change solver settings live',
 	`uv run shelf tune ${example.name}`,
 ].join('\n');
@@ -64,10 +70,10 @@ const solverLabel = (p) => (p.solver ? p.solver : p.variantOf ? `${p.variantOf} 
 				)
 			}
 			{
-				example.featured && (
+				shown && (
 					<figcaption>
-						The <code>{example.featured}</code> preset{example.featured === example.defaultPreset ? ' (the default)' : ''}, recorded
-						{`on an ${media.gpu}${rate !== 1 ? `, sped up ${rate}× (the readout shows sim time)` : ''}.`}
+						The <code>{shown}</code> preset{shown === example.defaultPreset ? ' (the default)' : ''}{shownArgs.length ? <> with <code>{shownArgs.join(' ')}</code></> : ''}, recorded
+						{` on an ${media.gpu}${rate !== 1 ? `, sped up ${rate}× (the readout shows sim time)` : ''}.`}
 					</figcaption>
 				)
 			}
@@ -104,7 +110,7 @@ const solverLabel = (p) => (p.solver ? p.solver : p.variantOf ? `${p.variantOf} 
 				<tbody>
 					{
 						example.presets.map((p) => (
-							<tr class:list={{ featured: p.name === example.featured }}>
+							<tr class:list={{ featured: p.name === shown }}>
 								<td>
 									<code>{p.name}</code>
 									{p.isDefault && <span class="tag">default</span>}

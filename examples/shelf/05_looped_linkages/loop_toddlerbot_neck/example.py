@@ -17,6 +17,10 @@
 # (reference.npz, MuJoCo C with RK4 at 1,024 steps per frame). reference.npz is a frozen output of that MuJoCo C
 # run; the script is not included, so it cannot be regenerated from this repository.
 #
+# The viewer draws the Menagerie visual meshes of every body (toddlerbot_visual_meshes.npz: merged per body and
+# colour, decimated to 34,168 triangles from 1,352,016 and quantized to 16 bits per axis; MIT, LICENSE.toddlerbot),
+# visual only (no mass, no collision) and added only when drawn, so headless runs build a model without shapes.
+#
 # Kamino has no mimic or equality constraints: its preset sets model.mimic_mode = "emulate", which turns each gear
 # coupling q_f = c q_l into a servo on the follower with the reflected gains kp / c^2, kd / c^2, target c * target_l
 # and rotor inertia armature_l / c^2 (exact for the head to 3.4e-5 deg in the float64 reference). Its mimic error
@@ -37,7 +41,6 @@ import warp as wp
 
 import newton
 import newton.examples
-from common import loop_mechanisms as LM
 from common.platforms_loop import PlatformLoopExample
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -183,41 +186,28 @@ class Example(PlatformLoopExample):
         if self.mimic_mode == "emulate":
             for f, lead, c in self.gears:
                 builder.joint_target_q[qs[j0 + jidx[f]]] = c * builder.joint_q[qs[j0 + jidx[lead]]]
-        self.add_visuals(builder, b0, j0)
+        # vendor meshes only when the viewer draws: headless runs (check, bench) build the model without shapes
+        if not isinstance(self.viewer, newton.viewer.ViewerNull):
+            self.add_visuals(builder, b0)
         return actuated
 
     @staticmethod
-    def add_visuals(builder: newton.ModelBuilder, b0: int, j0: int):
-        """Visual only (no mass, no collision): a stick figure from each body origin to its joint anchors, a sphere
-        at each joint, and the head as a box."""
+    def add_visuals(builder: newton.ModelBuilder, b0: int):
+        """Decimated vendor visual meshes (toddlerbot_visual_meshes.npz), visual only (no mass, no collision)."""
+        data = np.load(os.path.join(HERE, "toddlerbot_visual_meshes.npz"))
+        meta = json.loads(str(data["meta"]))
+        body = {str(lab).rsplit("/", 1)[-1]: b for b, lab in enumerate(builder.body_label[b0:], start=b0)}
         cfg = newton.ModelBuilder.ShapeConfig(density=0.0, has_shape_collision=False, has_particle_collision=False)
-        tree = {j for j in range(j0, builder.joint_count) if builder.joint_articulation[j] >= 0}
-        loop = set(range(j0, builder.joint_count)) - tree
-        labels = [str(x).rsplit("/", 1)[-1] for x in builder.body_label]
-        for j in range(j0, builder.joint_count):
-            ends = [(builder.joint_parent[j], builder.joint_X_p[j])]
-            if j in loop:
-                ends.append((builder.joint_child[j], builder.joint_X_c[j]))
-            color = LM.PALETTE["orange"] if j in loop else LM.PALETTE["grey"]
-            for body, xf in ends:
-                if body < b0:
-                    continue
-                p = np.array(wp.transform_get_translation(xf), dtype=float)
-                length = float(np.linalg.norm(p))
-                if length > 2e-3:
-                    z = p / length
-                    q = wp.quat_between_vectors(wp.vec3(0.0, 0.0, 1.0), wp.vec3(*z))
-                    builder.add_shape_capsule(
-                        body, xform=wp.transform(wp.vec3(*(0.5 * p)), q), radius=0.004, half_height=0.5 * length,
-                        cfg=cfg, color=color,
-                    )  # fmt: skip
-                builder.add_shape_sphere(body, xform=wp.transform(wp.vec3(*p), wp.quat_identity()), radius=0.007,
-                                         cfg=cfg, color=color)  # fmt: skip
-        head = b0 + labels[b0:].index("head")
-        builder.add_shape_box(
-            head, xform=wp.transform(wp.vec3(*builder.body_com[head]), wp.quat_identity()), hx=0.03, hy=0.045,
-            hz=0.035, cfg=cfg, color=LM.PALETTE["blue"],
-        )  # fmt: skip
+        for k, m in enumerate(meta["meshes"]):
+            lo, hi = data[f"m{k}_box"].astype(np.float64)
+            verts = lo + data[f"m{k}_v"].astype(np.float64) / 65535.0 * (hi - lo)
+            faces = data[f"m{k}_f"].astype(np.int32).ravel()
+            mesh = newton.Mesh(verts.astype(np.float32), faces, compute_inertia=False)
+            w, x, y, z = m["quat_wxyz"]
+            builder.add_shape_mesh(
+                body[m["body"]], xform=wp.transform(m["pos"], wp.quat(x, y, z, w)), mesh=mesh, cfg=cfg,
+                color=tuple(m["rgb"]),
+            )  # fmt: skip
 
     def targets(self, times: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """The study's 120 Hz command stream: every solver step of frame f gets the path at the frame midpoint

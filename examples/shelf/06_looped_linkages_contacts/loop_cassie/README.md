@@ -43,6 +43,12 @@ below). Training one was out of the study's scope.
   `cassie.json` `initial_joints` holds that pose (`q`) and the motor targets (`target`). Each world's pelvis is
   placed so the feet are parallel to the least-squares terrain plane under them, lowest foot point 0.5 mm above it.
 
+What the viewer draws: `cassie_visual_meshes.npz` (246 KB), the vendor's 13 visual meshes (`agility_cassie/assets`)
+on the 25 bodies, split by the colours of the vendor's palette texture, merged per body and colour, decimated to
+25,448 triangles (from 94,422) and quantized to 16 bits per axis. They are visual-only shapes (no collision, no
+mass), added only when the example is drawn (not under `--viewer null`), so check and bench build the same model; the
+collision capsules and the pelvis ellipsoid are hidden from the default view (Show Collision brings them back).
+
 ## Balance law
 
 Cassie does not stand on a joint PD alone at any gain: the leaf springs leave a pelvis pitch mode (and, through the

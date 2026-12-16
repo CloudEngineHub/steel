@@ -335,9 +335,9 @@
    "preset": "steel",
    "speed": 1.0,
    "clip_seconds": 10.0,
-   "preview_start": 2.3,
+   "preview_start": 2.4,
    "preview_seconds": 5.0,
-   "poster": 4.8
+   "poster": 4.9
   },
   "loop_delta_robot": {
    "preset": "steel",
@@ -348,12 +348,16 @@
    "poster": 1.5
   },
   "loop_dr_legs": {
-   "preset": "steel",
+   "preset": "steel_terrain",
    "speed": 1.0,
    "clip_seconds": 10.0,
-   "preview_start": 0.0,
+   "preview_start": 6.0,
    "preview_seconds": 5.0,
-   "poster": 5.0
+   "poster": 8.5,
+   "args": [
+    "--scene",
+    "walk"
+   ]
   },
   "loop_dr_testmech": {
    "preset": "steel",
@@ -421,11 +425,11 @@
   },
   "loop_iit_softfoot": {
    "preset": "steel",
-   "speed": 2.0,
-   "clip_seconds": 5.25,
-   "preview_start": 0.2,
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 3.0,
    "preview_seconds": 5.0,
-   "poster": 2.7
+   "poster": 5.5
   },
   "loop_jansen_leg": {
    "preset": "steel",
@@ -438,7 +442,7 @@
   "loop_lerobot_legs": {
    "preset": "steel",
    "speed": 1.0,
-   "clip_seconds": 7.8,
+   "clip_seconds": 10.0,
    "preview_start": 2.3,
    "preview_seconds": 5.0,
    "poster": 4.8
@@ -519,17 +523,17 @@
    "preset": "steel",
    "speed": 1.0,
    "clip_seconds": 10.0,
-   "preview_start": 0.4,
+   "preview_start": 0.2,
    "preview_seconds": 5.0,
-   "poster": 2.9
+   "poster": 2.7
   },
   "loop_unitree_h2": {
    "preset": "steel",
    "speed": 1.0,
    "clip_seconds": 7.8,
-   "preview_start": 1.0,
+   "preview_start": 2.3,
    "preview_seconds": 5.0,
-   "poster": 3.5
+   "poster": 4.8
   },
   "mjorg_falling_chain": {
    "preset": "steel",

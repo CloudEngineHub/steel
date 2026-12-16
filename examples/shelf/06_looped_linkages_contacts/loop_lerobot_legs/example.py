@@ -13,7 +13,8 @@
 # Scene, metrics and tiers come from the LeRobot terrain study; see README.md. In test mode the example records
 # 9 sampled worlds and checks the tier-H limits: closure gap, sole penetration, falls, and pelvis / joint tracking
 # against reference.npz: a Steel self-reference (a stiff Steel run, 1 ms steps, 128 iterations), a frozen study
-# output that this repo cannot regenerate.
+# output that this repo cannot regenerate. The viewer draws the decimated vendor meshes (lerobot_visual_meshes.npz)
+# and capsules for the ankle-rod tubes the vendor model lacks, visual only and added only when drawn.
 #
 # Command: python -m shelf run loop_lerobot_legs --world-count 64 --scene squat
 #
@@ -29,6 +30,9 @@ import warp as wp
 import newton
 import newton.examples
 from common import presets
+
+# terrain colour, display only: a warm grey shared by the legged-terrain examples, apart from every robot colour
+TERRAIN_COLOR = (0.60, 0.57, 0.51)
 
 HERE = Path(__file__).resolve().parent
 MODEL_XML = HERE / "lerobot_legs.xml"
@@ -467,7 +471,7 @@ class Example:
         for i in range(len(robot.shape_gap)):
             robot.shape_gap[i] = gap
         if render:
-            self._add_bone_visuals(robot)
+            self._add_visuals(robot)
 
         terrain_cfg = newton.ModelBuilder.ShapeConfig(mu=0.6, gap=gap)
         main = new_builder()
@@ -484,7 +488,7 @@ class Example:
                 t.add_builder(robot)
                 p = self.patches[v]
                 hf = newton.Heightfield(data=p["heights"], nrow=p["n"], ncol=p["n"], hx=p["hx"], hy=p["hy"])
-                t.add_shape_heightfield(heightfield=hf, cfg=terrain_cfg, label=f"terrain_{v}")
+                t.add_shape_heightfield(heightfield=hf, cfg=terrain_cfg, color=TERRAIN_COLOR, label=f"terrain_{v}")
                 templates[v] = t
             main.replicate(templates[v], count)
         model = main.finalize()
@@ -510,40 +514,41 @@ class Example:
         return model, labels
 
     @staticmethod
-    def _add_bone_visuals(robot):
-        """Visual-only capsules (no mass, no collision) from each body to its child joints and loop anchors.
+    def _add_visuals(robot):
+        """Decimated vendor visual meshes (lerobot_visual_meshes.npz) and the four ankle-rod tubes, visual only (no
+        mass, no collision); the sole boxes are hidden from the default view.
 
-        The simulation model has only the two sole boxes; the vendor visual meshes are 42 MB. These are added only
-        when the viewer renders, so headless runs (check, bench) build the study's model exactly.
+        Added only when the viewer renders, so headless runs (check, bench) build the study's model exactly. The vendor
+        model draws no ankle-rod tubes (only their rod ends), so each ankle rod gets a capsule from its crank-end ball
+        to its foot-end ball.
         """
-        cfg = newton.ModelBuilder.ShapeConfig(density=0.0)
-        cfg.has_shape_collision = False
-        cfg.has_particle_collision = False
-        rods = ("rod", "crank")
-        for j in range(robot.joint_count):
+        data = np.load(HERE / "lerobot_visual_meshes.npz")
+        meta = json.loads(str(data["meta"]))
+        body = {str(lab).split("/")[-1]: i for i, lab in enumerate(robot.body_label)}
+        for s in range(robot.shape_count):  # the sole boxes stay in the model, drawn only under Show Collision
+            robot.shape_flags[s] &= ~int(newton.ShapeFlags.VISIBLE)
+        cfg = newton.ModelBuilder.ShapeConfig(density=0.0, has_shape_collision=False, has_particle_collision=False)
+        for k, m in enumerate(meta["meshes"]):
+            lo, hi = data[f"m{k}_box"].astype(np.float64)
+            verts = lo + data[f"m{k}_v"].astype(np.float64) / 65535.0 * (hi - lo)
+            faces = data[f"m{k}_f"].astype(np.int32).ravel()
+            mesh = newton.Mesh(verts.astype(np.float32), faces, compute_inertia=False)
+            w, x, y, z = m["quat_wxyz"]
+            robot.add_shape_mesh(
+                body[m["body"]], xform=wp.transform(m["pos"], wp.quat(x, y, z, w)), mesh=mesh, cfg=cfg,
+                color=tuple(m["rgb"]),
+            )  # fmt: skip
+        for j in range(robot.joint_count):  # the loop joints parented on an ankle rod: its foot-end ball
             parent = robot.joint_parent[j]
-            if parent < 0:
+            if parent < 0 or not str(robot.body_label[parent]).split("/")[-1].startswith("ankle_rod"):
                 continue
-            a = np.zeros(3)
-            b = np.array(robot.joint_X_p[j], dtype=np.float64)[:3]  # the joint's anchor in the parent body frame
-            length = float(np.linalg.norm(b - a))
-            if length < 1e-3:
-                continue
-            d = (b - a) / length
-            axis = np.cross([0.0, 0.0, 1.0], d)
-            s = float(np.linalg.norm(axis))
-            angle = math.atan2(s, float(d[2]))
-            rot = wp.quat_from_axis_angle(wp.vec3(*(axis / s)), angle) if s > 1e-9 else wp.quat_identity()
-            label = str(robot.body_label[parent]).split("/")[-1]
-            thin = any(k in label for k in rods)
+            b = np.array(robot.joint_X_p[j], dtype=np.float64)[:3]  # the anchor in the rod frame (origin: crank end)
+            length = float(np.linalg.norm(b))
+            rot = wp.quat_between_vectors(wp.vec3(0.0, 0.0, 1.0), wp.vec3(*(b / length)))
             robot.add_shape_capsule(
-                parent,
-                xform=wp.transform(wp.vec3(*(0.5 * (a + b))), rot),
-                radius=0.006 if thin else 0.016,
-                half_height=0.5 * length,
-                cfg=cfg,
-                color=(0.85, 0.55, 0.2) if thin else (0.55, 0.6, 0.68),
-            )
+                parent, xform=wp.transform(wp.vec3(*(0.5 * b)), rot), radius=0.004, half_height=0.5 * length,
+                cfg=cfg, color=(0.85, 0.55, 0.2),
+            )  # fmt: skip
 
     def build_solver(self):
         """Build the solver and everything bound to its instance; the tuner calls this again to swap it."""

@@ -3,6 +3,7 @@
 """Make an example's poster, gallery preview and page clip from a recording of its Steel preset.
 
 usage: python scripts/example_media.py <name> <recording.mp4> --preset steel [--speed 1] [--start S] [--poster T]
+       [--args --scene walk]
 
 Writes public/examples/<name>/{poster.jpg,preview.mp4,clip.mp4} and their source in src/data/example-media.json.
 The preview is the 5 s with the most motion unless --start is given; the clip is the first 10 s. Record with
@@ -28,6 +29,8 @@ def main() -> None:
     p.add_argument("name")
     p.add_argument("recording", type=Path)
     p.add_argument("--preset", required=True, help="the preset the recording shows")
+    p.add_argument("--args", nargs=argparse.REMAINDER, default=[],
+                   help="example arguments the recording used (e.g. --scene walk); the page repeats them")
     p.add_argument("--speed", type=float, default=1.0, help="sim seconds per second of the recording")
     p.add_argument("--start", type=float, help="preview start in seconds of the recording (default: most motion)")
     p.add_argument("--poster", type=float, help="poster time in seconds of the recording (default: mid-preview)")
@@ -51,6 +54,7 @@ def main() -> None:
     manifest["examples"][args.name] = {
         "preset": args.preset, "speed": args.speed, "clip_seconds": round(clip_seconds, 2),
         "preview_start": round(start, 2), "preview_seconds": round(seconds, 2), "poster": round(poster_t, 2),
+        **({"args": args.args} if args.args else {}),
     }  # fmt: skip
     manifest["examples"] = dict(sorted(manifest["examples"].items()))
     manifest_path.write_text(json.dumps(manifest, indent=1) + "\n")

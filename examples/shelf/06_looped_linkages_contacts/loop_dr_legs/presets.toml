@@ -7,7 +7,8 @@ default = "steel"
 args = ["--num-frames", "120"]
 
 [gallery]
-short = "DR Legs in many worlds on Kamino."
+title = "DR Legs"
+short = "Disney Research's DR Legs, with four-bar knees and looped ankles, walks its 22 s clip over seeded rough terrain."
 
 [xpbd]
 status = "untested"
@@ -38,7 +39,7 @@ model = { shape_margin = 1e-6 }
 # falls through the ground. Joint limits are enforced as in Kamino; joint_limit_activation_gap = 0.1 rad adds a
 # limit row only near its limit, which cuts 40% of the step time and leaves the motion unchanged.
 solver = { solve_mode = "matrix_free", iterations = 32, articulated_contact_response = "immediate", enable_joint_limits = true, joint_limit_activation_gap = 0.1, articulation_constraint_max = 128 }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+checked = "2026-12-16, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
@@ -47,7 +48,7 @@ sim = { fps = 50, substeps = 2 }
 # shape_margin: contact margin of the robot and ground shapes.
 model = { shape_margin = 1e-6 }
 solver = { dynamics_solver = "padmm", sparse_dynamics = false, sparse_jacobian = false, use_fk_solver = true, dynamics = { linear_solver_type = "LLTB", linear_solver_kwargs = {} }, constraints = { delta = 1e-3 }, padmm = { max_iterations = 200, primal_tolerance = 1e-4, dual_tolerance = 1e-4, use_graph_conditionals = true } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+checked = "2026-12-16, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # The original's DVI mode (--dynamics-solver dvi): 12 substeps, a wider contact margin, sparse DVI.
 # integrator = "moreau" matches the original; SolverKamino then runs its own collision pipeline.
@@ -57,7 +58,7 @@ status = "works"
 sim = { fps = 50, substeps = 12 }
 model = { shape_margin = 5.0e-4 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, use_fk_solver = false, integrator = "moreau", dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, constraints = { delta = 1e-3, alpha = 0.1, beta = 0.011, gamma = 0.015 }, padmm = { max_iterations = 200, primal_tolerance = 1e-4, dual_tolerance = 1e-4, use_graph_conditionals = true }, dvi = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true }, tolerance = 1e-4, regularization = 1e-5, max_alternating_iterations = 4, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1, contact_warmstart_method = "key_and_position_with_tangential_net_force", unilateral_solver = "pgs" } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+checked = "2026-12-16, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # ---------------------------------------------------------------------------------------------------------------
 # The terrain scenes (--scene drop|push|walk): the legs on seeded rough terrain, from the Steel legged-scaling study
@@ -89,7 +90,7 @@ collision = { rigid_contact_max_per_world = 64, max_triangle_pairs_per_world = 2
 model = { rigid_gap = 0.002, shape_margin = 1e-6, rigid_body_angular_damping = 0.0 }
 solver = { iterations = 1, parallel_tree = true, baumgarte = 1.0, drive_stiffness_theta = 0.0, articulation_constraint_max = 256, update_mass_matrix_interval = 1, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", mass_solve = "articulated_body", closure_direct_dense_max_dofs = 64, closure_direct_contact_sweeps = 8, closure_direct_eps = 1e-4 } }
 status = "works"
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+checked = "2026-12-16, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # MuJoCo-Warp, from the MJWarp re-tune of the legged-scaling study (newton main a43b52fbf = this pin, mujoco-warp
 # 4.1.0). Each REVOLUTE loop joint is two CONNECT equalities 5 cm either side along the hinge
@@ -109,7 +110,7 @@ collision = { rigid_contact_max_per_world = 64, max_triangle_pairs_per_world = 2
 model = { rigid_gap = 0.001, shape_margin = 1e-6, eq_solref = [0.005714286, 1.0], eq_solimp = [0.9999, 0.9999, 0.001], geom_solref = [-111100.0, -667.0], geom_solimp = [0.99, 0.995, 0.001] }
 solver = { use_mujoco_contacts = false, integrator = "discrete", cone = "pyramidal" }
 status = "works"
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+checked = "2026-12-16, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # Kamino, from the legged-scaling study (newton main ef410d6e9). Kamino's native maximal-coordinate scene
 # (36 hinges as constraints, no articulation) with the example's sparse-DVI solver settings ("scc", the original's
@@ -125,7 +126,7 @@ collision = { rigid_contact_max_per_world = 64, max_triangle_pairs_per_world = 2
 model = { rigid_gap = 0.01, shape_margin = 1e-6 }
 solver = { dynamics_solver = "scc", sparse_dynamics = true, sparse_jacobian = true, use_fk_solver = false, constraints = { alpha = 1.0, beta = 0.011, gamma = 0.015, delta = 1e-3 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true }, tolerance = 1e-4, regularization = 1e-5, max_alternating_iterations = 4, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1, contact_warmstart_method = "key_and_position_with_tangential_net_force", unilateral_solver = "pgs" } }
 status = "works"
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+checked = "2026-12-16, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

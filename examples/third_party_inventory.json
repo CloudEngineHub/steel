@@ -1582,6 +1582,15 @@
       "adaptation": "Geoms, meshes, actuators, tendons, keyframes and the waist joints removed; torso fixed (the parallel-platform study's tb_make_xml.py). Servo gains in example.py come from toddlerbot_2xc_pos.xml."
     },
     {
+      "path": "shelf/05_looped_linkages/loop_toddlerbot_neck/toddlerbot_visual_meshes.npz",
+      "sha256": "cb77eaa1bafd8eb5a4f47e2cd5cafe8f60f87d488350b2e06d51bb80305f409e",
+      "license": "MIT",
+      "source": "https://github.com/google-deepmind/mujoco_menagerie/tree/bf756430b615819654b640f321c71ba5c3ebeef8/toddlerbot_2xc/assets",
+      "notice": "licenses/ToddlerBot-MIT.txt",
+      "evidence": "shelf/05_looped_linkages/loop_toddlerbot_neck/example.py (header and add_visuals).",
+      "adaptation": "Visual meshes of MuJoCo Menagerie toddlerbot_2xc, merged per body and colour, decimated and quantized to 16 bits per axis; drawn only."
+    },
+    {
       "path": "shelf/05_looped_linkages/loop_toddlerbot_neck/tb_home.json",
       "sha256": "a282c27a78dd5bdb62564de7075bfb604b76761ed78b8500a400a16f65e27c75",
       "license": "MIT",
@@ -1649,6 +1658,15 @@
       "adaptation": "Simulation model derived from the vendor looped MJCF HU_L04_01.xml (collision geometry, actuators, limits, markers and base pose changed; every change listed in the per-example README); modification notice at the top of the file."
     },
     {
+      "path": "shelf/06_looped_linkages_contacts/loop_limx_luna/luna_visual_meshes.npz",
+      "sha256": "eb5813accf59957d1f9b20ec5a4f76119ce0ca17109411507fb19f691e3dc51d",
+      "license": "Apache-2.0",
+      "source": "https://github.com/limxdynamics/luna-description/tree/e49a9a800409411a956cee4afbed82346061e7cf/HU_L04_description/meshes/HU_L04_01",
+      "notice": "licenses/LimX-luna-description-Apache-2.0.txt",
+      "evidence": "shelf/06_looped_linkages_contacts/loop_limx_luna/README.md",
+      "adaptation": "Visual meshes of HU_L04_01.xml, merged per body and colour, decimated and quantized to 16 bits per axis; drawn only."
+    },
+    {
       "path": "shelf/06_looped_linkages_contacts/loop_limx_luna/motion.npz",
       "sha256": "c6151e2c08f4976b9abf08c319cf9f3d300991447462a0042cdadde42ca7da72",
       "license": "Apache-2.0",
@@ -1680,6 +1698,15 @@
       "notice": "licenses/lerobot-humanoid-model-Apache-2.0.txt",
       "evidence": "shelf/06_looped_linkages_contacts/loop_lerobot_legs/README.md",
       "adaptation": "Looped-leg simulation model derived from the vendor serial MJCF (robot_fixed_base.xml): knee four-bars and 2-RSS ankle linkages added from mesh-measured pivots (6 connect closures), motor armature/damping mapped from the vendor serial values, limits and frictionloss off, foot collision meshes replaced by sole boxes, femur collision and all visual meshes removed. Every modification is listed in the per-example README."
+    },
+    {
+      "path": "shelf/06_looped_linkages_contacts/loop_lerobot_legs/lerobot_visual_meshes.npz",
+      "sha256": "07e2f15f74e723f81358d8e73efa172f5e7f915819e2e492610f176f577759bf",
+      "license": "Apache-2.0",
+      "source": "https://github.com/huggingface/lerobot-humanoid-model/tree/398fafc398043713732d08663f9473ccf17ffb72/models/bipedal_plateform_no_arms/mjcf/assets",
+      "notice": "licenses/lerobot-humanoid-model-Apache-2.0.txt",
+      "evidence": "shelf/06_looped_linkages_contacts/loop_lerobot_legs/README.md",
+      "adaptation": "Visual meshes of the vendor MJCF (linkage parts re-attached to the added linkage bodies in the CAD pose), merged per body and colour, decimated and quantized to 16 bits per axis; drawn only."
     },
     {
       "path": "shelf/06_looped_linkages_contacts/loop_lerobot_legs/reference.npz",
@@ -1848,6 +1875,15 @@
       "adaptation": "Loop anchors, hinge frames, foot capsules and effort limits read from the Menagerie Cassie model, plus project-authored drive gains and the closed-loop initial pose; see the per-example README."
     },
     {
+      "path": "shelf/06_looped_linkages_contacts/loop_cassie/cassie_visual_meshes.npz",
+      "sha256": "cda93c4d763bee695493368ce96456c1d8066ee17d30bcf8db206f6b6117387d",
+      "license": "MIT",
+      "source": "https://github.com/google-deepmind/mujoco_menagerie/tree/bf756430b615819654b640f321c71ba5c3ebeef8/agility_cassie/assets",
+      "notice": "licenses/MuJoCo-Menagerie-agility_cassie-MIT.txt",
+      "evidence": "shelf/06_looped_linkages_contacts/loop_cassie/README.md",
+      "adaptation": "Visual meshes of agility_cassie, split per texture-palette colour, merged per body, decimated and quantized to 16 bits per axis; drawn only."
+    },
+    {
       "path": "shelf/06_looped_linkages_contacts/loop_cassie/reference.npz",
       "sha256": "e1b207efc3907857a81b597848e49dd093f8ff071cada84e1026147dc4f4bd88",
       "license": "Apache-2.0",
@@ -1905,6 +1941,15 @@
       "notice": "licenses/IIT-SoftFoot-BSD-3-Clause.txt",
       "evidence": "shelf/06_looped_linkages_contacts/loop_iit_softfoot/README.md",
       "adaptation": "Unmodified upstream file; loaded through MuJoCo's compiler without its meshes, with virtual bodies for the rolling joints, as described in the per-example README."
+    },
+    {
+      "path": "shelf/06_looped_linkages_contacts/loop_iit_softfoot/softfoot_visual_meshes.npz",
+      "sha256": "61aa8f22df27df6df4c35e0559ef1fda39583d543a14d9dbb9fbe4fc366cb314",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/google-deepmind/mujoco_menagerie/tree/78ff4530713028c0571bd97d3c77c5b455a8ab59/iit_softfoot/meshes",
+      "notice": "licenses/IIT-SoftFoot-BSD-3-Clause.txt",
+      "evidence": "shelf/06_looped_linkages_contacts/loop_iit_softfoot/README.md",
+      "adaptation": "The 10 meshes of iit_softfoot as placed by softfoot.xml, merged per body and colour, decimated and quantized to 16 bits per axis; drawn only."
     },
     {
       "path": "shelf/06_looped_linkages_contacts/loop_robotiq_curl/2f85.xml",

@@ -14,12 +14,14 @@
 #
 # check scores the sampled worlds against reference.npz, a Steel self-reference (a stiff Steel run: 128 iterations,
 # 1 ms, gap 5 mm) and a frozen study output that this repo cannot regenerate. motion.npz and terrain_seeds.json are
-# inputs (stances, targets, terrain seeds), not references. See README.md.
+# inputs (stances, targets, terrain seeds), not references. See README.md. The viewer draws the decimated vendor
+# meshes (luna_visual_meshes.npz, visual only, added only when drawn).
 #
 # Command: python -m shelf run loop_limx_luna --world-count 64 --scene squat
 #
 ###########################################################################
 
+import json
 from pathlib import Path
 
 import limx_luna_scene as LS
@@ -29,6 +31,9 @@ import numpy as np
 import warp as wp
 
 from common import presets
+
+# terrain colour, display only: a warm grey shared by the legged-terrain examples, apart from every robot colour
+TERRAIN_COLOR = (0.60, 0.57, 0.51)
 
 HERE = Path(__file__).resolve().parent
 MODEL_XML = HERE / "luna_looped_sim.xml"
@@ -236,6 +241,9 @@ class Example:
                     robot.joint_target_mode[d] = int(newton.JointTargetMode.NONE)
         for i in range(len(robot.shape_gap)):
             robot.shape_gap[i] = gap
+        # vendor meshes only when the viewer draws: headless runs (check, bench) build the study's model exactly
+        if not isinstance(self.viewer, newton.viewer.ViewerNull):
+            self._add_visuals(robot)
 
         # one template per terrain variant (robot + its heightfield patch), replicated over contiguous worlds
         self.patches = {v: LS.patch(v) for v in sorted(set(self.variants))}
@@ -254,7 +262,7 @@ class Example:
                 t.add_builder(robot)
                 p = self.patches[v]
                 hf = newton.Heightfield(data=p["heights"], nrow=p["n"], ncol=p["n"], hx=p["hx"], hy=p["hy"])
-                t.add_shape_heightfield(heightfield=hf, cfg=terrain_cfg, label=f"terrain_{v}")
+                t.add_shape_heightfield(heightfield=hf, cfg=terrain_cfg, color=TERRAIN_COLOR, label=f"terrain_{v}")
                 templates[v] = t
             main.replicate(templates[v], n)
         model = main.finalize()
@@ -296,6 +304,27 @@ class Example:
         model.joint_q.assign(q)
         newton.eval_fk(model, model.joint_q, model.joint_qd, model)
         self.model = model
+
+    @staticmethod
+    def _add_visuals(robot):
+        """Decimated vendor visual meshes (luna_visual_meshes.npz), visual only (no collision, no mass); the sole boxes
+        and fitted capsules that collide are hidden from the default view."""
+        data = np.load(HERE / "luna_visual_meshes.npz")
+        meta = json.loads(str(data["meta"]))
+        body = {str(lab).split("/")[-1]: i for i, lab in enumerate(robot.body_label)}
+        for s in range(robot.shape_count):  # the stand-in shapes stay in the model, drawn only under Show Collision
+            robot.shape_flags[s] &= ~int(newton.ShapeFlags.VISIBLE)
+        cfg = newton.ModelBuilder.ShapeConfig(density=0.0, has_shape_collision=False, has_particle_collision=False)
+        for k, m in enumerate(meta["meshes"]):
+            lo, hi = data[f"m{k}_box"].astype(np.float64)
+            verts = lo + data[f"m{k}_v"].astype(np.float64) / 65535.0 * (hi - lo)
+            faces = data[f"m{k}_f"].astype(np.int32).ravel()
+            mesh = newton.Mesh(verts.astype(np.float32), faces, compute_inertia=False)
+            w, x, y, z = m["quat_wxyz"]
+            robot.add_shape_mesh(
+                body[m["body"]], xform=wp.transform(m["pos"], wp.quat(x, y, z, w)), mesh=mesh, cfg=cfg,
+                color=tuple(m["rgb"]),
+            )  # fmt: skip
 
     def _init_targets(self):
         model, W = self.model, self.world_count
