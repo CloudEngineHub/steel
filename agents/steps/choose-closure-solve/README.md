@@ -20,13 +20,14 @@ import json; f = json.load(open('outputs/EXAMPLE_facts/trial.json'))['facts']
 print(json.dumps({k: f['model'][k] for k in ('world_count', 'articulations_world0', 'articulated_dofs_world0',
       'free_bodies_world0', 'limited_dofs_world0', 'joint_types_world0')}, indent=1))
 s = f['episode']['structure']
-print('closures per world', s['connect_rows_joints'] / f['model']['world_count'], 'mimic', s['mimic_constraints'])
+w = f['model']['world_count']
+print('closures per world', s['connect_rows_joints'] / w, 'mimic per world', s['mimic_constraints'] / w)
 print('contacts max', f['episode']['contact_count_max'], 'solver', {k: f['solver_kwargs'].get(k) for k in
       ('enable_joint_limits', 'velocity_iterations', 'articulated_contact_response')},
       'drive_mode', f['settings'].get('solver', {}).get('drive_mode', 'augmented (default)'))"
 ```
 
-- `connect_rows_joints` counts the closures Steel built in all worlds together, so the script divides it by
+- `connect_rows_joints` and `mimic_constraints` count all worlds together, so the script divides both by
   `world_count`; compare that with the closures you declared per mechanism. Zero, or fewer than you declared, means a closing
   joint went into the articulation (builder), lacks `physics:excludeFromArticulation` (USD), or its bodies are in
   two top-level bodies (MJCF); fix the scene before going on. A `build_error` naming a PRISMATIC, D6 or DISTANCE
