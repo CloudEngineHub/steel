@@ -27,7 +27,11 @@ Steel reaches users through three builds. New Steel work lands first on [skild-a
 | One-launch colored solve for few large worlds (automatic) | no | no | yes |
 | `drive_stiffness_theta` (symplectic augmented drives) | no | yes | yes |
 | Last solved `contact_f` of sleeping islands | yes | yes | yes |
-| Sparse direct loop-closure solve, with contact, joint-limit and mimic rows, or the other rows swept beside it (experimental) | no | no | yes |
+| Sparse direct loop-closure solver, with contact, joint-limit and mimic rows, or the other rows swept beside it (experimental, through `kernel_overrides`) | no | no | yes |
+| Articulated-body mass solve (experimental, through `kernel_overrides`) | no | no | yes |
+| `parallel_tree` on loop-closed articulations | no | yes | yes |
+| Loop closures under the propagation response | no | no | yes |
+| Several worlds per warp in the default sweep (automatic, bitwise identical) | no | no | yes |
 | Loop-closure rows in each row group's eigenbasis (`closure_row_basis`) | no | no | yes, `"eig"` by default |
 | `shared_articulation_model` (one shared layout read for identical articulations) | no | no | yes, on by default |
 | `velocity_terms_theta` (implicit Coriolis and gyroscopic terms of articulations) | no | no | yes |
@@ -36,4 +40,4 @@ Steel reaches users through three builds. New Steel work lands first on [skild-a
 | Cables: rod joints solved with arms in one Steel solve (`pinch_blocks`, `propagation_interval`, `articulated_rolling_friction`) | no | no | yes |
 | MuJoCo-style tendons | no | no | in review |
 
-The [configuration reference](/reference/options/) marks every option that is not in Newton 1.9.0. The integration branch accepts every option Newton 1.9.0 accepts, with the same names. Its changed defaults are `joint_limit_activation_gap`, `nesterov_momentum`, which is on by default on CUDA, and `free_body_constraint_max`, which it sizes from the model unless it is given; its velocity-limit rows also release impulses they no longer need, where Newton 1.9.0 keeps a stateless clamp (`velocity_limit_mode="stateless"` restores it). Both need Warp 1.19 or newer; see [Installation](/start/installation/) for the GPU and driver this requires.
+The [configuration reference](/reference/options/) marks every option that is not in Newton 1.9.0. The integration branch accepts every option Newton 1.9.0 accepts, with the same names. Its changed defaults are `joint_limit_activation_gap`, `nesterov_momentum`, which is on by default on CUDA, and `free_body_constraint_max`, which it sizes from the model unless it is given; its velocity-limit rows also release impulses they no longer need, where Newton 1.9.0 keeps a stateless clamp (`velocity_limit_mode="stateless"` restores it). Both need Warp 1.19 or newer; see [Installation](/start/installation/) for the GPU and driver this requires. The experimental direct closure solver and the articulated-body mass solve are keys of the private `kernel_overrides` interface, not constructor options, and the reference does not list them; [Looped linkages](/guides/looped-linkages/#kernel-overrides) does.

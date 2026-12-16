@@ -65,9 +65,11 @@ export function workflowsSidebar() {
 	};
 }
 
-/** The site page for a repository path under agents/, or null when the file has none. */
+/** The site page for a repository path under agents/ or a docs page under site/, or null when the file has none. */
 export function sitePath(repoPath) {
 	if (repoPath === 'agents/README.md') return '/workflows/';
+	const doc = repoPath.match(/^site\/src\/content\/docs\/([a-z0-9/-]+?)(?:\/index)?\.mdx?$/);
+	if (doc) return `/${doc[1]}/`;
 	const m = repoPath.match(/^agents\/(workflows|steps)\/([a-z0-9-]+)\/([A-Za-z0-9_-]+)\.md$/);
 	if (!m) return null;
 	const [, kind, name, file] = m;

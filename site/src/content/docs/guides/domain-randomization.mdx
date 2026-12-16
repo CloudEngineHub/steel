@@ -2,7 +2,7 @@
 title: Domain randomization
 description: Which model arrays to write, which notification to send, and when Steel sees the change.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 Randomize by writing the model arrays in place, then notify the solver with the flag for what changed. Arrays are per element, so a per-world randomization writes that world's bodies, shapes and DOFs. `notify_model_changed(flags, world_mask=...)` refreshes cached data for every world; the mask only limits which worlds lose their warm-start impulses.

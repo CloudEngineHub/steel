@@ -1,7 +1,7 @@
 # Size capacities
 
 > **Does:** sets Steel's constraint-row capacities so no row is ever dropped, with headroom, from measured demand.
-> **Use in:** tune-a-scene, debug-instability, port-from-physx.
+> **Use in:** tune-a-scene, debug-instability, port-from-physx, build-a-looped-mechanism.
 > **Passes when:** every row family reports zero overflowing world-steps and `check_constraint_capacity()` passes on full episodes at the target world count.
 
 **Inputs.** A scene that runs its whole task; the world count you will use; several seeds.

@@ -1,0 +1,119 @@
+---
+title: Loop closures
+description: How Steel simulates closed kinematic loops as a spanning tree plus loop-closure constraints, and the three solvers for those constraints.
+sidebar:
+  order: 7
+---
+
+import Viz from '~/components/Viz.astro';
+import Term from '~/components/Term.astro';
+import LoopStepFigure from '~/components/figures/LoopStepFigure.astro';
+
+Many robotic mechanisms contain closed kinematic loops. Examples include four-bar linkages, parallel grippers, closed-chain legs and parallel manipulators. In each case, two or more paths through the mechanism connect the same pair of bodies, so the joint angles are no longer independent.
+
+<Viz name="loopchain" n={14} title="Closing a chain into a loop removes degrees of freedom.">
+Drag the crank angle. With the loop open, the three joint angles vary independently. Closing the loop leaves one independent degree of freedom. A planar sketch of the exact four-bar geometry, not a simulation.
+</Viz>
+
+Steel represents the mechanism as a spanning tree of joints ([Reduced coordinates](/concepts/reduced-coordinates/)). The remaining joints become loop closures, which constrain the relative position of the bodies they connect and, for hinges and welds, their relative orientation.
+
+The tree joints are satisfied by construction. The accuracy of the loop closures depends on how their constraints are solved. Steel provides three solvers: an iterative sweep, bilateral pre-elimination and an experimental direct solver.
+
+You choose the spanning tree: a loop-closing joint is a joint left out of the articulation. In a builder, add it with `add_joint_*` and leave it out of `add_articulation`. In USD, set `physics:excludeFromArticulation`. MJCF `<connect>` and `<weld>` equalities import as BALL and FIXED loop joints.
+
+Where you cut matters. A closure has no coordinate, so a hinge that needs a drive, a limit or a mimic should stay a tree joint. Cutting through a link instead keeps every hinge in the tree and welds the link's two halves with a FIXED closure ([Looped linkages](/guides/looped-linkages/#what-steel-builds)).
+
+<Viz name="loopcut" n={15} title="A loop is declared as a spanning tree plus a closure.">
+When the loop is cut at a hinge, that hinge becomes a closure constraint whose rows pull its two frames together. When it is cut through a link, every hinge stays a tree joint and a FIXED closure welds the link's two halves. The cut halves are drawn apart for clarity; in a model the closure's frames coincide.
+</Viz>
+
+Each closure becomes a few bilateral constraint rows: 3 for BALL, 5 for REVOLUTE and 6 for FIXED (Figure 16). A PRISMATIC, D6, DISTANCE or other loop-closing joint raises `NotImplementedError` at construction.
+
+<Viz name="looprows" n={16} title="Each closure type removes a fixed set of relative motions.">
+Switch between the closure types. All three pin the anchors together with 3 point rows; REVOLUTE adds 2 hinge-axis rows and FIXED adds 3 rotation rows. Rows are drawn along the anchor frame's axes; Steel's eigenbasis rows (Figure 17) span the same directions.
+</Viz>
+
+A closure belongs to its child body's articulation. Its parent is a body of the same articulation, the world or a kinematic body. Steel raises a `NotImplementedError` if the parent belongs to another dynamic articulation.
+
+A closure has no coordinate of its own. The limits, drives, damping and armature of a loop-closing REVOLUTE joint are ignored, with a warning. The rows read `joint_enabled`, the joint frames and the hinge axis every step, so a closure can be released and re-anchored at run time ([Stabilization](/concepts/stabilization/)). <span class="tutinline">Tutorials: [Four-bar loop closure](/tutorials/loop-closure/) · [Weld release](/tutorials/weld-release/)</span>
+
+## Closure rows
+
+A closure's gap and lever arms are measured from the articulation's root, not from world positions, so a mechanism far from the origin carries no float32 rounding of its position into its rows.
+
+A closure's rows should constrain only the directions in which the mechanism can open the loop. On a planar loop, the tree cannot move the anchors apart along the plane normal, so the out-of-plane point row should carry no constraint. Rows fixed to the world axes, as in earlier releases, meet this only while the loop lies in a world-axis plane. When the loop tilts out of that plane, the out-of-plane row picks up a small norm, normalization scales it into a near copy of an in-plane row, and $J\tilde H^{-1}J^\top$ becomes nearly singular. An anchor error $d_n$ that the mechanism cannot correct then becomes an in-plane miss of about $\tfrac12\beta\,d_n/\tan(\text{tilt})$, largest at small tilts.
+
+<Viz name="loopbasis" n={17} title="World-axis rows depend on the loop's orientation; eigenbasis rows do not.">
+A planar loop seen edge-on, with an anchor error $d_n$ along its normal. Move the tilt: out of a world-axis plane, the normalized world-axis rows pull along the plane against each other, most at small tilts. The eigenbasis keeps one live in-plane row and an inert normal row at every tilt. Schematic, with $d_n$ exaggerated; the readout evaluates the estimate above.
+</Viz>
+
+To make the rows independent of the loop's orientation, Steel builds each row group (the point rows, a weld's rotation rows, a hinge's two axis rows) along the eigenvectors of its Gram matrix $RR^\top$, where $R$ holds the group's rows over the articulation's DOFs. This is `closure_row_basis="eig"`, the default. A row whose norm is below $10^{-4}$, or below $10^{-5}$ of its group's largest, is inert. A direction in which the mechanism cannot move, such as the plane normal of a planar loop, then gives an exactly null row however the loop is oriented.
+
+`closure_row_basis="world"` keeps the world-axis rows of earlier releases, bit for bit. The basis applies to all three closure solvers. Closure impulses enter `body_parent_f`, the wrench through each body's inbound tree joint, along the rows' own directions; the observable has no separate reaction for an individual closure.
+
+`baumgarte` ($\beta$, default 0.2) biases closure rows like contacts: with a steady drift per step, the gap settles near drift / $\beta$. Each row's error, normalized by its Jacobian norm, is clamped to 0.5, which bounds the correction near a singular pose.
+
+## Closure solvers
+
+<LoopStepFigure n={18} />
+
+<Viz name="loops" n={19} title="Comparing iterative and direct closure solvers.">
+Top: a toy model, not Steel's code. A ladder of four-bar cells hangs from two pivots; it starts in a sheared configuration and is simulated at 120 Hz. Rings mark each cut joint and grow with its gap. Raise the bottom rung's mass ratio or lower the sweep iterations: the swept ladder opens, the directly solved one stays nearly closed. Bottom: the four-bar tutorial measured with Steel (skild-ai/newton `a43b52fbf`): the iterative sweep at 2 and 12 iterations, and pre-elimination at 2. <span class="tutinline">Tutorial: [Four-bar loop closure](/tutorials/loop-closure/) · Examples: [Four-bar](/examples/loop_fourbar/) · [Hoberman sphere](/examples/loop_hoberman_sphere/)</span>
+</Viz>
+
+**Iterative sweep (default).** Closure rows are ordinary bilateral rows in the [matrix-free sweep](/concepts/matrix-free-sweep/), solved with contacts, limits and drives. This works under both contact responses; under `"propagation"` the closures are rows of the propagation sweep. The residual gap depends on `iterations`, and Nesterov momentum can accelerate convergence. Like any Gauss-Seidel sweep, it converges slowly when large mass ratios couple the rows, as in stacks; the toy ladder of Figure 19 shows this with a heavy bottom rung, its cut joints swept by plain Gauss-Seidel or solved once in the regularized form of the direct solver below. The sweep supports every closure type, parent and contact feature.
+
+**Bilateral pre-elimination.** `enable_bilateral_preelimination=True` projects each articulation's mimic and closure rows once per step through a <Term name="chol">Cholesky</Term>-factored Schur complement $J_B\tilde H^{-1}J_B^\top$, before the sweep, and corrects the other rows' responses. The closures then depend much less on `iterations`. The block is regularized by $10^{-3}$ of each row's diagonal, so the elimination is not exact; the rows stay in the sweep, which reduces the rest. It supports up to eight bilateral rows per articulation (a weld takes six), no world or kinematic parent, the immediate contact response and `velocity_iterations=0`. A model outside these limits turns it off for the whole solver, with a warning at construction.
+
+**Direct solver (experimental, integration branch).** The direct solver computes a velocity correction that accounts for all loop closures simultaneously. At each substep, it solves
+
+$$
+(\tilde H + J^\top W J)\,\Delta v = -J^\top W r,
+$$
+
+where $\tilde H$ is the augmented mass matrix ([The step pipeline](/concepts/step-pipeline/)), $J$ is the closure Jacobian, $W$ contains the regularization weights and $r = J\hat v + b$ is the closure velocity residual, including the Baumgarte stabilization term $b$. The residual is taken at the velocity $\hat v$ that enters the solve, normally the unconstrained velocity, and the closure solve sets the velocity to $\hat v + \Delta v$. Each row's weight is $W_i = 1/(\varepsilon \sum_d J_{id}^2/\tilde H_{dd})$.
+
+Solving the closures together avoids the slow convergence of a row-by-row sweep in mechanisms with many coupled loops or large mass ratios. One solve is followed by `iterations` − 1 refinements. The sparsity of $K = \tilde H + J^\top W J$ follows the tree and the closures, so it is analysed once at construction, and each world factors $K$ in shared memory.
+
+<Viz name="loopsparse" n={20} title="The direct solver works in velocity coordinates, where the system is small and sparse.">
+The Strandbeest linkage has 55 degrees of freedom and 24 revolute closures, producing 120 constraint rows. The equivalent constraint-space system is a dense 120 × 120 matrix. Steel's iterative sweep applies this system implicitly. The direct solver instead factors a 55 × 55 matrix in generalized velocity coordinates. For this mechanism, its triangular factor contains 460 nonzero entries out of 1,540 possible entries. Pattern from Steel's direct solver (skild-ai/newton `main`, December 2026).
+</Viz>
+
+The direct solver is not a `SolverSteel` argument. It is selected through `kernel_overrides`, a private interface for testing and tuning that the solver reads once, at construction. A `[steel]` preset sets the same keys under `solver.kernel_overrides`; a script constructs the solver inside the context:
+
+```python
+from newton._src.solvers.steel._testing import kernel_overrides
+
+with kernel_overrides({"closure_direct_factor": "sparse", "closure_direct_eps": 1e-3}):
+    solver = newton.solvers.SolverSteel(model, iterations=1)
+```
+
+$\varepsilon$ is `closure_direct_eps`, default $10^{-3}$. The closure then behaves like a stiff spring whose compliance scales with $\varepsilon$. Each solve also carries float32 noise of about $u/\varepsilon$, where $u$ is the float32 unit roundoff. Below $10^{-4}$, floating-point rounding can outweigh the benefit of tighter constraints.
+
+When the factorization encounters a small pivot that float32 cannot resolve, such as in a scissor linkage at its flat pose, Steel factors that world again with $10^{-3}\operatorname{diag}(K)$ added. The pivot floor that triggers this is $10^{-4}$ of the diagonal entry at the default $\varepsilon$ and $0.1\,\varepsilon$ below $10^{-3}$. The shift improves numerical stability at the cost of accuracy along the nearly singular direction, where the iterative sweep is the better choice.
+
+### How the solver handles contacts and other constraints
+
+Contacts, joint limits, swept mimic rows and PGS drive rows (`drive_mode="rows"`) still need a sweep; the default augmented drives are part of $\tilde H$ and work in every mode. `closure_direct_contacts` selects how the direct solver handles them:
+
+- **`"off"`** (default): solves the closure constraints without an additional sweep. Mimic constraints are supported with `closure_direct_mimic="factor"`; swept mimic constraints are rejected at construction. Contacts and enforced joint limits raise a `NotImplementedError` during stepping.
+- **`"elim"`**: contact, joint-limit and mimic rows take their responses $K^{-1}J^\top$ from the closure factor and are swept after the closure solve, `closure_direct_contact_sweeps` times (default 16). Every contact sweep then already accounts for the closures. It supports one articulation per world, `friction_mode="fixed_normal"` and `velocity_iterations=0`, and no free bodies, contact torsion, compliance, adhesion, joint friction, joint velocity limits, warm start or drive rows.
+- **`"sweep"`**: every other row stays on Steel's regular row builders and matrix-free sweep. Only the mechanism's block of each row's response comes from the factor. Free bodies, other articulations, contact torsion, joint friction, warm start, drive rows, joint velocity limits, velocity-only iterations, compliance and adhesion all work. It does not support options that replace that sweep: a `row_schedule` other than `"interleaved"`, `solve_mode="colored"`, pre-elimination and rod joints. It also rejects the propagation response, and another articulation with the mechanism's DOF count (a free body counts as six).
+
+Without refinement, a contact response from the factor lets each closure give like a spring of compliance about $\varepsilon$ while the contact pushes. `closure_direct_contact_refinements` (default 1) refines each response once, $(K + S)\,y_k = (\tilde H + S)\,y_{k-1}$, so the loop stays as closed as a converged serial sweep. More refinements cost more and add rounding; 0 gives the unrefined responses. Nesterov momentum is off by default in these sweeps; `nesterov_momentum=True` turns it on. Mimic rows are swept by default; `closure_direct_mimic="factor"` adds each to the factor as a one-row closure.
+
+Small factors run a different kernel: a few threads per world each hold the factor's nonzero entries in registers. It is chosen per mechanism from the factor's size and the number of worlds: up to 300 entries in any batch, 600 from 4,096 worlds and 1,024 from 16,384, at most 64 DOFs. It is compiled on the first step. Its results match the block kernel to float32 rounding, not bitwise, so results can differ slightly between batch sizes due to floating-point rounding; `closure_direct_dense_max_dofs` pins the choice. The `elim` sweeps pack several worlds into a warp once one warp per world no longer fits on the device (`closure_compact_worlds_per_warp`, default `"auto"`).
+
+Every mode needs CUDA and one loop-closed mechanism per world, identical in every world and checked on every world at construction. Each unsupported combination raises a `NotImplementedError` that names the conflict. In a `[steel]` preset the keys go under `solver.kernel_overrides`, and the shelf refuses keys it does not know; a script that calls `kernel_overrides` directly gets no check, and Newton ignores unknown keys, which can leave settings at their default values. [Looped linkages](/guides/looped-linkages/#kernel-overrides) lists the keys and the settings that matter.
+
+## Large mechanisms
+
+With hundreds of DOFs and closures, the per-articulation passes dominate the step, not the closure solver. The articulated-body mass solve replaces the dense Cholesky factor with articulated-body recursions, linear in the DOF count (`mass_solve="articulated_body"`, another `kernel_overrides` key). On the Hoberman flower at resolution 2 (360 DOFs, 181 closures), one world, the direct solver takes 199 ms per frame on the Cholesky mass solve and 2.37 ms on the articulated-body solve.
+
+`parallel_tree=True` walks a loop-closed articulation's spanning tree level by level, up to 32 threads per articulation, with the closures left as rows. Measure it: narrow trees can be slower. `shared_articulation_model` (on by default) reads the layout of identical articulations once for all worlds, with bitwise identical results. The row builders pack several small closures into one warp.
+
+## Fast loops
+
+Bias forces are explicit ([The step pipeline](/concepts/step-pipeline/)). That leaves a fast closed loop with a frequency error first order in the step. `velocity_terms_theta` (0 to 0.5) adds a weighted, one-step-delayed implicit correction that scales the error by $1 - 2\theta$. On a four-bar swinging for 10 s at a 1.04 ms step, the crank angle error is 17° at 0 and 0.6° at 0.5. It costs one more inverse-dynamics pass and mass solve per step. It is only conditionally stable, so it can still diverge at a large step times angular rate.
+
+Which solver suits which mechanism, and the settings that go with it, are in [Looped linkages](/guides/looped-linkages/).

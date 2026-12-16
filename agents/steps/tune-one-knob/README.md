@@ -1,7 +1,7 @@
 # Tune one knob
 
 > **Does:** changes a single setting, holding everything else fixed, and keeps it only if every gate still passes.
-> **Use in:** debug-instability, port-from-physx, tune-a-scene (by hand, past what autotune tries).
+> **Use in:** debug-instability, port-from-physx, tune-a-scene (by hand, past what autotune tries), build-a-looped-mechanism.
 > **Passes when:** the changed setting passes the same behavior gates as the reference and, for a speed change, is faster beyond noise.
 
 **Inputs.** Reference settings that pass your gates; one setting to change; the gates (the example's check, the

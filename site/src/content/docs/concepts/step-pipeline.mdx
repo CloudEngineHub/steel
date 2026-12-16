@@ -8,7 +8,7 @@ sidebar:
 import StepPipelineFigure from '~/components/figures/StepPipelineFigure.astro';
 import Term from '~/components/Term.astro';
 
-A step has two halves. The first runs once per articulation and is classical <Term name="crba">Featherstone dynamics</Term>, with a <Term name="chol">Cholesky</Term> factor of the mass matrix. The second runs once per world and turns contacts, limits, drives, mimic couplings and loop closures into rows of a velocity-level projected Gauss-Seidel (PGS) solve. Positions then follow from the solved velocities by symplectic Euler.
+A step has two halves. The first runs once per articulation and is classical <Term name="crba">Featherstone dynamics</Term>, with a <Term name="chol">Cholesky</Term> factor of the mass matrix. The second runs once per world and turns contacts, limits, drives, mimic couplings and loop closures into rows of a velocity-level projected Gauss-Seidel (PGS) solve. Positions then follow from the solved velocities by symplectic Euler. Loop-closure rows can also be pre-eliminated or solved by a direct factorization, and large articulations can use an articulated-body mass solve instead of the Cholesky factor ([Loop closures](/concepts/loop-closures/)).
 
 <StepPipelineFigure n={1} />
 

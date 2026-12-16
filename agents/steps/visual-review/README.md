@@ -1,7 +1,7 @@
 # Visual review
 
 > **Does:** looks at frames across each episode and records a grade and a note per scene the metrics may have misjudged.
-> **Use in:** validate-a-solver-change, tune-a-scene, add-an-example, debug-instability.
+> **Use in:** validate-a-solver-change, tune-a-scene, add-an-example, debug-instability, build-a-looped-mechanism.
 > **Passes when:** every rendered scene's contact sheet has been looked at and `visual_review.json` covers every scene you have an opinion on.
 
 **Inputs.** A collected run dir from render-and-grade. **Tools.** `ffmpeg`, `collect.py`.

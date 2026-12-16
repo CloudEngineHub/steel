@@ -16,18 +16,18 @@ Experimental support is coming soon: a differentiable Steel step is in progress.
 `SolverSteel` raises for:
 
 - particles, cloth and soft bodies; couple Steel with VBD or XPBD instead ([Coupling](/guides/coupling/))
-- ROD joints, and disabled joints in an articulation tree
+- disabled joints in an articulation tree, and ROD joints (cables) on CPU
 - `model.requires_grad=True`
 - mimic relationships across articulations or on BALL, FREE and DISTANCE joints, loop-closing joints other than BALL, REVOLUTE and FIXED, and loop closures between two dynamic articulations
 - enabled MuJoCo equality constraints other than joint equalities between two REVOLUTE or PRISMATIC joints of one articulation, unless the importer converted them to loop joints (`convert_mjc_equality_constraints=True` for CONNECT and WELD)
-- a Cholesky mass solve whose tiled triangular solve needs more shared memory than the GPU gives one block (above 157 DOFs at 99 KiB per block); use the articulated-body mass solve for articulations that large
 - on CPU, the CUDA-only features listed under [Does Steel run on CPU?](#does-steel-run-on-cpu)
+- with the experimental direct loop-closure solver, the features its contact mode does not support ([Looped linkages](/guides/looped-linkages/#direct-solver-requirements-and-limitations))
 
 Steel does not simulate tendons. With `enable_joint_limits=True` it enforces the `min_distance` and `max_distance` of a DISTANCE joint that roots its articulation and raises for a DISTANCE joint deeper in a tree; without limits a DISTANCE joint moves like a free joint.
 
 ### Why are my joint limits ignored?
 
-`enable_joint_limits` defaults to `False`. Set it to `True`.
+`enable_joint_limits` defaults to `None`, which ignores limits like `False` and warns at construction when a tree DOF has a finite limit. Set it to `True`.
 
 ### Why does my drive exceed its effort limit?
 
@@ -39,7 +39,7 @@ Yes. Heterogeneous worlds are supported and scheduled per world. Global bodies a
 
 ### Does Steel run on CPU?
 
-The core solve runs on CPU with world-serial portable kernels; `"colored"` sweeps in serial order there. Contact compliance, joint friction, the non-default friction modes and an explicit `nesterov_momentum=True` raise on CPU, as does sleeping with the colored sweep; contact torsion raises `ValueError`. Momentum is on by default on CUDA and off on CPU, so CPU and CUDA runs of the same scene differ at a fixed iteration count; pass `nesterov_momentum=False` to compare them.
+The core solve runs on CPU with world-serial portable kernels; `"colored"` sweeps in serial order there. Contact compliance, joint friction, the non-default friction modes, an explicit `nesterov_momentum=True`, ROD joints and the direct loop-closure solver raise on CPU, as does sleeping with the colored sweep; contact torsion raises `ValueError`. Momentum is on by default on CUDA and off on CPU, so CPU and CUDA runs of the same scene differ at a fixed iteration count; pass `nesterov_momentum=False` to compare them.
 
 ### Does Steel run on a Mac?
 
@@ -76,6 +76,14 @@ What to expect otherwise: in these runs warm start changed the frame time by −
 **How to tell whether it helps.** Unmatched contacts start cold, so check the share of `contacts.rigid_contact_match_index >= 0` on the contacts that matter. A low match rate means fewer contacts reuse impulses; it does not by itself show incorrect matching or predict whether warm start helps (the equal-cube stack improved at 58–69% matched). Then A/B the task metric (sag, slip, twist, residual speed) at your world count, warm start off and on, with everything else identical. Body-frame matching (`contact_matching_body_frame=True`, integration branch) fixed the fast-carry case here; verify it on your scene.
 
 **Requirements and conflicts.** The collision pipeline needs contact matching (`contact_matching="latest"` or `"sticky"`); a step without it raises. Warm start is rejected with `enable_sleeping`, contact torsion, `contact_compliance`, `contact_friction_position_iterations` other than -1, the bisection friction modes, and inside coupled solvers, and it keeps the dense mass factors. `contact_warmstart_decay` scales the carried impulses, and `contact_regularization=0.01` damps them if you see bursts.
+
+### How do I simulate a closed-loop linkage?
+
+Leave the joint that closes each loop out of `add_articulation`. In USD, set `physics:excludeFromArticulation = true` on it; in MJCF, use a `<connect>` or `<weld>`. Steel enforces BALL, REVOLUTE and FIXED closures as bilateral rows, solved in the sweep by default. [Looped linkages](/guides/looped-linkages/) covers declaring them, choosing between the iterative sweep, bilateral pre-elimination and the experimental direct solver, and checking that a loop holds and still moves. [Loop closures](/concepts/loop-closures/) explains how the rows are built and solved.
+
+### Why does a `kernel_overrides` setting change nothing?
+
+`kernel_overrides` (in `newton._src.solvers.steel._testing`) is a private interface for testing and tuning, not a `SolverSteel` argument. The solver reads it once, at construction, so in a script the solver must be built inside the `with` block. There, Newton ignores keys it does not know without an error, so a misspelled key silently keeps the default. A `[steel]` preset or `shelf trial --settings` sets the keys under `solver.kernel_overrides` instead, and the shelf refuses unknown keys with a `PresetError`. Check the spelling against the keys listed on [Looped linkages](/guides/looped-linkages/#kernel-overrides). No public attribute reports which closure solver is active; the private `solver._closure_ds_active` is `True` when the direct solver is, and a run confirms it through the closure gap or the step time.
 
 ### How do I port a PhysX scene?
 

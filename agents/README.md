@@ -22,6 +22,7 @@ when` for steps). Run commands from the repository root unless a step says `cd e
 | know whether a Newton or Steel change breaks or slows any example | [validate-a-solver-change](workflows/validate-a-solver-change/README.md) |
 | add a scene to the collection, or give an example a Steel preset | [add-an-example](workflows/add-an-example/README.md) |
 | move a PhysX project to Steel | [port-from-physx](workflows/port-from-physx/README.md) |
+| build or fix a mechanism with loop closures (four-bar, gripper, leg, walker, scissor, Hoberman) | [build-a-looped-mechanism](workflows/build-a-looped-mechanism/README.md) |
 
 ## Steps
 
@@ -38,6 +39,8 @@ when` for steps). Run commands from the repository root unless a step says `cd e
 | [check-parity](steps/check-parity/README.md) | two traces compared by name, each difference traced to a cause |
 | [randomize-one-factor](steps/randomize-one-factor/README.md) | domain randomization one factor at a time, both backends |
 | [benchmark-throughput](steps/benchmark-throughput/README.md) | matched throughput and memory, and the tuning order |
+| [choose-closure-solve](steps/choose-closure-solve/README.md) | the closure solver and its settings for a looped mechanism |
+| [measure-closure-health](steps/measure-closure-health/README.md) | closure gap, axis errors and joint travel against a reference run |
 
 ## Reference
 

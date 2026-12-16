@@ -20,6 +20,7 @@ of it if you have one.
    | shapes overlapping at rest | add collision-filter pairs in the example |
    | non-finite contact geometry | report it with the shapes and frame from `trial.json`; check the shapes' geometry |
    | authored limits off, open loop, sinking heavy-on-light, grasp slip, warm-start bursts | apply the advice's fix with [tune-one-knob](../../steps/tune-one-knob/README.md); the guide's section 4 recipe for that case |
+   | a loop closure that opens, jams or goes non-finite | [measure-closure-health](../../steps/measure-closure-health/README.md) against a run with twice the substeps, then [choose-closure-solve](../../steps/choose-closure-solve/README.md): the path may not suit the mechanism |
    | failed check, no rule fired | [tune-one-knob](../../steps/tune-one-knob/README.md): double substeps, then iterations |
    | a body vanished, nothing flagged | [render-and-grade](../../steps/render-and-grade/README.md) and [visual-review](../../steps/visual-review/README.md) before calling it lost |
    | differs from PhysX only | [check-parity](../../steps/check-parity/README.md) |

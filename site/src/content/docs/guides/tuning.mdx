@@ -11,7 +11,7 @@ import InfoCard from '~/components/InfoCard.astro';
 
 Get a scene right first, then make it fast without breaking it. Most wrong settings look fine for the first second.
 
-To tune one of the examples step by step, or have a coding agent do it, follow the [tune-a-scene](/workflows/tune-a-scene/) workflow: `shelf trial` and `shelf autotune` apply the rules on this page in order and check the result.
+For mechanisms with loop closures, choose a closure solver first: [Looped linkages](/guides/looped-linkages/). To tune one of the examples step by step, or have a coding agent do it, follow the [tune-a-scene](/workflows/tune-a-scene/) workflow: `shelf trial` and `shelf autotune` apply the rules on this page in order and check the result.
 
 ## Start here
 
@@ -82,7 +82,7 @@ On the merged Newton build (`e75e68ff9`), Magnetic Door, Crane Wrecking Ball and
 | Held or carried object slips or twists | Friction anchors on (default). With point friction, turn on warm start and keep contacts matched (`contact_matching_body_frame=True` for carried objects). If it still slips, double `iterations`. Check slip relative to the holding link over the whole hold, at 64 or more worlds. |
 | Heavy body presses light ones into the ground | Double substeps and iterations together and raise `baumgarte` to 0.5. This is a partial fix for ratios above about 1000:1; residual penetration stays above that of position-based solvers. |
 | Resting stack slumps (100:1 to 1000:1) | Keep the CUDA momentum default and compare sweep budgets at fixed substeps. |
-| Loop closure opens or tilts | Double `iterations`, try `enable_bilateral_preelimination`, then substeps. Watch the anchor gap over the episode. |
+| Loop closure opens or tilts | On the sweep, double `iterations`, try `enable_bilateral_preelimination`, then substeps. Keep the default `closure_row_basis="eig"`. Watch the anchor gap over the episode, and check that the mechanism still moves. The direct closure solver and which mechanisms suit it are on [Looped linkages](/guides/looped-linkages/#choosing-a-closure-solver). |
 | Bursts with warm start on | `contact_warmstart=False`, or keep it with `contact_regularization=0.01`. |
 | Mechanism fights its drives from frame 1 | Shapes of one mechanism overlap at rest. Add collision-filter pairs; no solver setting fixes it. |
 | Thin objects sink into supports | More substeps, or a larger contact gap on the thin support. |
@@ -107,6 +107,7 @@ Elsewhere momentum helped or did nothing: stacks, mass ratios and four-bar loops
 - **A fixed limit gap** (`joint_limit_activation_gap=0.1`) builds limit rows only near limits. Keep it above $2\max|\dot q|\,h$.
 - **Contact buffer near the peak**: size `rigid_contact_max` just above the measured peak contact count; contact bookkeeping runs over the whole buffer.
 - **`contact_gap_gate=0`** where speculative rows never engage.
+- **Looped mechanisms**: a finite `joint_limit_activation_gap` (the default keeps every limit row of a closure or mimic subtree each step), `contact_friction_gap_max=-inf` where every contact is frictionless, an `articulation_constraint_max` sized to the measured peak, and the `CollisionPipeline` built before the solver so contact arrays follow its capacity. [Improving performance](/guides/looped-linkages/#improving-performance) gives the reason for each.
 - **Colored propagation** for piles of free bodies; serial immediate for articulated scenes.
 - **`parallel_tree`, `use_parallel_streams`, `reuse_kinematics`**: time them on your scene; each helps some models and slows others.
 

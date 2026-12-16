@@ -1,0 +1,91 @@
+---
+// SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
+// SPDX-License-Identifier: Apache-2.0
+/** Figure: choosing a closure solver, as a decision flowchart. Matches the solver tables of the looped-linkages guide. */
+import Figure from '../Figure.astro';
+
+interface Props {
+	n?: number;
+}
+const { n } = Astro.props;
+---
+
+<Figure n={n} title="Choosing a closure solver.">
+<svg class="wide" style="min-width:560px" viewBox="0 0 700 470" role="img" aria-label="Decision flowchart. Without CUDA, one identical looped mechanism per world, and no rod joints or propagation response, use the iterative sweep, with pre-elimination where it fits. Through flat or folded poses, use the iterative sweep. Otherwise use the direct solver, with contact mode off for closures only, elim for contacts with fixed-normal friction, joint limits and mimic rows, and sweep for anything else.">
+	<defs><marker id="lcf-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fm"/></marker></defs>
+	<rect x="20" y="12" width="420" height="72" rx="5" class="box"/>
+	<text x="230" y="34" text-anchor="middle" class="t">Runs on CUDA, with one looped mechanism per world,</text>
+	<text x="230" y="52" text-anchor="middle" class="t">identical in every world, and no rod joints</text>
+	<text x="230" y="70" text-anchor="middle" class="t">or propagation response?</text>
+	<line x1="440" y1="48" x2="470" y2="48" class="ln" marker-end="url(#lcf-arr)"/><text x="446" y="42" class="tm">no</text>
+
+	<rect x="472" y="12" width="208" height="104" rx="5" class="box"/>
+	<text x="576" y="32" text-anchor="middle" class="ts">The sweep needs many iterations,</text>
+	<text x="576" y="48" text-anchor="middle" class="ts">and each articulation has at most</text>
+	<text x="576" y="64" text-anchor="middle" class="ts">8 bilateral rows, closure parents</text>
+	<text x="576" y="80" text-anchor="middle" class="ts">inside it, the immediate response</text>
+	<text x="576" y="96" text-anchor="middle" class="ts">and velocity_iterations = 0?</text>
+	<path d="M576 116 V130 H528 V148" class="ln" marker-end="url(#lcf-arr)"/><path d="M576 130 H635 V148" class="ln" marker-end="url(#lcf-arr)"/>
+	<text x="534" y="144" class="tm">yes</text><text x="641" y="144" class="tm">no</text>
+	<rect x="472" y="150" width="112" height="62" rx="5" class="boxa"/><text x="528" y="172" text-anchor="middle" class="ta">Pre-elimination</text><text x="528" y="190" text-anchor="middle" class="ts">on the iterative</text><text x="528" y="204" text-anchor="middle" class="ts">sweep</text>
+	<rect x="590" y="150" width="90" height="62" rx="5" class="boxa"/><text x="635" y="176" text-anchor="middle" class="ta">Iterative</text><text x="635" y="194" text-anchor="middle" class="ta">sweep</text>
+
+	<line x1="230" y1="84" x2="230" y2="104" class="ln" marker-end="url(#lcf-arr)"/><text x="238" y="99" class="tm">yes</text>
+	<rect x="20" y="106" width="420" height="46" rx="5" class="box"/>
+	<text x="230" y="126" text-anchor="middle" class="t">Passes through a flat or folded pose?</text>
+	<text x="230" y="143" text-anchor="middle" class="ts">long scissors, a linkage through a dead centre</text>
+	<path d="M440 129 H456 V266 H470" class="ln" marker-end="url(#lcf-arr)"/><text x="444" y="122" class="tm">yes</text>
+	<rect x="472" y="236" width="208" height="84" rx="5" class="boxa"/>
+	<text x="576" y="256" text-anchor="middle" class="ta">Iterative sweep</text>
+	<text x="576" y="274" text-anchor="middle" class="ts">articulated-body mass solve for</text>
+	<text x="576" y="290" text-anchor="middle" class="ts">long chains, velocity_terms_theta</text>
+	<text x="576" y="306" text-anchor="middle" class="ts">= 0.5, 16 to 32 substeps</text>
+
+	<line x1="230" y1="152" x2="230" y2="172" class="ln" marker-end="url(#lcf-arr)"/><text x="238" y="167" class="tm">no</text>
+	<rect x="20" y="174" width="420" height="30" rx="5" class="box"/>
+	<text x="230" y="194" text-anchor="middle" class="t">Direct solver: which rows besides the closures?</text>
+	<path d="M230 204 V216 H88 V232" class="ln" marker-end="url(#lcf-arr)"/><path d="M230 204 V232" class="ln" marker-end="url(#lcf-arr)"/><path d="M230 216 H372 V232" class="ln" marker-end="url(#lcf-arr)"/>
+	<text x="238" y="213" class="tm">closure_direct_contacts</text>
+
+	<rect x="20" y="234" width="136" height="128" rx="5" class="boxa"/>
+	<text x="88" y="254" text-anchor="middle" class="ts">none; mimic rows</text>
+	<text x="88" y="269" text-anchor="middle" class="ts">only if factored</text>
+	<text x="88" y="284" text-anchor="middle" class="ts">(closure_direct_mimic</text>
+	<text x="88" y="299" text-anchor="middle" class="ts">= "factor")</text>
+	<text x="88" y="346" text-anchor="middle" class="ta">"off"</text>
+
+	<rect x="162" y="234" width="136" height="128" rx="5" class="boxa"/>
+	<text x="230" y="254" text-anchor="middle" class="ts">only contacts with</text>
+	<text x="230" y="269" text-anchor="middle" class="ts">fixed-normal friction,</text>
+	<text x="230" y="284" text-anchor="middle" class="ts">joint limits and</text>
+	<text x="230" y="299" text-anchor="middle" class="ts">mimic rows; one</text>
+	<text x="230" y="314" text-anchor="middle" class="ts">articulation per world</text>
+	<text x="230" y="346" text-anchor="middle" class="ta">"elim"</text>
+
+	<rect x="304" y="234" width="136" height="128" rx="5" class="boxa"/>
+	<text x="372" y="254" text-anchor="middle" class="ts">anything else Steel's</text>
+	<text x="372" y="269" text-anchor="middle" class="ts">sweep builds: a held</text>
+	<text x="372" y="284" text-anchor="middle" class="ts">free object, joint</text>
+	<text x="372" y="299" text-anchor="middle" class="ts">friction, drive rows,</text>
+	<text x="372" y="314" text-anchor="middle" class="ts">velocity limits</text>
+	<text x="372" y="346" text-anchor="middle" class="ta">"sweep"</text>
+
+	<rect x="20" y="374" width="420" height="84" rx="5" class="boxp"/>
+	<text x="32" y="394" class="tm">direct solver (experimental): iterations=1,</text>
+	<text x="32" y="410" class="tm">closure_direct_eps 1e-3 to 1e-4; "elim": 4-16 sweeps</text>
+	<text x="32" y="426" class="tm">branched trees: + parallel_tree=True</text>
+	<text x="32" y="442" class="tm">hundreds of DOFs: + mass_solve="articulated_body"</text>
+
+	<text x="472" y="348" class="cap">ONLY "SWEEP" TAKES</text>
+	<text x="472" y="366" class="tm">velocity_iterations &gt; 0,</text>
+	<text x="472" y="382" class="tm">other articulations and</text>
+	<text x="472" y="398" class="tm">free bodies; it needs</text>
+	<text x="472" y="414" class="tm">row_schedule="interleaved"</text>
+	<text x="472" y="430" class="tm">and a solve_mode other</text>
+	<text x="472" y="446" class="tm">than "colored"</text>
+</svg>
+	<Fragment slot="caption">
+		Follow the questions from the top. Green boxes are starting points to measure at your batch size, not final
+		settings; the tables below list each solver's full requirements.
+	</Fragment>
+</Figure>

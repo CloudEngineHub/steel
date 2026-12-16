@@ -1,7 +1,7 @@
 # Benchmark throughput
 
 > **Does:** measures simulation and application throughput and memory for two configurations (two backends, or two settings) under one timing contract, and tunes Steel in a fixed order.
-> **Use in:** port-from-physx, validate-a-solver-change, tune-a-scene (at the shipping world count).
+> **Use in:** port-from-physx, validate-a-solver-change, tune-a-scene (at the shipping world count), build-a-looped-mechanism.
 > **Passes when:** both configurations ran the same workload under the same contract, every plotted point passed the behavior gates and showed no overflow or dropped work, and invalid points are marked.
 
 **Inputs.** Two configurations that already pass the same behavior gates; the workload; GPUs. **Tools.**

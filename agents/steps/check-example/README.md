@@ -1,7 +1,7 @@
 # Check an example
 
 > **Does:** runs an example's own test headless with a preset and records the result in `presets.toml`.
-> **Use in:** tune-a-scene, add-an-example, validate-a-solver-change.
+> **Use in:** tune-a-scene, add-an-example, validate-a-solver-change, build-a-looped-mechanism.
 > **Passes when:** `shelf check` reports `works` for every preset you changed (status written to `presets.toml`).
 
 **Inputs.** An example and the preset tables to check.

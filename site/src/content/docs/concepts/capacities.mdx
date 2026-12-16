@@ -2,7 +2,7 @@
 title: Capacities and watermarks
 description: Fixed row capacities per world, overflow reporting and how to size them.
 sidebar:
-  order: 7
+  order: 8
 ---
 
 import Viz from '~/components/Viz.astro';
@@ -11,9 +11,9 @@ Every buffer has a fixed size so the step can be captured. Rows are stored per w
 
 | Family | Option (default) | Holds |
 |---|---|---|
-| Articulation | `articulation_constraint_max` (`None`: sized from the model, 32 to 256) | Joint limits, velocity limits, joint friction, drive rows, mimic and loop rows, dense torsion rows; under the immediate response also every contact of an articulated body; under propagation, contacts within one articulation |
+| Articulation | `articulation_constraint_max` (`None`: sized from the model, 32 to 256) | Joint limits, velocity limits, joint friction, drive rows, mimic rows, loop rows under the immediate response, dense torsion rows; under the immediate response also every contact of an articulated body; under propagation, contacts within one articulation |
 | Free body | `free_body_constraint_max` (`None`: sized from the model, 512 to 1024) | Free-body contacts and their spin and rolling rows under the immediate response; free-body velocity-limit rows |
-| Propagation | `propagation_constraint_max` (sum of the other two) | Every contact under the propagation response except same-articulation ones, with the spin and rolling rows of free-body contacts, plus a torsion row per contact with a torsion radius |
+| Propagation | `propagation_constraint_max` (sum of the other two) | Every contact under the propagation response except same-articulation ones, with the spin and rolling rows of free-body contacts, plus a torsion row per contact with a torsion radius, plus the loop-closure rows, which are added to the capacity |
 
 With `articulation_constraint_max=None` the solver sizes the articulation family at construction for the busiest world: the rows its joints can take (two limit rows, two velocity-limit rows, a friction row and a drive row per DOF, as enabled, plus mimic and loop rows) and three rows per contact the collision pipeline estimates will stay dense, four with contact torsion. Under the immediate response these are the contacts that touch an articulated body other than a free body; under propagation, contacts between two links of one articulation, counted as every contact between two articulated bodies unless `propagation_same_articulation_rows` is set. The result is at least 32 and at most 256 unless the joint rows alone need more, and the attribute reads the resolved value. Pass `articulation_constraint_max=32` for the fixed capacity Newton 1.8.0 uses. The estimate comes from shape pairs, not from a run, so still measure.
 
@@ -41,4 +41,4 @@ The matrix-free sweep keeps its free-body rows in shared memory next to the arti
 
 The sparse contact rows of the immediate response index with 32-bit offsets, which keeps their solve fast at large world counts. A scene whose sparse contact rows (worlds × `articulation_constraint_max` × the row support across contact endpoints) would hold more than 2³¹ − 1 elements keeps the dense mass factors instead, which use 64-bit offsets ([skild-ai/newton#62](https://github.com/skild-ai/newton/pull/62)).
 
-The Cholesky mass solve of a large articulation needs shared memory for its tiled triangular solve. Past what the device gives one block (above 157 DOFs at 99 KiB per block), construction raises a `ValueError` that names the DOF count and the bytes needed; construct such a solver with the articulated-body mass solve.
+The Cholesky mass solve of a large articulation needs shared memory for its tiled triangular solve. Past what the device gives one block (above 157 DOFs at 99 KiB per block), the solve takes one thread block per articulation instead, which is slower. The articulated-body mass solve is the faster choice for such articulations; it is an experimental `kernel_overrides` key (`mass_solve="articulated_body"`, see [Loop closures](/concepts/loop-closures/#large-mechanisms)).

@@ -1,7 +1,7 @@
 # Render and grade
 
 > **Does:** renders examples with their Steel presets on one or more GPUs, records stability metrics, and grades each scene ok, suspect, unstable or failed.
-> **Use in:** validate-a-solver-change, tune-a-scene, add-an-example, debug-instability.
+> **Use in:** validate-a-solver-change, tune-a-scene, add-an-example, debug-instability, build-a-looped-mechanism.
 > **Passes when:** every planned scene has a grade other than `failed`, or failed twice and is reported as broken.
 
 **Inputs.** The examples tree at a commit and its environment; CUDA GPUs; headless EGL (`libEGL.so.1`, from the

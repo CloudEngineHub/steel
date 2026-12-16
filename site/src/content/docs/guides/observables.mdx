@@ -2,7 +2,7 @@
 title: Observables
 description: Joint wrenches, contact forces, awake flags, overflow and watermarks.
 sidebar:
-  order: 4
+  order: 5
 ---
 
 <p class="tutlinks">Tutorials [Contact forces and regularization](/tutorials/table-legs/) · [Joint reaction forces](/tutorials/joint-reaction-forces/)</p>
@@ -27,7 +27,7 @@ obs.body_awake      # (body_count,) bool
 
 | Observable | What it reports | Limits |
 |---|---|---|
-| `body_parent_f` | The wrench the parent applies to each body through its inbound joint, from the step's solved motion: inverse dynamics at the post-solve accelerations, less gravity, `body_f`, and the solved contact, friction, spin and loop-closure impulses of its subtree divided by $h$. Linear force first, torque about the body's center of mass second. | Built from rigid inertia without armature, like MuJoCo. Loop-closure reactions are left out with pre-elimination. Contact wrenches are summed with atomics, so the last bits can vary run to run. Bodies outside every articulation report zero. |
+| `body_parent_f` | The wrench the parent applies to each body through its inbound joint, from the step's solved motion: inverse dynamics at the post-solve accelerations, less gravity, `body_f`, and the solved contact, friction, spin and loop-closure impulses of its subtree divided by $h$. Linear force first, torque about the body's center of mass second. | Built from rigid inertia without armature, like MuJoCo. Loop-closure reactions are left out with pre-elimination. With the direct closure solver, a closure with redundant rows splits its reaction along the redundant direction by the regularization, not the physics; the motion is unchanged ([Looped linkages](/guides/looped-linkages/#measuring-health)). Contact wrenches are summed with atomics, so the last bits can vary run to run. Bodies outside every articulation report zero. |
 | `contact_f` | Per live rigid contact row, the force on shape 0's body from the solved normal and friction impulses divided by $h$. | Torque part is the rolling and spin friction couple of a free-body contact, and zero for every other contact. Dropped rows and rows beyond the contact count report zero. Contacts of skipped sleeping islands report their last solved force when the pipeline matches contacts and every step requests `CONTACT_F`, and zero otherwise. |
 | `body_awake` | `True` for awake bodies, `False` for sleeping ones, as of the end of the step that received the container. | Requires `enable_sleeping`. Bodies welded to the world always read `True`. |
 | `constraint_overflow` | Device bool per world plus a global entry: rows, contacts or input lost since the last `reset`. | Read in a kernel, or call `check_constraint_capacity()` outside capture. |

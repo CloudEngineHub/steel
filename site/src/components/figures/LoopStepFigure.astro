@@ -1,0 +1,47 @@
+---
+// SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
+// SPDX-License-Identifier: Apache-2.0
+/** Figure: where each closure solver runs inside one Steel step. */
+import Figure from '../Figure.astro';
+
+interface Props {
+	n?: number;
+}
+const { n } = Astro.props;
+---
+
+<Figure n={n} title="Where the closure rows are solved in one step.">
+<svg class="wide" style="min-width:560px" viewBox="0 0 680 484" role="img" aria-label="One Steel step: the tree passes compute the free-motion velocity; closure rows are built in the eigenbasis; then either the iterative sweep, with optional pre-elimination first, or the direct solver, which factors K and hands contacts and other rows to no sweep, the elim sweep or the regular sweep; the constrained velocity advances the joint positions.">
+	<defs><marker id="lsf-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fm"/></marker></defs>
+	<rect x="170" y="10" width="340" height="52" rx="5" class="box"/><text x="340" y="32" text-anchor="middle" class="tb">Tree passes</text><text x="340" y="50" text-anchor="middle" class="tm">mass matrix, factor, free-motion velocity v̂</text>
+	<text x="522" y="26" class="tm">mass_solve:</text><text x="522" y="42" class="tm">Cholesky (default)</text><text x="522" y="58" class="tm">or articulated-body</text>
+	<line x1="340" y1="62" x2="340" y2="82" class="ln" marker-end="url(#lsf-arr)"/>
+	<rect x="170" y="84" width="340" height="52" rx="5" class="box"/><text x="340" y="106" text-anchor="middle" class="tb">Rows</text><text x="340" y="124" text-anchor="middle" class="tm">closure rows in the eigenbasis; contacts, limits</text>
+	<text x="522" y="106" class="tm">closure_row_basis</text>
+	<path d="M340 136 V156 H170 V172" class="ln" marker-end="url(#lsf-arr)"/><path d="M340 156 H510 V172" class="ln" marker-end="url(#lsf-arr)"/>
+	<text x="348" y="152" class="cap">CLOSURE SOLVER</text>
+
+	<text x="170" y="190" text-anchor="middle" class="cap">ITERATIVE SWEEP (DEFAULT)</text>
+	<rect x="20" y="200" width="300" height="66" rx="5" class="boxa" style="stroke-dasharray:5 3"/><text x="170" y="222" text-anchor="middle" class="ta">Pre-elimination (optional)</text><text x="170" y="240" text-anchor="middle" class="ts">closure and mimic rows projected once through</text><text x="170" y="256" text-anchor="middle" class="ts">a Cholesky-factored Schur complement</text>
+	<line x1="170" y1="266" x2="170" y2="290" class="ln" marker-end="url(#lsf-arr)"/>
+	<rect x="20" y="292" width="300" height="66" rx="5" class="boxa"/><text x="170" y="314" text-anchor="middle" class="ta">Matrix-free sweep</text><text x="170" y="332" text-anchor="middle" class="ts">closures with contacts, limits and drives,</text><text x="170" y="348" text-anchor="middle" class="ts">one row at a time, iterations times</text>
+
+	<text x="510" y="190" text-anchor="middle" class="cap">DIRECT SOLVER (EXPERIMENTAL)</text>
+	<rect x="360" y="200" width="300" height="66" rx="5" class="boxa"/><text x="510" y="222" text-anchor="middle" class="ta">Factor K = H̃ + JᵀWJ, solve Δv</text><text x="510" y="240" text-anchor="middle" class="ts">all closures at once, then</text><text x="510" y="256" text-anchor="middle" class="ts">iterations − 1 refinements</text>
+	<path d="M510 266 V278 H410 V290" class="ln" marker-end="url(#lsf-arr)"/><path d="M510 266 V290" class="ln" marker-end="url(#lsf-arr)"/><path d="M510 278 H610 V290" class="ln" marker-end="url(#lsf-arr)"/>
+	<rect x="360" y="292" width="96" height="66" rx="5" class="box"/><text x="408" y="314" text-anchor="middle" class="tb">"off"</text><text x="408" y="332" text-anchor="middle" class="ts">no other</text><text x="408" y="348" text-anchor="middle" class="ts">rows</text>
+	<rect x="462" y="292" width="96" height="66" rx="5" class="box"/><text x="510" y="314" text-anchor="middle" class="tb">"elim"</text><text x="510" y="332" text-anchor="middle" class="ts">contact, limit</text><text x="510" y="348" text-anchor="middle" class="ts">and mimic rows</text>
+	<rect x="564" y="292" width="96" height="66" rx="5" class="box"/><text x="612" y="314" text-anchor="middle" class="tb">"sweep"</text><text x="612" y="332" text-anchor="middle" class="ts">other rows in</text><text x="612" y="348" text-anchor="middle" class="ts">Steel's sweep</text>
+	<text x="510" y="376" text-anchor="middle" class="tm">closure_direct_contacts</text>
+
+	<path d="M170 358 V412 H286" class="ln" marker-end="url(#lsf-arr)"/><path d="M510 384 V412 H396" class="ln" marker-end="url(#lsf-arr)"/>
+	<rect x="288" y="396" width="106" height="34" rx="5" class="box"/><text x="341" y="418" text-anchor="middle" class="tb">Integrate</text>
+	<text x="20" y="456" class="ts">Both sweeps over other rows run after the closure solve, with responses that already include the closures.</text>
+	<text x="20" y="474" class="tm">green: the closure rows' solve · dashed: optional</text>
+</svg>
+	<Fragment slot="caption">
+		Compare where each solver handles the closure rows: inside the sweep with every other row, projected before
+		it, or solved all at once with only the other rows left to the sweep. Velocity-only iterations and the
+		propagation response are not drawn.
+	</Fragment>
+</Figure>

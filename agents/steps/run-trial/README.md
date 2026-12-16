@@ -1,7 +1,7 @@
 # Run a trial
 
 > **Does:** runs one example's whole episode with Steel at given settings and lists what is wrong, in fix order.
-> **Use in:** tune-a-scene, debug-instability, add-an-example.
+> **Use in:** tune-a-scene, debug-instability, add-an-example, build-a-looped-mechanism.
 > **Passes when:** `trial.json` has `status: "ok"`, no `advice.actions` and no critical flag, and the check passed.
 
 **Inputs.** An example name (`uv run python -m shelf list`); settings, or nothing for the example's `[steel]` preset.
