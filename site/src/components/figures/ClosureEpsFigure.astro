@@ -3,8 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Figure: closure_direct_eps in the example presets (the [steel] tables of examples/shelf that select the direct
- * solver) and the Hoberman flower's trajectory error against eps (one-round screen of its Steel preset, skild-ai/newton
- * a43b52fbf, RTX PRO 6000 Blackwell; 0.5 mm is the flower's accuracy bound).
+ * solver) and the Hoberman flower's trajectory error against eps (one-round screen in the flower re-tune, on the earlier
+ * Steel preset with the mass matrix rebuilt every step, skild-ai/newton a43b52fbf, RTX PRO 6000 Blackwell; 0.5 mm is the
+ * flower's accuracy bound). The shipped preset gives the same 0.258 mm at 1e-4.
  */
 import Figure from '../Figure.astro';
 
@@ -18,7 +19,7 @@ const presets: [number, number, number][] = [
 	[1e-5, 3, 0],
 	[3e-5, 1, 0],
 	[1e-4, 7, 0],
-	[1e-3, 4, 6],
+	[1e-3, 5, 6],
 	[3e-3, 1, 0],
 ];
 const xa = (e: number) => 70 + (Math.log10(e) + 5) * 80;
@@ -39,7 +40,7 @@ const path = flower.map(([e, v], i) => `${i ? 'L' : 'M'}${xb(e).toFixed(1)},${yb
 ---
 
 <Figure n={n} title="Where the example presets set closure_direct_eps, and why smaller is not always better.">
-<svg class="wide" style="min-width:560px" viewBox="0 0 700 250" role="img" aria-label="Left: closure_direct_eps in the 22 example presets that use the direct solver: 3 at 1e-5 (the Strandbeest presets), 1 at 3e-5 (the Robotiq gripper), 7 at 1e-4, 10 at the default 1e-3 (6 of them by leaving it unset) and 1 at 3e-3 (the delta robot). Right: the Hoberman flower's trajectory error is 0.36 mm at 1e-5, 0.29 mm at 5e-5, 0.26 mm at 1e-4, 0.38 mm at 2e-4 and 1.65 mm at 1e-3, against a 0.5 mm bound.">
+<svg class="wide" style="min-width:560px" viewBox="0 0 700 250" role="img" aria-label="Left: closure_direct_eps in the 23 example presets that use the direct solver: 3 at 1e-5 (the Strandbeest presets), 1 at 3e-5 (the Robotiq gripper), 7 at 1e-4, 11 at the default 1e-3 (6 of them by leaving it unset) and 1 at 3e-3 (the delta robot). Right: the Hoberman flower's trajectory error is 0.36 mm at 1e-5, 0.29 mm at 5e-5, 0.26 mm at 1e-4, 0.38 mm at 2e-4 and 1.65 mm at 1e-3, against a 0.5 mm bound.">
 	<text x="30" y="18" class="cap">EXAMPLE PRESETS</text>
 	<line x1="40" y1="216" x2="330" y2="216" class="ln"/>
 	{[1e-5, 1e-4, 1e-3, 1e-2].map((e) => (

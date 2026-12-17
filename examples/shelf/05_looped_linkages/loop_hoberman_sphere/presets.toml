@@ -82,17 +82,21 @@ status = "untested"
 
 [steel]
 status = "works"
-# loop-closing joints need the "immediate" response. 91 revolute closures are 455 rows in one articulation, so
-# articulation_constraint_max is raised past the default (the dense split solve, since removed, could not hold them).
-# 4 substeps x 64 iterations: the fastest setting (RTX PRO 6000 sweep, 2026-11-07, mean 126 ms per frame; 105.5 ms on newton
-# f6fc82a8b) that keeps the
-# sphere on its closed form: worst joint gap 0.07 mm, hub radius within 0.11 mm of a cos(phi/2)/sin(pi/10). There is
-# a cliff below it: at 4 x 48, 3 x 64 or 2 x 128 the loops open by 4-10 mm and the sphere twists out of shape. 8 x 32
-# (187 ms) is the other accurate setting. One sphere is a single articulation solved almost serially, hence the cost
-# (FeatherPGS took about 280 ms on the same sphere).
-sim = { fps = 50, substeps = 4 }
-solver = { solve_mode = "serial", iterations = 64, articulated_contact_response = "immediate", articulation_constraint_max = 584 }
+# The 91 revolute loop closures (455 rows in one articulation) are solved directly, not swept: closure_direct_factor
+# "sparse" factors them with a static-pattern sparse Cholesky (row regularization closure_direct_eps 1e-3) on top of
+# the articulated-body mass solve, so 1 iteration closes them; parallel_tree walks the tree's branches in parallel,
+# closure_ds_threads 192 sets the solve's block size, and closure_row_basis "world" sets the closure rows' directions.
+# 2 substeps: at 1 the drive lags (trajectory 0.69 mm in the study). These are the [steel_scale] settings, the
+# many-closure scaling study's pick (peak 256k world-frames/s at 65,536 worlds there; see [steel_scale]), on this
+# example's own drive clock (sim.clock "time"). Shelf harness (newton aaf2b6a22, RTX PRO 6000, 2026-12-16): the check
+# holds (scissor angle within 0.056 deg of the closed form, shape within 0.068 mm) at 1.91 / 5.08 / 68.2 / 260 ms per
+# frame at 1 / 1,024 / 16,384 / 65,536 worlds (253k world-frames/s at 65,536), 51x faster at 1 world and 132x at 1,024
+# than the serial sweep this table held before (4 substeps x 64 iterations, the fewest that kept the sphere on its
+# closed form: 96.6 ms per frame at 1 world, 669 ms at 1,024).
+sim = { fps = 50, substeps = 2 }
+solver = { solve_mode = "serial", iterations = 1, baumgarte = 0.6, parallel_tree = true, closure_row_basis = "world", enable_joint_limits = false, articulation_constraint_max = 519, free_body_constraint_max = 16, kernel_overrides = { mass_solve = "articulated_body", closure_direct_factor = "sparse", closure_direct_eps = 1e-3, closure_ds_threads = 192 } }
 checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+
 [steel_all]
 kind = "steel"
 status = "works"

@@ -45,15 +45,18 @@ status = "untested"
 status = "works"
 # The direct closure solve (kernel override closure_direct_factor "sparse") solves the 15 ball-closure rows exactly
 # each step, so 1 iteration at 1 step per 20 ms frame holds the loops; Baumgarte 1.5 closes the drift of each step
-# within the next. parallel_tree spreads each world's tree over a warp; the mass matrix is rebuilt every 16 steps
-# (0.32 s): the legs' inertia hardly changes along the path (32 steps and never also held in the screen).
-# From the parallel-platform study (skild-ai/newton main ef410d6e9, warp 1.20.0, RTX PRO 6000): tier H at every
-# ladder point 1 ... 2,097,152 worlds, 3,145,728 out of GPU memory;
-# 0.164 / 0.179 / 0.707 ms per frame at 1 / 1,024 / 16,384 worlds, peak 24.4M world-frames/s at 32,768; gap 0.047 mm,
-# platform 0.942 mm, 0.077 deg. The shelf's earlier preset (serial, 28 iterations, Baumgarte 0.2) opens the loops to
-# 0.31 mm under the payload.
+# within the next. closure_row_basis = "world" builds the closure rows along the world axes (within 1 % of the default
+# "eig" basis here); articulation_constraint_max = 15 sizes the row buffers to the 15 closure rows, and
+# warn_constraint_overflow = false drops the per-step overflow check. parallel_tree is off: one thread per world peaks
+# highest (18.0M world-frames/s at 16,384 worlds against 17.8M at 20,480 with parallel_tree), while parallel_tree is
+# faster at 1 world (0.17 against 0.22 ms) and from 65,536 worlds up (15.2-15.6M against 11.4M world-frames/s).
+# From the Stewart re-tune (skild-ai/newton a43b52fbf, warp 1.20.0, RTX PRO 6000, 9 s path, 3 rounds): tier H at every
+# ladder point 1 ... 2,097,152 worlds, 3,145,728 out of memory; 0.222 / 0.246 / 0.909 ms per frame at 1 / 1,024 /
+# 16,384 worlds, peak 18.0M world-frames/s at 16,384; gap 0.046 mm, platform 0.973 mm (97 % of the 1 mm tier; the
+# end-of-step target sampling at 20 ms steps, the same for every solver), 0.075 deg. The shelf's earlier preset
+# (serial, 28 iterations, Baumgarte 0.2) opens the loops to 0.31 mm under the payload.
 sim = { fps = 50, substeps = 1 }
-solver = { iterations = 1, baumgarte = 1.5, parallel_tree = true, update_mass_matrix_interval = 16, kernel_overrides = { closure_direct_factor = "sparse" } }
+solver = { iterations = 1, baumgarte = 1.5, parallel_tree = false, closure_row_basis = "world", articulation_constraint_max = 15, warn_constraint_overflow = false, kernel_overrides = { closure_direct_factor = "sparse" } }
 checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]

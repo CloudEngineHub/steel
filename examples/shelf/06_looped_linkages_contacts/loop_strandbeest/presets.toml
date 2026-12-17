@@ -56,23 +56,21 @@ status = "untested"
 # - closure_direct_contact_sweeps = 2 (default 16): 8 point feet need few sweeps; 16 -> 2 saves a third of the frame at
 #   1 world. Cost: foot penetration p99 0.45-0.48 mm, peak 2.4-3.7 mm (16 sweeps: p99 ~0, peak 0.15-0.78 mm).
 # - baumgarte = 1.6: a smaller gap than 1.3 at the same cost; from about 2 the direct solve diverges (2.2: NaN).
-# - update_mass_matrix_interval = 6: the mass matrix and its factor are refreshed every 2 frames (the crank turns 6
-#   degrees in between); 5% at 16,384 and 65,536 worlds against every frame. The walker's motion is set by the crank
-#   drive and the loops, so its mass barely shows; 6 is a choice, not a gate limit.
 # - closure_dd_threads = 32 (default 64): 9% at 1,024 worlds, neutral elsewhere.
 # - mass_solve = "articulated_body" and parallel_tree are the tree-pass speed levers (parallel_tree off: +24%);
 #   friction_anchor_beta = 0 is point friction at the feet (default anchors: +7% at 1 world, +15% at 1,024).
 # - rigid_body_angular_damping = 0 removes Steel's default 0.05 1/s damping of the free frame.
 # - articulation_constraint_max = 120 closure rows + 64.
-# Tuned 2026-12-08 (the Steel 0.4.0 docs tuning study, 3 processes per count, gate over every world); re-timed
-# 2026-12-15 on newton f7ba37a7f (RTX PRO 6000 Blackwell, warp 1.20), all gates pass: 1.46 / 2.00 / 10.67 / 42.04 ms per
-# frame at 1 / 1,024 / 16,384 / 65,536 worlds; worst closure gap 0.056 / 0.064 / 0.064 / 0.068 mm; foot penetration p99
-# 0.45-0.48 mm, peak 2.4-3.7 mm; mean walk 6.33-6.38 m; 1.7 / 1.9 / 5.4 / 16.6 GB.
+# Tuned 2026-12-08 (the Steel 0.4.0 docs tuning study, 3 processes per count, gate over every world). Re-timed
+# 2026-12-16 in the shelf harness on newton aaf2b6a22 (RTX PRO 6000 Blackwell, warp 1.19, mean frame time over 300
+# frames): 1.58 / 2.47 / 15.00 / 57.44 ms per frame at 1 / 1,024 / 16,384 / 65,536 worlds; 1.7 / 1.9 / 5.4 / 16.6 GB.
+# The check passes at 1 and 1,024 worlds: worst closure gap 0.051 / 0.063 mm; foot penetration p99 0.50 / 0.48 mm,
+# peak 2.5 / 2.6 mm; mean walk 6.37 / 6.34 m.
 [steel]
 status = "works"
 sim = { fps = 60, substeps = 3 }
 model = { rigid_body_angular_damping = 0.0 }
-solver = { iterations = 1, baumgarte = 1.6, parallel_tree = true, friction_anchor_beta = 0.0, articulation_constraint_max = 184, update_mass_matrix_interval = 6, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", closure_direct_eps = 1e-5, closure_direct_dense_max_dofs = 64, closure_direct_contact_sweeps = 2, closure_direct_contact_refinements = 0, closure_dd_threads = 32, mass_solve = "articulated_body" } }
+solver = { iterations = 1, baumgarte = 1.6, parallel_tree = true, friction_anchor_beta = 0.0, articulation_constraint_max = 184, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", closure_direct_eps = 1e-5, closure_direct_dense_max_dofs = 64, closure_direct_contact_sweeps = 2, closure_direct_contact_refinements = 0, closure_dd_threads = 32, mass_solve = "articulated_body" } }
 checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # LOX, Kamino's primal backend: each substep factors the bodies' 300 x 300 system once and splits it against

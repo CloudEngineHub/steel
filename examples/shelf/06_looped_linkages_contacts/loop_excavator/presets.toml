@@ -53,15 +53,21 @@ status = "works"
 # the bucket contacts; 128 contacts per world. Run-to-run determinism in the solver and the collision pipeline makes
 # every world reproduce world 0 (without it the pushed pile spreads the ram force by 0.6-1.3 % between worlds). Study
 # (RTX PRO 6000, warp 1.20): tier H at every ladder point 1-131,072 worlds; 34.1 / 59.4 / 529 ms per frame at 1 / 1,024
-# / 16,384 worlds; GPU out of memory at 196,608. At the shelf pin (newton a43b52fbf, warp 1.19) the study's probe gives
+# / 16,384 worlds; GPU out of memory at 196,608. At newton a43b52fbf (warp 1.19) the study's probe gives
 # gap 0.051 mm, tip 0.71 mm, ram force 0.93 % (limit 1 %), penetration p99 0.045 mm: inside tier H, but the ram-force
 # margin is thin.
 # The study's later pick (faster only above ~4,096 worlds; the closures through the sparse direct
 # factor with the pile on the regular row sweep, kernel_overrides closure_direct_factor = "sparse",
 # closure_direct_contacts = "sweep", closure_direct_contact_sweeps = 8; 37.0 / 61.9 / 528 ms, tier H to 131,072 worlds
-# on the study's tree), misses the ram-force tier at this pin at 1 world (1.45-1.49 % here, 2.05 % in the study's probe)
-# while passing at 1,024 worlds (0.91 %), so it is not shipped until that is understood. At 1 / 1,024 worlds it is 5-6 %
-# slower than this preset.
+# on the study's tree), misses the ram-force tier at 1 world with this shelf's warp 1.19 (1.49 % in shelf check, 1.40 %
+# in the study's probe; RTX PRO 6000) while passing at 1,024 worlds (0.91 %). The 1-world ram force is chaotic rather
+# than pin-dependent: once the bucket reaches the pile, a one-ulp difference in the resting pile (Warp version, one
+# warm-up frame) moves it between 0.57 % and 1.49 % (the study's run-to-run floor for this metric is 0.42 %); with
+# warp 1.20 it gives 0.91 % in the probe and 1.10 % in shelf check. It is not shipped because it fails under this
+# lock. At 1 / 1,024 worlds it is 5-6 %
+# slower than this preset. Its worst closure gap is 0.0016 mm against this preset's 0.051 mm (a43b52fbf, both in the
+# dump transient), but that compares its 8 contact sweeps with these 6 iterations: with 8 iterations this preset's worst
+# gap is 0.020 mm (12.6x the later pick's), and it is then 13 % slower than the later pick at 1 world.
 sim = { fps = 60, substeps = 32 }
 collision = { rigid_contact_max_per_world = 128, deterministic = "run_to_run" }
 model = { rigid_gap = 0.005 }

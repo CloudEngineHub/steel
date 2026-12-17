@@ -93,7 +93,7 @@
    "step": false,
    "category": "Performance",
    "doc": "<p>Rebuild and refactor the mass matrix every this many calls to <code>step</code>; must be in <code>[1, 2**31 - 1]</code>. <code>1</code> rebuilds it every step. Larger values reuse a stale factorization between rebuilds. A change of <code>dt</code> beyond a relative tolerance of <code>1e-6</code>, <code>reset</code> and <code>notify_model_changed</code> request a refresh of the affected articulations. The refresh cadence advances on the device, including during CUDA graph replay, independently of the number of steps captured per graph. The timestep associated with each factor is checked on the device, so replaying a graph after a step or graph with a different timestep refreshes the factor even between scheduled rebuilds.</p>",
-   "when": "Above 1 only for slowly moving articulations; the cadence is counted on the device, so any captured graph length works. It does not cure energy gain on fast, light chains: on the measured chains the stale matrix lost energy instead.",
+   "when": "Leave at 1. Values above 1 reuse the mass matrix and its factorization between rebuilds, so the solve sees stale inertia while the articulation changes shape; on light chains that change shape quickly, the stale matrix lost energy. The cadence is counted on the device, so any captured graph length works.",
    "available": {
     "Newton 1.9.0": true,
     "Newton main": true

@@ -56,7 +56,7 @@ status = "works"
 # substep costs ~0.5 ms more than MuJoCo's, so it stays 3.5% slower at the same substeps. Fold and stack succeed
 # (5/5 checks in 2 of 2 runs, MuJoCo 3 of 3); block penetration 0.03 / 0.016 mm peak / mean vs MuJoCo's 5.6 / 0.55,
 # cloth 69.4 / 0.43 mm as MuJoCo's. 18 substeps (63.6-65.9 ms) loses the fold or the stack in 3 of 6 runs and 16
-# loses the fold, as MuJoCo does at 16; update_mass_matrix_interval = 2 saves ~1 ms and 128 rows save nothing.
+# loses the fold, as MuJoCo does at 16; 128 rows save nothing.
 sim = { fps = 60, substeps = 20 }
 solver = { coupling_mode = "lagged", proxy_iterations = 1, collide_interval = 1 }
 # Joint limits on as MuJoCo enforces them.

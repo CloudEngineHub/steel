@@ -56,7 +56,7 @@ status = "untested"
 # (explicit drives), parallel_tree, 128 rows per articulation; kernel overrides: the six BALL loops solved by a
 # sparse direct factor with the contacts eliminated against it (8 sweeps, dense blocks up to 64 DOFs, row
 # regularization 1e-4, no refinement) and the articulated-body mass solve; 48 contacts and 1,024 triangle pairs per
-# world. update_mass_matrix_interval 1 (not tuned).
+# world. update_mass_matrix_interval 1.
 # Tier H at every ladder point 1-327,680 worlds: 1.481 / 4.013 / 25.13 ms per frame at 1 / 1,024 / 16,384 worlds,
 # peak 652.0k world-frames/s at 16,384 (flat to 327,680: 629k); GPU OOM at 393,216. Tightest metric: drop / push
 # pelvis position 2.65 mm of 3 mm (the 10 ms landing step).

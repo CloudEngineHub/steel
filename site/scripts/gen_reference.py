@@ -234,9 +234,10 @@ WHEN = {
     "sleep_quiet_time": "Raise if islands fall asleep before they settle.",
     "sleep_skip_constraints": "Set False when consumers read contact forces of sleeping bodies and the pipeline has no "
                               "contact matching; with matching, sleeping contacts report their last solved force.",
-    "update_mass_matrix_interval": "Above 1 only for slowly moving articulations; the cadence is counted on the "
-                                   "device, so any captured graph length works. It does not cure energy gain on fast, light chains: on the "
-                                   "measured chains the stale matrix lost energy instead.",
+    "update_mass_matrix_interval": "Leave at 1. Values above 1 reuse the mass matrix and its factorization between "
+                                   "rebuilds, so the solve sees stale inertia while the articulation changes shape; "
+                                   "on light chains that change shape quickly, the stale matrix lost energy. The "
+                                   "cadence is counted on the device, so any captured graph length works.",
     "parallel_tree": "Broad trees such as hands; time the full step before keeping it.",
     "reuse_kinematics": "Time it on your scene; call notify_state_changed after writing state outside step().",
     "use_parallel_streams": "Models with several articulation sizes, or many independent single-DOF joints on one "

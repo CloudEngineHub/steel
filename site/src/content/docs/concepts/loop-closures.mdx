@@ -107,7 +107,7 @@ Every mode needs CUDA and one loop-closed mechanism per world, identical in ever
 
 ## Large mechanisms
 
-With hundreds of DOFs and closures, the per-articulation passes dominate the step, not the closure solver. The articulated-body mass solve replaces the dense Cholesky factor with articulated-body recursions, linear in the DOF count (`mass_solve="articulated_body"`, another constructor argument). On the Hoberman flower at resolution 2 (360 DOFs, 181 closures), one world, the direct solver takes 199 ms per frame on the Cholesky mass solve and 2.37 ms on the articulated-body solve.
+With hundreds of DOFs and closures, the per-articulation passes dominate the step, not the closure solver. The articulated-body mass solve replaces the dense Cholesky factor with articulated-body recursions, linear in the DOF count (`mass_solve="articulated_body"`, another constructor argument). On our benchmarks, on the Hoberman flower at resolution 2 (360 DOFs, 181 closures) and one world, the direct solver took about 210 ms per frame with the Cholesky mass solve and 0.87 ms with the articulated-body solve. A 360-DOF mass matrix does not fit the tiled Cholesky kernel's shared memory, so the Cholesky path falls back to a serial factorization.
 
 `parallel_tree=True` walks a loop-closed articulation's spanning tree level by level, up to 32 threads per articulation, with the closures left as rows. Measure it: narrow trees can be slower. `shared_articulation_model` (on by default) reads the layout of identical articulations once for all worlds, with bitwise identical results. The row builders pack several small closures into one warp.
 

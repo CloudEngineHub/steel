@@ -8,8 +8,8 @@ title = "Mass-matrix update interval"
 about = """\
 A six-link chain of light capsules (armature 0.001 kg·m²) released at 1.2 rad swings freely \
 for 8 s. Building and factoring the joint-space mass matrix is a large part of each step. \
-update_mass_matrix_interval reuses the factorization for several steps, which saves work but \
-uses stale inertia while the chain changes shape. The chart tracks the chain's energy, armature \
+update_mass_matrix_interval reuses the factorization for several steps, so the solve uses \
+stale inertia while the chain changes shape. The chart tracks the chain's energy, armature \
 included, as a share of its starting swing energy. The last run keeps interval 1 at a quarter \
 of the step."""
 look = [
