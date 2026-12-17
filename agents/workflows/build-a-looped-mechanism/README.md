@@ -10,13 +10,14 @@ driven motion and output); the closure-gap and hinge-axis bounds the task needs.
 [Looped linkages](../../../site/src/content/docs/guides/looped-linkages.mdx) guide first: how closures are declared,
 the solver table, the performance options and the failure modes.
 
-**Tools.** `shelf` presets and `shelf trial --settings` take `SolverSteel` constructor arguments and, under
-`solver.kernel_overrides`, the keys of `kernel_overrides`, the private interface for testing and tuning that selects
-the direct closure solver. So all three solvers go through the shelf, and the shelf refuses override keys it does not
-know with a `PresetError`. Only keys outside its list (`closure_direct_pivot_floor`, `closure_direct_pivot_shift`)
-need your own script that builds the example's model, as
-[choose-closure-solve](../../steps/choose-closure-solve/README.md) shows; there Newton ignores unknown keys without an
-error.
+**Tools.** `shelf` presets and `shelf trial --settings` take `SolverSteel` constructor arguments as plain `solver`
+keys, the options of the direct closure solver and the articulated-body mass solve included, so all three solvers go
+through the shelf. The shelf checks each key against the `SolverSteel` signature and refuses one it does not know with
+a `PresetError`. A script that builds the example's model, as
+[choose-closure-solve](../../steps/choose-closure-solve/README.md) shows, is only for trying options outside a preset;
+it passes them to the constructor, which raises a `TypeError` on a misspelled name. The site's
+[Closure and mass-solve options](../../../site/src/content/docs/reference/closure-options.mdx) lists every option with
+the values the example presets use.
 
 ## Steps
 
@@ -64,8 +65,8 @@ error.
    - under `"propagation"`, closure rows are propagation rows, which Steel adds on top of `propagation_constraint_max`
      for the busiest world. They do not count against `articulation_constraint_max`, so size each family from its
      own high-water mark.
-6. [check-example](../../steps/check-example/README.md) with the final `[steel]` table, the direct solver's keys under
-   `solver.kernel_overrides`.
+6. [check-example](../../steps/check-example/README.md) with the final `[steel]` table, the direct solver's options as
+   plain `solver` keys.
 7. [benchmark-throughput](../../steps/benchmark-throughput/README.md): the chosen solver against the next-best one
    from choose-closure-solve (for example the direct solver against the iterative sweep), both passing step 3, at your
    target batch size; add `--solver mujoco` or `--solver kamino` for reference where the example has those presets.
@@ -79,9 +80,11 @@ error.
   size. With the direct solver the dense closure kernel is chosen by the number of worlds, so a run with another
   batch size can take another kernel: results can differ slightly between batch sizes due to floating-point rounding.
 - The settings reached the solver: `trial.json` `facts.settings` (as passed) and `facts.solver_kwargs` (as
-  resolved). The shelf refuses unknown `kernel_overrides` keys with a `PresetError`. In a script, print the solver's
-  resolved options; there Newton ignores unknown override keys, which leaves those settings at their defaults, and
-  `solver._closure_ds_active` shows only whether the direct solver was selected.
+  resolved). The shelf refuses unknown `solver` and `kernel_overrides` keys with a `PresetError`. In a script with constructor
+  arguments, read each option back from the solver (`solver.closure_direct_eps`), and construct the solver outside
+  any `kernel_overrides` context, whose keys would replace the arguments. In a script through `kernel_overrides`,
+  Newton ignores unknown keys, which leaves those settings at their defaults, and `solver._closure_ds_active` shows
+  only whether the direct solver was selected.
 - A floating mechanism compared with a reference or another solver runs with zero free-root angular damping, and
   the report says so.
 - Physics the task relies on stays on: joint limits, friction that holds a grasp, collision between the
@@ -89,9 +92,9 @@ error.
 
 ## Deliverables
 
-The `[steel]` table in `presets.toml`, the direct solver's keys under `solver.kernel_overrides`, with a comment per
-setting saying why (the solver and the facts that chose it); a script and its `kernel_overrides` dict only for keys the
-shelf does not accept; the closure-health rows of steps 3-4
+The `[steel]` table in `presets.toml`, the direct solver's options as plain `solver` keys, with a comment per
+setting saying why (the solver and the facts that chose it); a script and its constructor arguments only for options
+tried outside a preset; the closure-health rows of steps 3-4
 (candidate and reference); the throughput comparison of step 7; the gallery for the scene; and a short report:
 solver, settings, health numbers and result (pass, fail or incomplete, naming any required measurement that could
 not be made), cost, and what was rejected and why.

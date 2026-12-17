@@ -1,0 +1,73 @@
+---
+// SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
+// SPDX-License-Identifier: Apache-2.0
+/** Figure: which closure and mass-solve options act with which. Matches the companion checks of SolverSteel.__init__. */
+import Figure from '../Figure.astro';
+
+interface Props {
+	n?: number;
+}
+const { n } = Astro.props;
+---
+
+<Figure n={n} title="Which options act with which.">
+<svg class="wide" style="min-width:560px" viewBox="0 0 700 550" role="img" aria-label="Option dependencies. parallel_tree_ab_factor_max_articulations needs mass_solve articulated_body and parallel_tree True. Every other closure option needs closure_direct_factor sparse: the accuracy options closure_direct_eps, closure_direct_pivot_floor and closure_direct_pivot_shift; closure_direct_bias, whose implicit value takes closure_direct_timeconst and closure_direct_dampratio; closure_direct_mimic; the kernel options closure_direct_dense_max_dofs, closure_dd_lanes, closure_dd_threads, closure_ds_threads and closure_ds_bc; and closure_direct_contacts, whose elim or sweep modes take closure_direct_contact_sweeps, closure_direct_contact_refinements and closure_ds_contact_warps, elim alone closure_ds_contact_rows_per_warp and closure_compact_worlds_per_warp, and sweep alone closure_sweep_row_offset.">
+	<defs><marker id="cmf-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fm"/></marker></defs>
+
+	<rect x="20" y="14" width="220" height="62" rx="5" class="boxa"/>
+	<text x="130" y="38" text-anchor="middle" class="tm">mass_solve=</text>
+	<text x="130" y="54" text-anchor="middle" class="tm">"articulated_body"</text>
+	<text x="130" y="69" text-anchor="middle" class="tm">and parallel_tree=True</text>
+	<line x1="240" y1="45" x2="266" y2="45" class="ln" marker-end="url(#cmf-arr)"/>
+	<rect x="268" y="24" width="412" height="42" rx="5" class="box"/>
+	<text x="280" y="41" class="cap">ARTICULATED-BODY FACTOR</text>
+	<text x="280" y="58" class="tm">parallel_tree_ab_factor_max_articulations</text>
+
+	<rect x="20" y="96" width="220" height="438" rx="5" class="boxa"/>
+	<text x="130" y="122" text-anchor="middle" class="tm">closure_direct_factor=</text>
+	<text x="130" y="138" text-anchor="middle" class="tm">"sparse"</text>
+	<text x="130" y="164" text-anchor="middle" class="ts">the direct solver;</text>
+	<text x="130" y="180" text-anchor="middle" class="ts">every option to the right</text>
+	<text x="130" y="196" text-anchor="middle" class="ts">requires it</text>
+	<line x1="240" y1="130" x2="254" y2="130" class="ln"/>
+	<line x1="254" y1="130" x2="254" y2="452" class="ln"/>
+
+	<line x1="254" y1="122" x2="266" y2="122" class="ln" marker-end="url(#cmf-arr)"/>
+	<rect x="268" y="96" width="412" height="56" rx="5" class="box"/>
+	<text x="280" y="113" class="cap">ACCURACY</text>
+	<text x="280" y="129" class="tm">closure_direct_eps</text>
+	<text x="280" y="144" class="tm">closure_direct_pivot_floor, closure_direct_pivot_shift</text>
+
+	<line x1="254" y1="188" x2="266" y2="188" class="ln" marker-end="url(#cmf-arr)"/>
+	<rect x="268" y="162" width="412" height="72" rx="5" class="box"/>
+	<text x="280" y="179" class="cap">GAP CORRECTION</text>
+	<text x="280" y="195" class="tm">closure_direct_bias</text>
+	<text x="292" y="211" class="ts">with "implicit" only:</text>
+	<text x="292" y="226" class="tm">closure_direct_timeconst, closure_direct_dampratio</text>
+
+	<line x1="254" y1="260" x2="266" y2="260" class="ln" marker-end="url(#cmf-arr)"/>
+	<rect x="268" y="244" width="412" height="38" rx="5" class="box"/>
+	<text x="280" y="261" class="cap">MIMIC ROWS</text>
+	<text x="280" y="275" class="tm">closure_direct_mimic</text>
+
+	<line x1="254" y1="318" x2="266" y2="318" class="ln" marker-end="url(#cmf-arr)"/>
+	<rect x="268" y="292" width="412" height="72" rx="5" class="box"/>
+	<text x="280" y="309" class="cap">FACTOR KERNEL (SPEED ONLY)</text>
+	<text x="280" y="325" class="tm">closure_direct_dense_max_dofs</text>
+	<text x="292" y="341" class="ts">dense kernel:</text><text x="380" y="341" class="tm">closure_dd_lanes, closure_dd_threads</text>
+	<text x="292" y="356" class="ts">block kernel:</text><text x="380" y="356" class="tm">closure_ds_threads, closure_ds_bc</text>
+
+	<line x1="254" y1="452" x2="266" y2="452" class="ln" marker-end="url(#cmf-arr)"/>
+	<rect x="268" y="374" width="412" height="160" rx="5" class="box"/>
+	<text x="280" y="391" class="cap">CONTACTS, JOINT LIMITS, SWEPT MIMIC ROWS</text>
+	<text x="280" y="407" class="tm">closure_direct_contacts</text>
+	<text x="292" y="425" class="ts">with "elim" or "sweep":</text>
+	<text x="292" y="440" class="tm">closure_direct_contact_sweeps, closure_ds_contact_warps</text>
+	<text x="292" y="455" class="tm">closure_direct_contact_refinements</text>
+	<text x="292" y="473" class="ts">with "elim" only:</text>
+	<text x="292" y="488" class="tm">closure_ds_contact_rows_per_warp,</text>
+	<text x="292" y="503" class="tm">closure_compact_worlds_per_warp</text>
+	<text x="292" y="523" class="ts">with "sweep" only:</text><text x="406" y="523" class="tm">closure_sweep_row_offset</text>
+</svg>
+<Fragment slot="caption">Each arrow means "requires": setting an option without the choice on its left raises a <code>ValueError</code> at construction. Everything right of <code>closure_direct_factor</code> applies to the direct solver only, and the kernel options change speed, not the physics.</Fragment>
+</Figure>

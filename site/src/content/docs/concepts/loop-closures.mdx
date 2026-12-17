@@ -79,14 +79,13 @@ Solving the closures together avoids the slow convergence of a row-by-row sweep 
 The Strandbeest linkage has 55 degrees of freedom and 24 revolute closures, producing 120 constraint rows. The equivalent constraint-space system is a dense 120 × 120 matrix. Steel's iterative sweep applies this system implicitly. The direct solver instead factors a 55 × 55 matrix in generalized velocity coordinates. For this mechanism, its triangular factor contains 460 nonzero entries out of 1,540 possible entries. Pattern from Steel's direct solver (skild-ai/newton `main`, December 2026).
 </Viz>
 
-The direct solver is not a `SolverSteel` argument. It is selected through `kernel_overrides`, a private interface for testing and tuning that the solver reads once, at construction. A `[steel]` preset sets the same keys under `solver.kernel_overrides`; a script constructs the solver inside the context:
+The direct solver is selected at construction, with the `SolverSteel` argument `closure_direct_factor`:
 
 ```python
-from newton._src.solvers.steel._testing import kernel_overrides
-
-with kernel_overrides({"closure_direct_factor": "sparse", "closure_direct_eps": 1e-3}):
-    solver = newton.solvers.SolverSteel(model, iterations=1)
+solver = newton.solvers.SolverSteel(model, iterations=1, closure_direct_factor="sparse", closure_direct_eps=1e-3)
 ```
+
+A `[steel]` preset sets the same names as plain `solver` keys. [Looped linkages](/guides/looped-linkages/#constructor-arguments) lists the arguments most mechanisms need.
 
 $\varepsilon$ is `closure_direct_eps`, default $10^{-3}$. The closure then behaves like a stiff spring whose compliance scales with $\varepsilon$. Each solve also carries float32 noise of about $u/\varepsilon$, where $u$ is the float32 unit roundoff. Below $10^{-4}$, floating-point rounding can outweigh the benefit of tighter constraints.
 
@@ -104,11 +103,11 @@ Without refinement, a contact response from the factor lets each closure give li
 
 Small factors run a different kernel: a few threads per world each hold the factor's nonzero entries in registers. It is chosen per mechanism from the factor's size and the number of worlds: up to 300 entries in any batch, 600 from 4,096 worlds and 1,024 from 16,384, at most 64 DOFs. It is compiled on the first step. Its results match the block kernel to float32 rounding, not bitwise, so results can differ slightly between batch sizes due to floating-point rounding; `closure_direct_dense_max_dofs` pins the choice. The `elim` sweeps pack several worlds into a warp once one warp per world no longer fits on the device (`closure_compact_worlds_per_warp`, default `"auto"`).
 
-Every mode needs CUDA and one loop-closed mechanism per world, identical in every world and checked on every world at construction. Each unsupported combination raises a `NotImplementedError` that names the conflict. In a `[steel]` preset the keys go under `solver.kernel_overrides`, and the shelf refuses keys it does not know; a script that calls `kernel_overrides` directly gets no check, and Newton ignores unknown keys, which can leave settings at their default values. [Looped linkages](/guides/looped-linkages/#kernel-overrides) lists the keys and the settings that matter.
+Every mode needs CUDA and one loop-closed mechanism per world, identical in every world and checked on every world at construction. Each unsupported combination raises a `NotImplementedError` that names the conflict. [Closure and mass-solve options](/reference/closure-options/) lists every option of the direct solver, with the values our benchmark presets use; [Looped linkages](/guides/looped-linkages/#constructor-arguments) covers how to pass them at each Newton revision.
 
 ## Large mechanisms
 
-With hundreds of DOFs and closures, the per-articulation passes dominate the step, not the closure solver. The articulated-body mass solve replaces the dense Cholesky factor with articulated-body recursions, linear in the DOF count (`mass_solve="articulated_body"`, another `kernel_overrides` key). On the Hoberman flower at resolution 2 (360 DOFs, 181 closures), one world, the direct solver takes 199 ms per frame on the Cholesky mass solve and 2.37 ms on the articulated-body solve.
+With hundreds of DOFs and closures, the per-articulation passes dominate the step, not the closure solver. The articulated-body mass solve replaces the dense Cholesky factor with articulated-body recursions, linear in the DOF count (`mass_solve="articulated_body"`, another constructor argument). On the Hoberman flower at resolution 2 (360 DOFs, 181 closures), one world, the direct solver takes 199 ms per frame on the Cholesky mass solve and 2.37 ms on the articulated-body solve.
 
 `parallel_tree=True` walks a loop-closed articulation's spanning tree level by level, up to 32 threads per articulation, with the closures left as rows. Measure it: narrow trees can be slower. `shared_articulation_model` (on by default) reads the layout of identical articulations once for all worlds, with bitwise identical results. The row builders pack several small closures into one warp.
 

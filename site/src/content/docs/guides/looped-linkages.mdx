@@ -22,7 +22,7 @@ For the underlying formulation, see [Loop closures](/concepts/loop-closures/).
 |---|---|---|
 | Iterative sweep (default) | No setting; accuracy follows `iterations` and substeps | Any mechanism, on CPU or GPU, including linkages that pass through flat or folded poses. The [Four-bar](/examples/loop_fourbar/) and [Parallel gripper](/examples/loop_parallel_gripper/) presets use it. |
 | Bilateral pre-elimination | `enable_bilateral_preelimination=True` | Small loops that the direct solver does not support, when the iterative sweep needs many iterations. Requires at most eight bilateral rows per articulation, closure parents inside the articulation, the immediate contact response and `velocity_iterations=0`. |
-| Direct solver (experimental) | `closure_direct_factor="sparse"` through `kernel_overrides`: under `solver.kernel_overrides` in a `[steel]` preset, or in a script | CUDA, with one identical looped mechanism per world: small loops in one pass, and medium to large mechanisms with many coupled loops. Contacts and other constraints through `closure_direct_contacts`. Most looped examples' presets use it. |
+| Direct solver (experimental) | `closure_direct_factor="sparse"`, a [constructor argument](#constructor-arguments); in a `[steel]` preset, under `solver.kernel_overrides` | CUDA, with one identical looped mechanism per world: small loops in one pass, and medium to large mechanisms with many coupled loops. Contacts and other constraints through `closure_direct_contacts`. Most looped examples' presets use it. |
 
 [Choosing a closure solver](#choosing-a-closure-solver) gives starting settings for each kind of mechanism.
 
@@ -89,34 +89,26 @@ The three solvers work as follows:
 
 <LoopChooseFigure n={21} />
 
-### Kernel overrides
+### Constructor arguments
 
-The direct solver and its settings are not `SolverSteel` arguments. They are keys of `kernel_overrides`, a private interface for testing and tuning in `newton._src.solvers.steel._testing`, which the solver reads once, at construction. In a `[steel]` preset, and in the settings `shelf trial --settings` takes, set them under `solver.kernel_overrides`. `--settings` replaces the example's whole `[steel]` table, so start from the example's table rather than from the two lines below:
-
-```toml
-[steel]
-sim = { fps = 60, substeps = 4 }
-solver = { iterations = 1, baumgarte = 1.0, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "sweep", closure_direct_eps = 1e-3 } }
-```
-
-In your own script, construct the solver inside the `with` block:
+The direct solver, its handling of contacts and the articulated-body mass solve are selected by keyword arguments of `SolverSteel`. The solver reads them once, at construction:
 
 ```python
 import newton
-from newton._src.solvers.steel._testing import kernel_overrides
 
-with kernel_overrides({
-    "closure_direct_factor": "sparse",      # the direct closure solver
-    "closure_direct_contacts": "sweep",     # contacts and other rows: "off", "elim" or "sweep"
-    "closure_direct_eps": 1e-3,             # closure compliance
-}):
-    solver = newton.solvers.SolverSteel(model, iterations=1)
-assert solver._closure_ds_active, "the direct solver was not selected: check the override keys"
+solver = newton.solvers.SolverSteel(
+    model,
+    iterations=1,
+    closure_direct_factor="sparse",   # the direct closure solver
+    closure_direct_contacts="sweep",  # contacts and other rows: "off", "elim" or "sweep"
+    closure_direct_eps=1e-3,          # closure compliance
+)
+assert solver.closure_direct_factor == "sparse"
 ```
 
-The override interface is private and may change between Newton revisions. The shelf refuses keys it does not know, so a typo fails at construction with a `PresetError`. A script that calls `kernel_overrides` directly gets no such check: Newton ignores unknown keys, which can leave a setting at its default. At the pinned Newton revision, `solver._closure_ds_active` indicates whether the direct closure solver was selected. This private attribute does not verify individual tuning settings.
+Each argument reads back as a read-only attribute of the same name. The solver and accuracy options read back the value in use; the kernel launch options read back the argument as given, so an automatic `None` stays `None`. The launch options may change or be removed once a later Newton chooses them itself; see [Closure and mass-solve options](/reference/closure-options/#factor-kernels-and-launch-shape). A misspelled name raises a `TypeError`. An invalid value raises a `ValueError` that gives the valid range, and so does an option set without the option it acts with, such as `closure_direct_contacts` without `closure_direct_factor="sparse"`. The defaults keep the solver's own choices.
 
-| Key | Default | What it does |
+| Argument | Default | What it does |
 |---|---|---|
 | `closure_direct_factor` | `None` | `"sparse"` turns the direct solver on |
 | `closure_direct_eps` | `1e-3` | row regularization; the closure's compliance scales with it. Positive and finite |
@@ -126,10 +118,21 @@ The override interface is private and may change between Newton revisions. The s
 | `closure_direct_mimic` | `"sweep"` | mimic rows swept with the contacts, or `"factor"`: factored as one-row closures |
 | `closure_direct_pivot_floor`, `closure_direct_pivot_shift` | `1e-4·min(1, eps/1e-3)`, `1e-3` | when a world is refactored with a diagonal shift, and by how much |
 | `closure_direct_dense_max_dofs` | automatic | pins the choice between the dense per-world kernel and the block kernel (0: block everywhere) |
-| `closure_compact_worlds_per_warp` | `"auto"` | worlds per warp in the `"elim"` sweeps: 1, 2, 4, 8, 16 or 32 |
 | `mass_solve` | `"cholesky"` | `"articulated_body"`: the O(n) articulated-body mass solve, for large mechanisms |
 
-The shelf accepts every key in this table except `closure_direct_pivot_floor` and `closure_direct_pivot_shift`, which work only in a script. It also accepts the kernel launch-shape keys `closure_dd_lanes`, `closure_dd_threads` and `closure_ds_threads`, which some presets set.
+These are the arguments most mechanisms need. [Closure and mass-solve options](/reference/closure-options/) covers all twenty-two, with the symptom that calls for each and the values our benchmark presets use.
+
+**Newton versions.** The constructor arguments need a Newton build that has them; [Versions and features](/start/versions/) lists where they are. The private testing interface `kernel_overrides`, in `newton._src.solvers.steel._testing`, takes the same names and values, and a key it gives replaces the argument of the same name; through it, Newton ignores keys it does not know.
+
+**Shelf presets.** A `[steel]` preset, and the settings `shelf trial --settings` takes, can set any of the twenty-two options as a plain `solver` key. `--settings` replaces the example's whole `[steel]` table, so start from the example's table rather than from the two lines below:
+
+```toml
+[steel]
+sim = { fps = 60, substeps = 4 }
+solver = { iterations = 1, baumgarte = 1.0, closure_direct_factor = "sparse", closure_direct_contacts = "sweep", closure_direct_eps = 1e-3 }
+```
+
+The shelf checks each `solver` key against the `SolverSteel` signature, so a typo fails at construction with a `PresetError`. The example presets set them under `solver.kernel_overrides`, which still works but takes only twelve of the options and refuses any other key ([In shelf presets](/reference/closure-options/#in-shelf-presets)).
 
 The public options that matter most for loops are `closure_row_basis`, `parallel_tree`, `velocity_terms_theta`, `enable_bilateral_preelimination`, `baumgarte`, `iterations` and `nesterov_momentum`; they are in the [options reference](/reference/options/).
 
@@ -223,7 +226,7 @@ Select a group to see which part of the step it shrinks and which options belong
 
 **Closure row basis: `closure_row_basis="world"`** (`SolverSteel` argument). The eigenbasis costs a small decomposition per row group and step. On a mechanism whose loops stay in world-axis planes, or whose closure gap you have measured at every pose the task reaches, `"world"` was a few percent faster at the same accuracy. On loops that tilt or float, measure the gap at every pose before using it.
 
-**Contact response refinement: `closure_direct_contact_refinements=0`** (`kernel_overrides` key, direct solver only). In benchmarks of looped mechanisms with contacts, enabling one contact-response refinement increased frame time by 1% to 67% compared with disabling refinement. The largest overhead occurred in mechanisms with many contacts and closures. Most tested configurations still met their accuracy targets without refinement.
+**Contact response refinement: `closure_direct_contact_refinements=0`** (`SolverSteel` argument, direct solver only). In benchmarks of looped mechanisms with contacts, enabling one contact-response refinement increased frame time by 1% to 67% compared with disabling refinement. The largest overhead occurred in mechanisms with many contacts and closures. Most tested configurations still met their accuracy targets without refinement.
 
 To evaluate this trade-off for your mechanism, set `closure_direct_contact_refinements=0` and measure the closure gap under representative contact loads.
 
@@ -327,9 +330,11 @@ Compare each world with its own value at the start. Steel's explicit velocity-pr
 | The mechanism experiences unexpected contact forces from the first frame | Shapes of the mechanism overlap at rest | Collision-filter the pairs. |
 | Slow with one world | One world leaves the GPU mostly idle; the serial tree walks and the mass solve dominate | `parallel_tree=True` on branched or large mechanisms; from about 100 DOFs, benchmark `mass_solve="articulated_body"` against the Cholesky solve; fewer substeps through `velocity_terms_theta` or `drive_stiffness_theta` where they apply. Batch independent cases as worlds. |
 | Slow in large batches | Constraint rows that rarely act, or capacity sized for an estimate | [Improving performance](#improving-performance). |
-| A `kernel_overrides` setting has no effect in a script | Newton ignores an unknown (for example misspelled) key, and the setting keeps its default; or the solver was built outside the `with` block | Check each key against the [table](#kernel-overrides) and construct the solver inside the block. `solver._closure_ds_active` shows only whether the direct solver was selected. |
-| `PresetError: ... unknown kernel_overrides [...]` from the shelf | A misspelled key, or one the shelf does not accept (`closure_direct_pivot_floor`, `closure_direct_pivot_shift`) | Correct the spelling against the [table](#kernel-overrides); set the two pivot keys in a script. |
-| `ValueError: closure_direct_contacts requires closure_direct_factor='sparse'` at construction | `closure_direct_contacts` is `"elim"` or `"sweep"`, but `closure_direct_factor` is missing or misspelled | Set `closure_direct_factor="sparse"` under that exact key. |
+| `TypeError: ... unexpected keyword argument 'closure_direct_factor'` | A misspelled name, or a Newton build older than the constructor arguments | Check the spelling against [Closure and mass-solve options](/reference/closure-options/), and that the Newton build has the arguments ([Versions and features](/start/versions/)). |
+| A `kernel_overrides` setting has no effect in a script | Newton ignores an unknown (for example misspelled) key, and the setting keeps its default; or the solver was built outside the `with` block | Check each key against [Closure and mass-solve options](/reference/closure-options/) and construct the solver inside the block. `solver._closure_ds_active` shows only whether the direct solver was selected. |
+| A constructor argument has no effect | A `kernel_overrides` context that gives the same key is active, and its value replaces the argument | Construct the solver outside that context. |
+| `PresetError: ... unknown kernel_overrides [...]` from the shelf | A misspelled key, or one that `solver.kernel_overrides` does not take, such as `closure_direct_pivot_floor` or `closure_direct_pivot_shift` | Correct the spelling against [Closure and mass-solve options](/reference/closure-options/#in-shelf-presets); set the other options as plain `solver` keys. |
+| `ValueError: closure_direct_contacts requires closure_direct_factor='sparse'` at construction | `closure_direct_contacts` is `"elim"` or `"sweep"`, but `closure_direct_factor` is missing or misspelled | Set `closure_direct_factor="sparse"` under that exact name. Other options that act with another one raise the same kind of error. |
 | `NotImplementedError: closure_direct_factor='sparse' builds joint-limit rows only with closure_direct_contacts='elim'` during stepping | Enforced joint limits on the direct solver without a contact mode | `closure_direct_contacts="elim"` or `"sweep"`. |
 | `NotImplementedError` naming `closure_direct_factor` or `closure_direct_contacts` | A feature the chosen mode does not build | Another contact mode or the iterative sweep; see [Direct solver requirements and limitations](#direct-solver-requirements-and-limitations). |
 | `NotImplementedError: ... loop-closing joint ... is a PRISMATIC joint` | Only BALL, REVOLUTE and FIXED close loops | Re-cut the loop at a revolute or spherical joint, or close a slider with a link-break weld. |

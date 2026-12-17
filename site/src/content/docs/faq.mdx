@@ -83,7 +83,9 @@ Leave the joint that closes each loop out of `add_articulation`. In USD, set `ph
 
 ### Why does a `kernel_overrides` setting change nothing?
 
-`kernel_overrides` (in `newton._src.solvers.steel._testing`) is a private interface for testing and tuning, not a `SolverSteel` argument. The solver reads it once, at construction, so in a script the solver must be built inside the `with` block. There, Newton ignores keys it does not know without an error, so a misspelled key silently keeps the default. A `[steel]` preset or `shelf trial --settings` sets the keys under `solver.kernel_overrides` instead, and the shelf refuses unknown keys with a `PresetError`. Check the spelling against the keys listed on [Looped linkages](/guides/looped-linkages/#kernel-overrides). No public attribute reports which closure solver is active; the private `solver._closure_ds_active` is `True` when the direct solver is, and a run confirms it through the closure gap or the step time.
+`kernel_overrides` (in `newton._src.solvers.steel._testing`) is a private interface for testing. The solver reads it once, at construction, so in a script the solver must be built inside the `with` block. There, Newton ignores keys it does not know without an error, so a misspelled key silently keeps the default. Check the spelling against [Closure and mass-solve options](/reference/closure-options/).
+
+The same options are `SolverSteel` arguments ([Versions and features](/start/versions/)): pass them to the constructor, where a misspelled name raises a `TypeError` and each option reads back as a read-only attribute, so `solver.closure_direct_factor == "sparse"` confirms the direct solver. A key that a `kernel_overrides` context gives replaces the argument of the same name. In a `[steel]` preset or `shelf trial --settings`, set them as plain `solver` keys; the shelf checks each against the `SolverSteel` signature and refuses an unknown one with a `PresetError`.
 
 ### How do I port a PhysX scene?
 

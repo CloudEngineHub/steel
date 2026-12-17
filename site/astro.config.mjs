@@ -111,8 +111,9 @@ export default defineConfig({
 			plugins: [
 				starlightLinksValidator({
 					errorOnRelativeLinks: false,
-					// Tutorial, example and workflow pages and the notices file are generated outside the docs collection; scripts/check-links.mjs checks them.
-					exclude: [`${base}tutorials/`, `${base}tutorials/**`, `${base}examples/`, `${base}examples/**`, `${base}workflows/*/`, `${base}workflows/*/**`, `${base}inside-steel/`, `${base}third-party-notices.txt`],
+					// Tutorial, example and workflow pages and the notices file are generated outside the docs collection, and the
+					// options reference's #opt-<name> anchors come from a component; scripts/check-links.mjs checks them.
+					exclude: [`${base}tutorials/`, `${base}tutorials/**`, `${base}examples/`, `${base}examples/**`, `${base}workflows/*/`, `${base}workflows/*/**`, `${base}inside-steel/`, `${base}third-party-notices.txt`, `${base}reference/options/#opt-*`],
 				}),
 			],
 		}),

@@ -1,0 +1,90 @@
+---
+// SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Figure: closure_direct_eps in the example presets (the [steel] tables of examples/shelf that select the direct
+ * solver) and the Hoberman flower's trajectory error against eps (one-round screen of its Steel preset, skild-ai/newton
+ * a43b52fbf, RTX PRO 6000 Blackwell; 0.5 mm is the flower's accuracy bound).
+ */
+import Figure from '../Figure.astro';
+
+interface Props {
+	n?: number;
+}
+const { n } = Astro.props;
+
+// Example presets per closure_direct_eps value: [eps, explicitly set, not set (default)].
+const presets: [number, number, number][] = [
+	[1e-5, 3, 0],
+	[3e-5, 1, 0],
+	[1e-4, 7, 0],
+	[1e-3, 4, 6],
+	[3e-3, 1, 0],
+];
+const xa = (e: number) => 70 + (Math.log10(e) + 5) * 80;
+const dots = presets.flatMap(([e, set, unset]) =>
+	Array.from({ length: set + unset }, (_, i) => ({ x: xa(e), y: 206 - i * 12, hollow: i >= set })),
+);
+// Hoberman flower: [eps, worst trajectory error over the breath, mm].
+const flower: [number, number][] = [
+	[1e-5, 0.36],
+	[5e-5, 0.29],
+	[1e-4, 0.258],
+	[2e-4, 0.38],
+	[1e-3, 1.65],
+];
+const xb = (e: number) => 420 + (Math.log10(e) + 5) * 120;
+const yb = (v: number) => 206 - v * 80;
+const path = flower.map(([e, v], i) => `${i ? 'L' : 'M'}${xb(e).toFixed(1)},${yb(v).toFixed(1)}`).join(' ');
+---
+
+<Figure n={n} title="Where the example presets set closure_direct_eps, and why smaller is not always better.">
+<svg class="wide" style="min-width:560px" viewBox="0 0 700 250" role="img" aria-label="Left: closure_direct_eps in the 22 example presets that use the direct solver: 3 at 1e-5 (the Strandbeest presets), 1 at 3e-5 (the Robotiq gripper), 7 at 1e-4, 10 at the default 1e-3 (6 of them by leaving it unset) and 1 at 3e-3 (the delta robot). Right: the Hoberman flower's trajectory error is 0.36 mm at 1e-5, 0.29 mm at 5e-5, 0.26 mm at 1e-4, 0.38 mm at 2e-4 and 1.65 mm at 1e-3, against a 0.5 mm bound.">
+	<text x="30" y="18" class="cap">EXAMPLE PRESETS</text>
+	<line x1="40" y1="216" x2="330" y2="216" class="ln"/>
+	{[1e-5, 1e-4, 1e-3, 1e-2].map((e) => (
+		<>
+			<line x1={xa(e)} y1="216" x2={xa(e)} y2="221" class="ln"/>
+			<text x={xa(e)} y="236" text-anchor="middle" class="tm">{`1e${Math.round(Math.log10(e))}`}</text>
+		</>
+	))}
+	<line x1={xa(1e-3)} y1="74" x2={xa(1e-3)} y2="216" class="ln" style="stroke-dasharray:3 3"/>
+	{dots.map((d) => <circle cx={d.x} cy={d.y} r="4.5" style={d.hollow ? 'fill:var(--bg);stroke:var(--hot);stroke-width:1.4' : 'fill:var(--hot)'}/>)}
+	<text x={xa(1e-5)} y="172" text-anchor="middle" class="ts">Strandbeest</text>
+	<text x={xa(3e-5)} y="194" text-anchor="middle" class="ts">gripper</text>
+	<text x={xa(1e-4)} y="104" text-anchor="middle" class="ts">legs, flower,</text>
+	<text x={xa(1e-4)} y="120" text-anchor="middle" class="ts">scissor lift</text>
+	<text x={xa(1e-3)} y="48" text-anchor="middle" class="ts">default</text>
+	<text x={xa(1e-3)} y="64" text-anchor="middle" class="ts">(hollow: not set)</text>
+	<text x={xa(3e-3) - 4} y="176" class="ts">delta</text>
+	<text x={xa(3e-3) - 4} y="192" class="ts">robot</text>
+
+	<text x="380" y="18" class="cap">HOBERMAN FLOWER, ONE SUBSTEP</text>
+	<line x1="400" y1="216" x2="680" y2="216" class="ln"/>
+	<line x1="400" y1="40" x2="400" y2="216" class="ln"/>
+	{[0, 0.5, 1, 1.5].map((v) => (
+		<>
+			<line x1="395" y1={yb(v)} x2="400" y2={yb(v)} class="ln"/>
+			<text x="391" y={yb(v) + 4} text-anchor="end" class="tm">{v}</text>
+		</>
+	))}
+	<text x="408" y="44" class="ts">trajectory error [mm]</text>
+	{[1e-5, 1e-4, 1e-3].map((e) => (
+		<>
+			<line x1={xb(e)} y1="216" x2={xb(e)} y2="221" class="ln"/>
+			<text x={xb(e)} y="236" text-anchor="middle" class="tm">{`1e${Math.round(Math.log10(e))}`}</text>
+		</>
+	))}
+	<line x1="400" y1={yb(0.5)} x2="680" y2={yb(0.5)} class="ln" style="stroke-dasharray:4 3"/>
+	<text x="676" y={yb(0.5) - 6} text-anchor="end" class="ts">bound 0.5 mm</text>
+	<path d={path} class="ln" style="stroke:var(--hot)"/>
+	{flower.map(([e, v]) => (
+		<>
+			<circle cx={xb(e)} cy={yb(v)} r="4" style="fill:var(--hot)"/>
+			<text x={xb(e)} y={yb(v) + 18} text-anchor="middle" class="tm">{v < 1 ? v.toFixed(2) : v}</text>
+		</>
+	))}
+	<text x={xb(1e-3) - 10} y={yb(1.65) + 4} text-anchor="end" class="ts">default fails</text>
+</svg>
+<Fragment slot="caption">Left: one dot per example preset that uses the direct solver. Most keep the default or tighten it tenfold; only the Strandbeest presets and the gripper go below 1e-4, and the delta robot loosens it to save a substep. Right: the flower's trajectory error is smallest near 1e-4 and rises on both sides, so screen a range rather than assume that smaller is better.</Fragment>
+</Figure>

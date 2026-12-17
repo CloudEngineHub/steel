@@ -11,7 +11,7 @@ import InfoCard from '~/components/InfoCard.astro';
 
 Get a scene right first, then make it fast without breaking it. Most wrong settings look fine for the first second.
 
-For mechanisms with loop closures, choose a closure solver first: [Looped linkages](/guides/looped-linkages/). To tune one of the examples step by step, or have a coding agent do it, follow the [tune-a-scene](/workflows/tune-a-scene/) workflow: `shelf trial` and `shelf autotune` apply the rules on this page in order and check the result.
+For mechanisms with loop closures, choose a closure solver first: [Looped linkages](/guides/looped-linkages/). The options of the direct closure solver and the articulated-body mass solve, with the symptom that calls for each and the values our benchmark presets use, are on [Closure and mass-solve options](/reference/closure-options/). To tune one of the examples step by step, or have a coding agent do it, follow the [tune-a-scene](/workflows/tune-a-scene/) workflow: `shelf trial` and `shelf autotune` apply the rules on this page in order and check the result.
 
 ## Start here
 
@@ -96,7 +96,7 @@ Measured cases on an RTX PRO 6000:
 
 - **Closed-loop linkages at a high sweep count.** The Hoberman sphere at 64 sweeps took 147 ms per frame with momentum and 88 ms without, for the same mechanism; a gothic arch settle check failed in 2 of 6 runs with momentum and in none of 4 without. Trebuchet was about 6% slower per frame.
 - **A limit row that appears late.** With `joint_limit_activation_gap=0`, a chain that slams into its limits overshot 14.4° with momentum against 5.2° with plain sweeps. The default speed-aware gap avoids that spike: 2.1° with momentum and 3.33° with plain sweeps. [Tutorial](/tutorials/limit-activation-gap/)
-- **Warm start at a tight budget.** With momentum on, 12 cold iterations held the eight-box stack to 0.67 mm without chatter, while 4 warm iterations chattered; compare both before turning warm start on. [Tutorial](/tutorials/contact-warmstart/)
+- **Warm start at a tight budget.** With momentum on, 12 cold iterations held the eight-box stack to 0.68 mm without chatter, while 4 warm iterations chattered; compare both before turning warm start on. [Tutorial](/tutorials/contact-warmstart/)
 
 Elsewhere momentum helped or did nothing: stacks, mass ratios and four-bar loops converge further at the same sweep count (a four-bar at 12 iterations held its gap to 1.8 mm, against 5.5 mm without). Re-tune sweep counts at the new default rather than turning momentum off to recover old timings.
 
@@ -107,7 +107,7 @@ Elsewhere momentum helped or did nothing: stacks, mass ratios and four-bar loops
 - **A fixed limit gap** (`joint_limit_activation_gap=0.1`) builds limit rows only near limits. Keep it above $2\max|\dot q|\,h$.
 - **Contact buffer near the peak**: size `rigid_contact_max` just above the measured peak contact count; contact bookkeeping runs over the whole buffer.
 - **`contact_gap_gate=0`** where speculative rows never engage.
-- **Looped mechanisms**: a finite `joint_limit_activation_gap` (the default keeps every limit row of a closure or mimic subtree each step), `contact_friction_gap_max=-inf` where every contact is frictionless, an `articulation_constraint_max` sized to the measured peak, and the `CollisionPipeline` built before the solver so contact arrays follow its capacity. [Improving performance](/guides/looped-linkages/#improving-performance) gives the reason for each.
+- **Looped mechanisms**: a finite `joint_limit_activation_gap` (the default keeps every limit row of a closure or mimic subtree each step), `contact_friction_gap_max=-inf` where every contact is frictionless, an `articulation_constraint_max` sized to the measured peak, and the `CollisionPipeline` built before the solver so contact arrays follow its capacity. [Improving performance](/guides/looped-linkages/#improving-performance) gives the reason for each. With the direct closure solver, the kernel options on [Closure and mass-solve options](/reference/closure-options/#factor-kernels-and-launch-shape) change speed only.
 - **Colored propagation** for piles of free bodies; serial immediate for articulated scenes.
 - **`parallel_tree`, `use_parallel_streams`, `reuse_kinematics`**: time them on your scene; each helps some models and slows others.
 

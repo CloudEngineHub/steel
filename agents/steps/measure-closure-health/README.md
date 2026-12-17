@@ -7,9 +7,10 @@
 **Inputs.** An example with loop closures; candidate settings; a reference setting that is the same with more
 substeps (twice, or the most the scene allows), so it is closer to the exact motion; the target batch size; the bounds the
 task needs (a gap in mm and a hinge-axis error in rad). **Tools.** `shelf trial` (its episode probe measures the
-closure gap every frame, in every world) for every solver, the direct solver's keys under `solver.kernel_overrides`
+closure gap every frame, in every world) for every solver, with the direct solver's options as plain `solver` keys
 in the settings; the guide's `closure_residuals` helper in your own loop for the axis errors and joint travel with any
-solver, and for override keys the shelf does not accept.
+solver, and for options you try outside a preset. In that loop, build the solver as
+[choose-closure-solve](../choose-closure-solve/README.md) step 4 does, with the options as `SolverSteel` arguments.
 
 ## Shelf settings (every solver)
 
@@ -30,7 +31,7 @@ Drop `--world-count` for examples that do not take it. Each settings file replac
 table, so start both from that table ([choose-closure-solve](../choose-closure-solve/README.md), step 4). `loop_gap_max_m` is the largest distance between a
 closure's two anchors over every closure, world and frame; `loop_gap_joint` names the closure.
 
-## Your own loop (axis errors, travel, script-only keys)
+## Your own loop (axis errors, travel, script-only options)
 
 Step the candidate and the reference from the same initial state, with the same drive targets, and record per frame,
 using `closure_residuals` from the [Looped linkages](../../../site/src/content/docs/guides/looped-linkages.mdx) guide:
