@@ -218,11 +218,11 @@ solver arguments (`solver`) and per-solver model tweaks (`model`), plus a `statu
 | unsupported | the solver cannot simulate this scene; see its `reason` |
 | untested | no preset yet |
 
-`[steel]` tables can set `solver.kernel_overrides`: Steel options that are not constructor arguments yet, such as the
-direct loop-closure solve (`closure_direct_*`) and the articulated-body mass solve (`mass_solve`). They go through a
-private Newton seam (`newton._src.solvers.steel._testing.kernel_overrides`), are valid only at the pinned
-skild-ai/newton commit, and need a CUDA device: on CPU, a preset that selects the direct closure solve stops with
-`closure_direct_factor='sparse' requires a CUDA device`. The shelf refuses keys it does not know
+`[steel]` tables can set `solver.kernel_overrides`: experimental Steel options such as the direct loop-closure solve
+(`closure_direct_*`) and the articulated-body mass solve (`mass_solve`). They go through a private Newton seam
+(`newton._src.solvers.steel._testing.kernel_overrides`). At the pinned skild-ai/newton commit the same names are also
+`SolverSteel` arguments, which a preset can set as plain `solver` keys. The direct closure solve needs a CUDA device:
+on CPU, a preset that selects it stops with `closure_direct_factor='sparse' requires a CUDA device`. The shelf refuses keys it does not know
 (`STEEL_KERNEL_OVERRIDES` in `common/presets.py`), so a typo or a key renamed by a pin bump fails loudly.
 
 The `feather_pgs` tables are inert at this pin: they map to `SolverFeatherPGS`, Steel's earlier name, which the

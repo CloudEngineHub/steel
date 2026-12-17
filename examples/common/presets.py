@@ -13,9 +13,9 @@ the solver's status plus four groups of settings:
   ``Config`` for config-driven solvers (Kamino, implicit MPM). Nested tables set
   fields of nested configs. A ``collision_pipeline`` table builds a
   ``newton.CollisionPipeline`` from its keys for the solver to own and run in ``step()``.
-  A ``kernel_overrides`` table (Steel only) holds experimental choices that are not constructor
-  arguments yet, such as the direct loop-closure solve; the solver is built inside
-  ``newton._src.solvers.steel._testing.kernel_overrides`` with them and reads them once.
+  A ``kernel_overrides`` table (Steel only) holds experimental choices such as the direct loop-closure
+  solve; the solver is built inside ``newton._src.solvers.steel._testing.kernel_overrides`` with them
+  and reads them once. At the pinned Newton each key is also a ``SolverSteel`` argument of the same name.
 * ``model``     -- per-solver model or builder tweaks that the example applies.
 
 Coupled examples put one sub-table per entry under the preset, e.g.
@@ -59,10 +59,10 @@ SECTIONS = ("sim", "collision", "solver", "model")
 _META_KEYS = {"status", "checked", "note", "reason", "check", "entries", "kind"}
 # The example browser's table (`python -m shelf play`): `short`, one line; `frame`, the preview's frame; `title`.
 GALLERY_KEYS = ("short", "frame", "title")
-# Keys a [steel] preset may set in `solver.kernel_overrides`: experimental Steel choices that are not constructor
-# arguments at the pinned Newton. They go through the private seam newton._src.solvers.steel._testing, which reads
-# each key with a default, so a misspelled or renamed key would be dropped silently; anything else is refused.
-# Re-check this list against the solver whenever the Newton pin moves.
+# Keys a [steel] preset may set in `solver.kernel_overrides`: experimental Steel choices that the pinned Newton also
+# takes as SolverSteel arguments of the same name (plain `solver` keys, checked against the signature). The seam
+# newton._src.solvers.steel._testing reads each key with a default, so a misspelled or renamed key would be dropped
+# silently; anything else is refused. Re-check this list against the solver whenever the Newton pin moves.
 STEEL_KERNEL_OVERRIDES = frozenset(
     {
         "mass_solve",

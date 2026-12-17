@@ -45,13 +45,23 @@ CATEGORIES = {
                               "contact_friction_position_iterations", "contact_friction_gap_max",
                               "contact_shared_anchor", "contact_friction_shared_anchor", "contact_torsion_device",
                               "contact_compliance", "free_rigid_torsional_friction", "free_rigid_rolling_friction",
-                              "articulated_rolling_friction", "pinch_blocks"],
+                              "articulated_rolling_friction", "pinch_blocks", "friction_history_compact"],
     "Joints and drives": ["enable_joint_limits", "joint_limit_activation_gap", "enable_joint_velocity_limits",
                           "velocity_limit_activation_fraction", "velocity_limit_mode", "fuse_joint_velocity_limits",
                           "enable_joint_friction", "drive_mode", "drive_stiffness_theta"],
+    "Loop closures and mass solve": ["mass_solve", "parallel_tree_ab_factor_max_articulations",
+                                     "closure_direct_factor", "closure_direct_contacts",
+                                     "closure_direct_contact_sweeps", "closure_direct_contact_refinements",
+                                     "closure_direct_mimic", "closure_sweep_row_offset", "closure_direct_eps",
+                                     "closure_direct_pivot_floor", "closure_direct_pivot_shift", "closure_direct_bias",
+                                     "closure_direct_timeconst", "closure_direct_dampratio",
+                                     "closure_direct_dense_max_dofs", "closure_dd_lanes", "closure_dd_threads",
+                                     "closure_ds_threads", "closure_ds_bc", "closure_ds_contact_warps",
+                                     "closure_ds_contact_rows_per_warp", "closure_compact_worlds_per_warp"],
     "Capacity and diagnostics": ["articulation_constraint_max", "free_body_constraint_max",
                                  "propagation_constraint_max", "propagation_contact_max",
-                                 "propagation_same_articulation_contact_max", "row_watermark", "warn_constraint_overflow"],
+                                 "propagation_same_articulation_contact_max", "friction_locations_max", "row_watermark",
+                                 "warn_constraint_overflow"],
     "Propagation response": ["propagation_same_articulation_rows", "propagation_cached_response",
                              "propagation_cached_response_body_max", "propagation_color_order", "propagation_interval"],
     "Sleeping": ["enable_sleeping", "sleep_linear_threshold", "sleep_angular_threshold", "sleep_quiet_time",
@@ -145,6 +155,54 @@ WHEN = {
     "drive_stiffness_theta": "0.0 integrates drive stiffness symplectically, as MuJoCo integrates position "
                              "actuators, for mechanisms that flex on impact and should spring back without "
                              "losing drive energy each step. Only with drive_mode=\"augmented\".",
+    "friction_history_compact": "Many worlds where the friction-anchor history's memory or per-step store "
+                                "matters. The solve is unchanged while no record is dropped. Not with "
+                                "enable_sleeping.",
+    "friction_locations_max": "Leave None (one record per contact slot). Set a budget only to shrink the packed "
+                              "history further, and read friction_history_status() for dropped records.",
+    "mass_solve": "\"articulated_body\" when the dense mass factor dominates the step: articulations of more than "
+                  "a few tens of DOFs, large looped mechanisms under the direct solve, long badly conditioned "
+                  "linkages. Measure the full step; small mechanisms in large batches can be faster on \"cholesky\".",
+    "parallel_tree_ab_factor_max_articulations": "Speed only. Cap it (for example 4096) when the articulated-body "
+                                                 "solve with parallel_tree is slow in large batches; results are "
+                                                 "unchanged.",
+    "closure_direct_factor": "Experimental. \"sparse\" when loops open or drift at the iteration counts you can "
+                             "afford, or the iterations that hold them dominate the step, and the mechanism meets "
+                             "the direct solve's requirements.",
+    "closure_direct_contacts": "Set when a direct-solve scene has contacts, enforced joint limits or swept mimic "
+                               "rows. \"elim\" for one mechanism per world with fixed-normal friction; \"sweep\" "
+                               "for free bodies, torsion, compliance, drive rows and the rest \"elim\" refuses.",
+    "closure_direct_contact_sweeps": "Raise for residual penetration, slip or contact spikes that grow with the "
+                                     "world count; lower when the contact sweep dominates and accuracy holds.",
+    "closure_direct_contact_refinements": "0 where the closure gap stays within tolerance under contact load "
+                                          "without it and step time matters; keep 1 when contacts push the loops "
+                                          "open.",
+    "closure_direct_mimic": "\"factor\" for mimic rows on a mechanism without a contact mode, or couplings that "
+                            "must hold as tightly as the loops.",
+    "closure_sweep_row_offset": "Set True when GPU memory limits the batch size under closure_direct_contacts="
+                                "\"sweep\"; results are unchanged. Not with drive_mode=\"rows\".",
+    "closure_direct_eps": "Lower when the closure gap or trajectory error exceeds tolerance under load; raise when "
+                          "the extra compliance stays within tolerance and saves a substep. Screen a range.",
+    "closure_direct_pivot_floor": "Rarely. 0 when the default floor fires every step and the shifted solve costs "
+                                  "accuracy. Keep it below closure_direct_pivot_shift.",
+    "closure_direct_pivot_shift": "Rarely. Where the nearly singular mode matters, use the iterative sweep instead.",
+    "closure_direct_bias": "Leave \"baumgarte\". \"implicit\" (MuJoCo-style solref springs) left larger closure "
+                           "gaps at the same cost in testing.",
+    "closure_direct_timeconst": "Only with closure_direct_bias=\"implicit\".",
+    "closure_direct_dampratio": "Only with closure_direct_bias=\"implicit\".",
+    "closure_direct_dense_max_dofs": "Set to the mechanism's DOF count so it takes the dense kernel at every batch "
+                                     "size, for example when a small rerun must follow a large batch exactly; 0 "
+                                     "keeps the block kernel.",
+    "closure_dd_lanes": "Speed only. 2 can help from about 16,384 worlds; measure at your batch size.",
+    "closure_dd_threads": "Rarely; changes only how worlds are grouped into blocks.",
+    "closure_ds_threads": "Speed only. A narrower block (for example 192 or 128) for large batches of a mechanism "
+                          "on the block kernel; measure at your batch size.",
+    "closure_ds_bc": "Rarely; the solver lowers it to what fits in shared memory.",
+    "closure_ds_contact_warps": "Rarely; leave None.",
+    "closure_ds_contact_rows_per_warp": "Large mechanisms with many contact rows under \"elim\"; measure 4 "
+                                        "against the default.",
+    "closure_compact_worlds_per_warp": "Small mechanisms in large batches under \"elim\", where one world leaves "
+                                       "most of a warp idle; measure 8 against \"auto\".",
     "articulation_constraint_max": "The default None sizes it from joint rows and estimated dense contacts, 32 "
                                    "to 256. If that drops rows, size from row_watermark: about 2x the requested "
                                    "mark while overflowing, then 1.3x a non-overflowing mark. An overflowing run "

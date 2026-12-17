@@ -32,7 +32,7 @@ sim = { fps = 60, substeps = 16 }
 collision = { broad_phase = "explicit", rigid_contact_max_per_world = 1024 }
 solver = { use_mujoco_cpu = false, use_mujoco_contacts = false, integrator = "euler", cone = "elliptic", impratio = 10.0, iterations = 50, ls_iterations = 25, tolerance = 1e-10, ls_tolerance = 1e-6, njmax = 1200, nconmax = 256 }
 model = { eq_solref = [1e-4, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], geom_solref = [1e-4, 1.0], geom_solimp = [0.99, 0.99, 0.001, 0.5, 2.0] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -67,7 +67,7 @@ sim = { fps = 60, substeps = 7 }
 collision = { broad_phase = "explicit", rigid_contact_max_per_world = 1024, shape_gap = 0.003, speculative_contact_gap_max = 0.04, contact_matching = "latest", contact_matching_sort = "keys" }
 model = { rigid_body_max_depenetration_velocity = 1.0, rigid_body_angular_damping = 0.0 }
 solver = { iterations = 1, update_mass_matrix_interval = 1, articulation_constraint_max = 640, baumgarte = 1.0, drive_stiffness_theta = 1.0, friction_anchor_beta = 0.0, parallel_tree = true, nesterov_momentum = true, contact_warmstart = true, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "sweep", closure_direct_contact_sweeps = 24, closure_direct_eps = 1e-5, mass_solve = "articulated_body" } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # The study's Kamino pick (skild-ai/newton main ef410d6e9): LOX, Kamino's primal backend, 24
 # substeps, rotation_correction "continuous" (the crank turns past 2 pi), Newton's contacts (explicit broad phase,
@@ -80,7 +80,7 @@ status = "works"
 sim = { fps = 60, substeps = 24 }
 collision = { broad_phase = "explicit", rigid_contact_max_per_world = 1024 }
 solver = { dynamics_solver = "lox", rotation_correction = "continuous" }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

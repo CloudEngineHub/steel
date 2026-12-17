@@ -17,14 +17,14 @@ frame = 300
 status = "works"
 sim = { fps = 100, substeps = 10 }
 model = { rigid_gap = 0.01 }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [vbd]
 status = "works"
 sim = { fps = 100, substeps = 10 }
 model = { rigid_gap = 0.01 }
 solver = { iterations = 1, rigid_body_contact_buffer_size = 512 }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [mujoco]
 status = "untested"
@@ -48,7 +48,7 @@ sim = { fps = 100, substeps = 2 }
 model = { rigid_gap = 0.01 }
 # propagation_constraint_max: the bags' belt and rail contacts need up to ~830 rows
 solver = { solve_mode = "matrix_free", iterations = 3, baumgarte = 1.0, articulated_contact_response = "propagation_colored", propagation_constraint_max = 4096 }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
@@ -56,7 +56,7 @@ sim = { fps = 100, substeps = 4 }
 model = { rigid_gap = 0.01 }
 # collision_pipeline: the solver runs Newton's pipeline itself, which the moreau integrator requires.
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, integrator = "moreau", collision_pipeline = { max_triangle_pairs = 16384 }, dvi = { max_alternating_iterations = 1, bilateral_solve_interval = 1 } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

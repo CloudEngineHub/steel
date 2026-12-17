@@ -15,7 +15,7 @@ it, at 3 iterations with 2 velocity iterations. Scene two: a flywheel whose driv
 rad/s against a 6 rad/s limit."""
 look = [
   "Pusher: active ends at 0.868 m/s against 0.862 m/s with freeze, slightly closer to the target.",
-  "Flywheel: fused and unfused both hold 6.0 rad/s; the fused clamp is about 3% cheaper per step at 1024 worlds.",
+  "Flywheel: fused and unfused both hold 6.0 rad/s; the fused clamp is about 2% cheaper per step at 1024 worlds.",
 ]
 try = [
   "Raise velocity_iterations to 8.",
@@ -56,7 +56,7 @@ clamp gave the same 6 rad/s."""
 
 [[concept.consider]]
 term = "Cost"
-text = "Fused limits: 0.179 vs 0.182 ms per step at 1024 worlds, 0.142 vs 0.146 ms at 1 world."
+text = "Fused limits: 0.178 vs 0.182 ms per step at 1024 worlds, 0.140 vs 0.144 ms at 1 world."
 
 [[concept.consider]]
 term = "Interactions"

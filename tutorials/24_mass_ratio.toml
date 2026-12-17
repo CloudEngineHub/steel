@@ -11,7 +11,7 @@ time, and the unequal masses slow that transfer, so at a fixed iteration budget 
 boxes stay squeezed and the stack sags."""
 look = [
   "12 iterations of plain sweeps: about 6.9 mm of sag.",
-  "Momentum, the CUDA default, more than halves it; 48 plain iterations bring it to about 1.4 mm.",
+  "Momentum, the CUDA default, more than halves it; 48 plain iterations bring it to about 1.3 mm.",
 ]
 try = [
   "Make the top box 100× heavier.",
@@ -35,12 +35,12 @@ Each Gauss-Seidel row sees only its own effective mass. When neighbours differ g
 mass, corrections from the heavy side dominate and the light bodies are corrected slowly, so a \
 fixed number of sweeps leaves more error."""
 here = """\
-A 20 kg box on four 1 kg boxes sags 6.9 mm at 12 plain iterations, 2.8 mm at 12 with momentum \
-(the CUDA default) and 1.4 mm at 48 plain iterations."""
+A 20 kg box on four 1 kg boxes sags 6.9 mm at 12 plain iterations, 2.7 mm at 12 with momentum \
+(the CUDA default) and 1.3 mm at 48 plain iterations."""
 
 [[concept.consider]]
 term = "Cost"
-text = "Iterations cost roughly linearly: 24 iterations take 1.5× the time of 12 in 1024 worlds."
+text = "Iterations cost roughly linearly: 24 iterations take 1.6× the time of 12 in 1024 worlds."
 
 [[concept.consider]]
 term = "Failure modes"

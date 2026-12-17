@@ -50,7 +50,7 @@ sim = { fps = 240, substeps = 1 }
 model = { shape_gap = 0.005, geom_margin = 0.0025, geom_solref = [0.008333333333333333, 1.0], geom_solimp = [0.99, 0.999, 0.001, 0.5, 2.0], disable = ["actuation", "spring", "damper", "eulerdamp"], broadphase = "sap_tile" }
 solver = { use_mujoco_cpu = false, nconmax = 8, njmax = 32, iterations = 1, ls_iterations = 1, tolerance = 0.001, cone = "pyramidal", integrator = "euler", kinematic_switchable_roots = false }
 check = { args = ["--num-frames", "720", "--env", "air"] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA H200 NVL"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -77,7 +77,7 @@ model = { shape_gap = 0.001 }
 collision = { speculative_contact_gap_max = 0.01 }
 solver = { iterations = 7, articulation_constraint_max = 1024, baumgarte = 0.8, nesterov_momentum = true, friction_anchor_beta = 0.0, reuse_kinematics = true, kernel_overrides = { mass_solve = "articulated_body" } }
 check = { args = ["--num-frames", "720", "--env", "ground"] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # Steel, air (the Steel re-tune on a43b52fbf: the study's published physics unchanged, capacity and broad-phase
 # levers only). Articulated-body mass solve, 1 substep x 2 iterations, contact gap 1 mm, point
@@ -96,7 +96,7 @@ model = { shape_gap = 0.001 }
 collision = { broad_phase = "sap", rigid_contact_max_per_world = 8, shape_pairs_max_per_world = 64, pipeline_before_solver = true }
 solver = { iterations = 2, articulation_constraint_max = 8, friction_anchor_beta = 0.0, kernel_overrides = { mass_solve = "articulated_body" } }
 check = { args = ["--num-frames", "720", "--env", "air"] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA H200 NVL"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

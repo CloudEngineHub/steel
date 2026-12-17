@@ -66,7 +66,7 @@ sim = { fps = 60, substeps = 32 }
 collision = { rigid_contact_max_per_world = 128, deterministic = "run_to_run" }
 model = { rigid_gap = 0.005 }
 solver = { iterations = 6, articulation_constraint_max = 64, deterministic = "run_to_run" }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "unstable"
@@ -81,8 +81,8 @@ sim = { fps = 60, substeps = 16 }
 collision = { rigid_contact_max_per_world = 128 }
 model = { rigid_gap = 0.005 }
 solver = { dynamics_solver = "scc", sparse_dynamics = true, sparse_jacobian = true, use_fk_solver = false, constraints = { alpha = 0.1, beta = 0.011, gamma = 0.015 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true }, tolerance = 1e-5, regularization = 1e-8, max_alternating_iterations = 4, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1 } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
-note = "check failed: AssertionError: misses tier H: tip_mm 1.64 > 1.0; ram_pct 8.89 > 1.0"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+note = "check failed: AssertionError: misses tier H: tip_mm 1.52 > 1.0; ram_pct 2.26 > 1.0"
 
 [implicit_mpm]
 status = "untested"

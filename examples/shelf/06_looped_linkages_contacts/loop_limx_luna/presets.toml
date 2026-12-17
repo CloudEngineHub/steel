@@ -38,7 +38,7 @@ collision = { rigid_contact_max_per_world = 32, max_triangle_pairs_per_world = 1
 solver = { use_mujoco_contacts = false, cone = "pyramidal", integrator = "discrete", nconmax = 32, njmax = 128, iterations = 8, ls_iterations = 8 }
 # applied to the MuJoCo-Warp model after construction: solref [timeconst, dampratio], solimp [dmin, dmax, width, mid, power]
 model = { rigid_gap = 0.001, eq_solref = [0.001, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], geom_solref = [0.001, 1.0], geom_solimp = [0.995, 0.995, 0.001, 0.5, 2.0] }
-checked = "2026-12-16, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -67,7 +67,7 @@ sim = { fps = 50, substeps = 2, collide_every = 1 }
 collision = { rigid_contact_max_per_world = 48, max_triangle_pairs_per_world = 1024 }
 solver = { iterations = 1, parallel_tree = true, drive_stiffness_theta = 0.0, baumgarte = 1.0, articulation_constraint_max = 128, update_mass_matrix_interval = 1, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", mass_solve = "articulated_body", closure_direct_contact_sweeps = 8, closure_direct_dense_max_dofs = 64, closure_direct_eps = 0.0001, closure_direct_contact_refinements = 0 } }
 model = { rigid_gap = 0.0005 }
-checked = "2026-12-16, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # Kamino, from the Kamino re-tune of the legged-terrain study (skild-ai/newton a43b52fbf = the shelf pin),
 # replacing the study's earlier Kamino pick: SCC with sparse dynamics, 3 substeps (6.7 ms; was 4), collide
@@ -86,7 +86,7 @@ sim = { fps = 50, substeps = 3, collide_every = 1 }
 collision = { rigid_contact_max_per_world = 48, max_triangle_pairs_per_world = 1536, max_triangle_pairs_min = 1000000 }
 solver = { dynamics_solver = "scc", sparse_dynamics = true, constraints = { alpha = 0.2, gamma = 0.5 }, scc = { max_alternating_iterations = 24, inequality_sweeps_per_iteration = 1 } }
 model = { rigid_gap = 0.001 }
-checked = "2026-12-16, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

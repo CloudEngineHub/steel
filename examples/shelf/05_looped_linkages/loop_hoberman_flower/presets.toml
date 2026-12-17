@@ -34,7 +34,7 @@ status = "works"
 sim = { fps = 60, substeps = 1 }
 solver = { integrator = "discrete", njmax = 1088, nconmax = 16 }
 model = { eq_solref = [0.001, 1.0], eq_solimp = [0.999, 0.999, 0.001, 0.5, 2.0] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -62,7 +62,7 @@ status = "works"
 # x 128 Nesterov sweeps, 167 ms).
 sim = { fps = 60, substeps = 1 }
 solver = { iterations = 1, baumgarte = 1.3, drive_stiffness_theta = 1.0, parallel_tree = true, reuse_kinematics = true, update_mass_matrix_interval = 16, articulation_constraint_max = 921, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_eps = 1e-4, mass_solve = "articulated_body" } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
@@ -79,7 +79,7 @@ status = "works"
 # 6.6x faster at 1 world but stops at 1,024 worlds.
 sim = { fps = 60, substeps = 2 }
 solver = { dynamics_solver = "scc", sparse_jacobian = true, sparse_dynamics = true, use_fk_solver = false, constraints = { alpha = 1.0, beta = 0.011, gamma = 0.015 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LDL", bilateral_solver_kwargs = {}, tolerance = 1e-5, regularization = 1e-8, max_alternating_iterations = 1, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1 } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

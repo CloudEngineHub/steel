@@ -11,7 +11,7 @@ Smaller steps make each contact's correction smaller and the problem easier to c
 tall stack of eleven 8 cm boxes that topples at large steps stands at small ones."""
 look = [
   "2 × 24, 4 × 12 and 8 × 6: the stack drifts sideways and falls, usually within 3 s.",
-  "16 × 3: it stands, with about 4.5 mm of sag.",
+  "16 × 3: it stands, with about 4.6 mm of sag.",
 ]
 try = [
   "Try 8 substeps × 12 iterations.",
@@ -38,13 +38,14 @@ than doubling sweeps at a fixed step. Substeps cost more, though: each step repe
 mass-matrix work and integration."""
 here = """\
 At 48 sweeps per 30 Hz frame the 11-box stack falls at 2×24, 4×12 and 8×6 and stands at 16×3, \
-with or without momentum; when it falls changes between runs and Newton builds."""
+with or without momentum; when it falls changes between runs and Newton builds, and at 8×6 one of five \
+recordings stood."""
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-Per 1/30 s frame on the 8-box stack: 2×24 3.5 ms, 4×12 4.1, 8×6 5.2, 16×3 7.4 in one world; \
-5.0, 6.4, 8.8 and 13.4 ms in 1024 worlds."""
+Per 1/30 s frame on the 8-box stack: 2×24 3.4 ms, 4×12 4.1, 8×6 5.2, 16×3 7.3 in one world; \
+5.5, 6.9, 9.2 and 14.0 ms in 1024 worlds."""
 
 [[concept.consider]]
 term = "Failure modes"
@@ -65,4 +66,4 @@ per = "frame"
 "2 x 24" = "11-box stack falls"
 "4 x 12" = "11-box stack falls"
 "8 x 6" = "11-box stack falls"
-"16 x 3" = "11-box stack stands, 4.5 mm sag"
+"16 x 3" = "11-box stack stands, 4.6 mm sag"

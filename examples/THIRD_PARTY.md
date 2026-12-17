@@ -44,7 +44,7 @@ original mesh or URDF is absent.
 
 Newton-derived examples retain their original copyright and Apache-2.0 SPDX
 headers. The pinned Newton dependency is
-[a43b52fbf](https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/LICENSE.md).
+[aaf2b6a22](https://github.com/skild-ai/newton/blob/aaf2b6a221bff834198fa16698d812043a0cc440/LICENSE.md).
 
 The 27 Steel WebGPU ports (16 builder scenes and 11 exported scenes) identify
 **steel-webgpu as their direct source** in the source header and `presets.toml`.
@@ -230,10 +230,10 @@ ID and lists the Shelf call sites separately. Newton supplies these files at
 runtime. The Steel Shelf wheel and sdist exclude them.
 
 Three files in `fanuc_palletizer/` (LICENSE, README and trajectory CSV) carry
-[CC BY 4.0](https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/newton/examples/assets/fanuc_palletizer/LICENSE).
+[CC BY 4.0](https://github.com/skild-ai/newton/blob/aaf2b6a221bff834198fa16698d812043a0cc440/newton/examples/assets/fanuc_palletizer/LICENSE).
 FANUC authored the trajectory and Newton adapted it. The remaining files,
 including the root-level `palletizer_scene.usda`, use Newton's
-[Apache-2.0 repository license](https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/LICENSE.md).
+[Apache-2.0 repository license](https://github.com/skild-ai/newton/blob/aaf2b6a221bff834198fa16698d812043a0cc440/LICENSE.md).
 
 The tabletop assets (crane, bolt, nut, washer, plate rack and plate) were
 created by the Skild AI team; the crane's base is procedural, and its 138

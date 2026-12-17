@@ -14,7 +14,7 @@ computes are fed back to Steel. The proxies use the staggered mode, which keeps 
 on the cloth. The comparison run lets XPBD simulate everything."""
 look = [
   "Both runs drop the boxes and the chain into the cloth, which sags up to about 30 cm and holds them.",
-  "Steel's chain joints stay exact (largest anchor gap 0.00006 mm); XPBD's joints open by up to 0.06 mm.",
+  "Steel's chain joints stay exact (largest anchor gap under 0.0001 mm); XPBD's joints open by up to 0.06 mm.",
   "The stack beside the cloth rests within 0.1 mm in both runs.",
 ]
 try = [

@@ -41,7 +41,7 @@ here = "Eager and graph runs land the same way; the 16-world replay ran faster p
 [[concept.consider]]
 term = "Cost"
 text = """\
-On the 8-box stack: 1.0 vs 1.7 ms per step in one world, 1.52 vs 1.82 ms in 1024 worlds, so the \
+On the 8-box stack: 1.0 vs 1.7 ms per step in one world, 1.65 vs 1.85 ms in 1024 worlds, so the \
 gain is largest for small batches."""
 
 [[concept.consider]]

@@ -36,7 +36,7 @@ sim = { fps = 240, substeps = 2 }
 model = { shape_gap = 0.005, geom_margin = 0.0025, geom_solref = [0.004166666666666667, 1.0], geom_solimp = [0.9, 0.95, 0.001, 0.5, 2.0], disable = ["actuation", "spring", "damper", "eulerdamp"] }
 solver = { use_mujoco_cpu = false, nconmax = 256, njmax = 1024, iterations = 2, ls_iterations = 2, tolerance = 0.001, cone = "elliptic", integrator = "euler", kinematic_switchable_roots = false }
 check = { args = ["--num-frames", "720", "--env", "ground"] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # MJWarp, air (the study's final ladder on main ef410d6e9, re-timed unchanged by the MJWarp re-tune on
 # a43b52fbf). In the air this cable blows up (NaN within 1.5-3 s at >= 1,024 worlds) with discrete / euler /
@@ -51,7 +51,7 @@ sim = { fps = 240, substeps = 8 }
 model = { shape_gap = 0.005, geom_margin = 0.0025, geom_solref = [0.0010416666666666667, 1.0], geom_solimp = [0.97, 0.995, 0.001, 0.5, 2.0], disable = ["actuation", "spring", "damper", "eulerdamp"] }
 solver = { use_mujoco_cpu = false, nconmax = 512, njmax = 2048, iterations = 2, ls_iterations = 2, tolerance = 0.001, cone = "elliptic", integrator = "euler", kinematic_switchable_roots = false }
 check = { args = ["--num-frames", "720", "--env", "air"] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -76,7 +76,7 @@ sim = { fps = 240, substeps = 2 }
 model = { shape_gap = 0.0005 }
 solver = { iterations = 2, articulation_constraint_max = 256, baumgarte = 0.8, friction_anchor_beta = 0.0, reuse_kinematics = true, update_mass_matrix_interval = 2, kernel_overrides = { mass_solve = "articulated_body" } }
 check = { args = ["--num-frames", "720", "--env", "ground"] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # Steel, air (the study's final ladder on main ef410d6e9, unchanged and bitwise identical on the Steel
 # re-run). Articulated-body mass solve, 2 substeps x 1 iteration (self-contacts only, so one iteration
@@ -91,7 +91,7 @@ sim = { fps = 240, substeps = 2 }
 model = { shape_gap = 0.002 }
 solver = { iterations = 1, articulation_constraint_max = 160, friction_anchor_beta = 0.0, reuse_kinematics = true, update_mass_matrix_interval = 2, kernel_overrides = { mass_solve = "articulated_body" } }
 check = { args = ["--num-frames", "720", "--env", "air"] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "untested"

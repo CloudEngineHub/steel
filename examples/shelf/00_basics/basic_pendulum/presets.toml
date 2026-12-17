@@ -16,7 +16,7 @@ short = "A double pendulum built with the ModelBuilder."
 status = "works"
 sim = { fps = 100, substeps = 10 }
 model = { rigid_gap = 0.01 }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [vbd]
 status = "untested"
@@ -41,14 +41,14 @@ status = "works"
 sim = { fps = 100, substeps = 2 }
 model = { rigid_gap = 0.01 }
 solver = { solve_mode = "matrix_free", iterations = 4, articulated_contact_response = "immediate" }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
 sim = { fps = 100, substeps = 2 }
 model = { rigid_gap = 0.01 }
 solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dvi = { bilateral_solver_type = "LLTBRCM", max_alternating_iterations = 8, bilateral_solve_interval = 8 } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

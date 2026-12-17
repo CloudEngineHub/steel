@@ -30,7 +30,7 @@ status = "works"
 sim = { fps = 120, substeps = 1 }
 solver = { integrator = "discrete", iterations = 1, ls_iterations = 4, njmax = 6, nconmax = 1 }
 model = { eq_solref = [0.008333333333333333, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], disable = ["contact", "limit", "frictionloss", "spring", "damper", "sensor"], graph_conditional = false }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -55,7 +55,7 @@ status = "works"
 # error is the shared time discretization, the same for all three solvers.
 sim = { fps = 120, substeps = 1 }
 solver = { iterations = 1, baumgarte = 1.5, closure_row_basis = "world", articulation_constraint_max = 5, warn_constraint_overflow = false, kernel_overrides = { closure_direct_factor = "sparse" } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
@@ -67,7 +67,7 @@ status = "works"
 # 1,024 / 16,384 worlds, peak 8.11M world-frames/s at 131,072; gap 0.014 mm, end-effector 0.147 mm, 0.054 deg.
 sim = { fps = 120, substeps = 1 }
 solver = { dynamics_solver = "scc", sparse_dynamics = true, sparse_jacobian = true, use_fk_solver = false, constraints = { alpha = 1.0, beta = 0.011, gamma = 0.015 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LLTBRCM", bilateral_solver_kwargs = { parallel_factorization = true }, tolerance = 1e-5, regularization = 1e-8, max_alternating_iterations = 1, inequality_sweeps_per_iteration = 1, bilateral_solve_interval = 1 } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

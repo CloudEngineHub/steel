@@ -13,7 +13,7 @@ returns a different split every frame; contact_regularization makes each pad car
 pair of elastic gel pads would."""
 look = [
   "The two pads always add up to the load: 0.27 N of weight, then 2.74 N down against the push.",
-  "Without regularization the split jumps between frames: at 48 iterations the pads fight with -0.96 and +1.23 N while holding the 0.27 N part.",
+  "Without regularization the split jumps between frames: at the default iterations the pads fight with -0.94 and +1.21 N while holding the 0.27 N part, and at 48 iterations the split still wanders (-0.32 / +0.58 N).",
   "Regularization 0.2 with 48 iterations holds 0.132 / 0.132 N, then -1.368 / -1.368 N under the push, the even split.",
 ]
 try = [

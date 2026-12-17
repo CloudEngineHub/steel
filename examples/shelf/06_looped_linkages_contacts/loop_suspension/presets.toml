@@ -41,7 +41,7 @@ solver = { integrator = "discrete", cone = "pyramidal", jacobian = "sparse", use
 # study's value); disableflags: MuJoCo Warp option flags turned off. Applied to the MuJoCo Warp model after it is built.
 model = { rigid_gap = 0.01, eq_solref = [0.001, 1.0], eq_solimp = [0.99, 0.999, 0.001, 0.5, 2.0], geom_solref = [0.0020833333333333333, 1.0], disableflags = ["REFSAFE"] }
 status = "works"
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -70,7 +70,7 @@ collision = { rigid_contact_max_per_world = 16 }
 solver = { iterations = 1, baumgarte = 1.0, parallel_tree = true, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", closure_direct_contact_sweeps = 2, closure_direct_contact_refinements = 0, mass_solve = "articulated_body" } }
 model = { rigid_gap = 0.01 }
 status = "works"
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 # From the driven-machines study (newton main ef410d6e9, RTX PRO 6000, 2026-12-10): the LOX
@@ -85,7 +85,7 @@ collision = { rigid_contact_max_per_world = 16 }
 solver = { dynamics_solver = "lox" }
 model = { rigid_gap = 0.01 }
 status = "works"
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

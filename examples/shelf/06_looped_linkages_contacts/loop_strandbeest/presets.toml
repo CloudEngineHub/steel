@@ -35,7 +35,7 @@ status = "works"
 sim = { fps = 60, substeps = 3 }
 solver = { use_mujoco_contacts = false, integrator = "discrete", cone = "pyramidal", iterations = 2, ls_iterations = 4, njmax = 192, nconmax = 16 }
 model = { eq_solref = [1e-4, 1.0], eq_solimp = [0.9999, 0.9999, 0.001], geom_solref = [1e-4, 1.0], geom_solimp = [0.95, 0.95, 0.001], warn_overflow = 0 }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -73,7 +73,7 @@ status = "works"
 sim = { fps = 60, substeps = 3 }
 model = { rigid_body_angular_damping = 0.0 }
 solver = { iterations = 1, baumgarte = 1.6, parallel_tree = true, friction_anchor_beta = 0.0, articulation_constraint_max = 184, update_mass_matrix_interval = 6, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", closure_direct_eps = 1e-5, closure_direct_dense_max_dofs = 64, closure_direct_contact_sweeps = 2, closure_direct_contact_refinements = 0, closure_dd_threads = 32, mass_solve = "articulated_body" } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # LOX, Kamino's primal backend: each substep factors the bodies' 300 x 300 system once and splits it against
 # augmented-Lagrangian rows for every joint (the 24 closures included) and the contacts, so a few fixed iterations
@@ -94,7 +94,7 @@ status = "works"
 sim = { fps = 60, substeps = 2 }
 collision = { rigid_contact_max_per_world = 16 }
 solver = { dynamics_solver = "lox", use_fk_solver = false, rotation_correction = "continuous", lox = { max_iterations = 3, fixed_iterations = true, joint_proximal_relaxation = 1.0, joint_warmstart_scale = 0.5 }, constraints = { delta = 1e-3 } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

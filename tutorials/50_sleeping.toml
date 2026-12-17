@@ -58,8 +58,8 @@ left 90% awake."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-In this table sleeping cut the step from 2.1 to 0.28 ms in one world, 2.4 to 0.42 ms in 64 \
-worlds and 3.2 to 0.75 ms in 1024 worlds, where every island slept; the saving depends on how \
+In this table sleeping cut the step from 2.3 to 0.28 ms in one world, 2.6 to 0.42 ms in 64 \
+worlds and 3.4 to 0.76 ms in 1024 worlds, where every island slept; the saving depends on how \
 many islands are asleep in the timed window."""
 
 [[concept.consider]]

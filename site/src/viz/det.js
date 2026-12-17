@@ -5,7 +5,7 @@
 SteelViz.register("det", (root, lib) => {
   const { css } = lib;
   const f = lib.frame(root, `
-    <svg class="vizsvg" data-role="chart" role="img" aria-label="Largest position difference between two runs of a 40-object pour, log scale: default ordering grows to about 26 cm, RUN_TO_RUN stays at zero."></svg>
+    <svg class="vizsvg" data-role="chart" role="img" aria-label="Largest position difference between two runs of a 40-object pour, log scale: default ordering grows to about 23 cm, RUN_TO_RUN stays at zero."></svg>
     <div class="legend" data-role="legend"></div>`);
   const chart = f.querySelector("[data-role=chart]");
   function draw() {

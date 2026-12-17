@@ -61,7 +61,7 @@ count."""
 term = "Cost"
 text = """\
 On the arm scene, phased was 6 to 8% slower per step than interleaved and contact_then_internal 8 \
-to 20% slower (1, 64 and 1024 worlds)."""
+to 25% slower (1, 64 and 1024 worlds)."""
 
 [[concept.consider]]
 term = "Failure modes"

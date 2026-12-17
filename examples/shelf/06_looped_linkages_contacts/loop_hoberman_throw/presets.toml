@@ -40,7 +40,7 @@ sim = { fps = 50, substeps = 20 }
 collision = { rigid_contact_max_per_world = 48 }
 solver = { use_mujoco_contacts = false, nconmax = 48, njmax = 738, integrator = "discrete", solver = "newton", cone = "pyramidal", iterations = 100, ls_iterations = 50 }
 model = { rigid_gap = 0.01, eq_solref = [0.016, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], geom_solref = [-2000000.0, -3000.0], geom_solimp = [0.97, 0.97, 0.001, 0.5, 2.0] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [mujoco_drop]
 kind = "mujoco"
@@ -52,7 +52,7 @@ sim = { fps = 200, substeps = 20 }
 collision = { rigid_contact_max_per_world = 48 }
 solver = { use_mujoco_contacts = false, nconmax = 48, njmax = 738, integrator = "discrete", solver = "newton", cone = "pyramidal", iterations = 100, ls_iterations = 50 }
 model = { rigid_gap = 0.01, eq_solref = [0.016, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], geom_solref = [-2000000.0, -3000.0], geom_solimp = [0.97, 0.97, 0.001, 0.5, 2.0] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -80,7 +80,7 @@ sim = { fps = 50, substeps = 6 }
 collision = { rigid_contact_max_per_world = 48 }
 solver = { iterations = 1, baumgarte = 0.5, parallel_tree = true, update_mass_matrix_interval = 1, drive_stiffness_theta = 0.0, friction_anchor_beta = 0.0, articulation_constraint_max = 583, free_body_constraint_max = 64, kernel_overrides = { mass_solve = "articulated_body", closure_direct_factor = "sparse", closure_direct_eps = 1e-3, closure_direct_contacts = "elim", closure_direct_contact_sweeps = 16, closure_direct_contact_refinements = 0 } }
 model = { rigid_gap = 0.003, rigid_body_angular_damping = 0.0 }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [steel_drop]
 kind = "steel"
@@ -92,7 +92,7 @@ sim = { fps = 200, substeps = 6 }
 collision = { rigid_contact_max_per_world = 48 }
 solver = { iterations = 1, baumgarte = 0.5, parallel_tree = true, update_mass_matrix_interval = 1, drive_stiffness_theta = 0.0, friction_anchor_beta = 0.0, articulation_constraint_max = 583, free_body_constraint_max = 64, kernel_overrides = { mass_solve = "articulated_body", closure_direct_factor = "sparse", closure_direct_eps = 1e-3, closure_direct_contacts = "elim", closure_direct_contact_sweeps = 16, closure_direct_contact_refinements = 0 } }
 model = { rigid_gap = 0.003, rigid_body_angular_damping = 0.0 }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "unstable"
@@ -108,8 +108,8 @@ sim = { fps = 50, substeps = 16 }
 collision = { rigid_contact_max_per_world = 256 }
 solver = { dynamics_solver = "scc", constraints = { alpha = 1.0, gamma = 1.0 } }
 model = { rigid_gap = 0.01 }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
-note = "check failed: AssertionError: tier H (throw): flight_vxy 0.2399 > 0.05"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+note = "check failed: AssertionError: tier H (throw): flight_vxy 0.2396 > 0.05"
 
 [kamino_drop]
 kind = "kamino"
@@ -120,7 +120,7 @@ sim = { fps = 200, substeps = 16 }
 collision = { rigid_contact_max_per_world = 256 }
 solver = { dynamics_solver = "scc", constraints = { alpha = 1.0, gamma = 1.0 } }
 model = { rigid_gap = 0.01 }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 note = "check failed: AssertionError: tier H (drop): phi_err_deg 3.327 > 1.0"
 
 [implicit_mpm]

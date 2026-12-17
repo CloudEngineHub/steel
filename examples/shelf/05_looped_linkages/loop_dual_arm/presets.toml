@@ -30,7 +30,7 @@ status = "works"
 sim = { fps = 120, substeps = 1 }
 solver = { integrator = "discrete", iterations = 1, ls_iterations = 4, njmax = 6, nconmax = 1 }
 model = { eq_solref = [0.004166666666666667, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], disable = ["contact", "limit", "frictionloss", "spring", "damper", "sensor"], graph_conditional = false }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -54,7 +54,7 @@ status = "works"
 # 0.0067 mm, box 0.109 mm, 0.012 deg, squeeze 0.34 %.
 sim = { fps = 120, substeps = 1 }
 solver = { iterations = 1, baumgarte = 1.0, parallel_tree = false, closure_row_basis = "world", articulation_constraint_max = 5, warn_constraint_overflow = false, kernel_overrides = { closure_direct_factor = "sparse" } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
@@ -65,7 +65,7 @@ status = "works"
 # worlds, peak 6.90M world-frames/s at 1,572,864; gap 0.015 mm, box 0.119 mm, 0.015 deg, squeeze 0.38 %.
 sim = { fps = 120, substeps = 1 }
 solver = { dynamics_solver = "lox" }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

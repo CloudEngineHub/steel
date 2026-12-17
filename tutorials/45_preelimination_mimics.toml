@@ -12,7 +12,7 @@ bilateral_preelimination_include_mimics decides whether mimic rows join the loop
 Here a four-bar (five closure rows) also drives four indicator arms through mimic joints, nine \
 bilateral rows in total, at 2 iterations."""
 look = [
-  "Including the mimics exceeds the eight-row capacity, so Steel disables pre-elimination with a warning and the loop opens by up to 191 mm, as without it.",
+  "Including the mimics exceeds the eight-row capacity, so Steel disables pre-elimination with a warning and the loop opens by up to 23 mm, as without it.",
   "include_mimics=False pre-eliminates only the five closure rows: the gap stays under 1.9 mm.",
 ]
 try = [
@@ -40,13 +40,13 @@ them once per step. Mimic rows can join or stay iterative. Leaving them out keep
 within the eight-row capacity and avoids a near-singular block when a mimic nearly repeats a \
 closure constraint."""
 here = """\
-Nine rows disabled pre-elimination for the whole solver (gap 191 mm); excluding the mimics \
+Nine rows disabled pre-elimination for the whole solver (gap 23 mm); excluding the mimics \
 restored it (1.9 mm), while the mimic error stayed 0.0° in a separate run."""
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-Pre-eliminating the closure at 2 iterations cost 0.36 ms per step at 1024 worlds, vs 0.31 ms \
+Pre-eliminating the closure at 2 iterations cost 0.36 ms per step at 1024 worlds, vs 0.32 ms \
 for 12 iterations, which leave a 1.8 mm gap in the plain four-bar tutorial."""
 
 [[concept.consider]]
@@ -64,7 +64,7 @@ group = "preelim_mimics"
 scene = "Scene: the four-bar with four mimic indicator arms in each world."
 
 [timing.notes]
-"no pre-elimination, iterations=2" = "gap up to 191 mm"
+"no pre-elimination, iterations=2" = "gap up to 23 mm"
 "no pre-elimination, iterations=12" = "plain four-bar: gap up to 1.8 mm"
-"include_mimics=True, iterations=2 (disabled: 9 rows)" = "gap up to 191 mm"
+"include_mimics=True, iterations=2 (disabled: 9 rows)" = "gap up to 23 mm"
 "include_mimics=False, iterations=2" = "gap under 1.9 mm"

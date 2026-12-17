@@ -35,7 +35,7 @@ sim = { fps = 60, substeps = 9 }
 collision = { broad_phase = "sap", rigid_contact_max_per_world = 48, shape_pairs_max_per_world = 96, speculative_contact_gap_max = 0.0 }
 solver = { use_mujoco_cpu = false, use_mujoco_contacts = false, use_speculative_contacts = true, integrator = "euler", cone = "pyramidal", iterations = 5, ls_iterations = 3, njmax = 320, nconmax = 48, run_qacc_smooth = false }
 model = { eq_solref = [1e-4, 1.0], eq_solimp = [0.9999, 0.9999, 0.001], geom_solref = [1e-4, 1.0], geom_solimp = [0.99, 0.99, 0.001, 0.5, 2.0], disableflags = ["eulerdamp", "frictionloss", "sensor", "spring", "damper"] }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -66,7 +66,7 @@ sim = { fps = 60, substeps = 9 }
 collision = { broad_phase = "sap", rigid_contact_max_per_world = 48, shape_pairs_max_per_world = 96 }
 model = { rigid_body_max_depenetration_velocity = 1.0, rigid_body_angular_damping = 0.0, rigid_body_linear_damping = 0.0 }
 solver = { iterations = 1, update_mass_matrix_interval = 1, articulation_constraint_max = 384, baumgarte = 1.0, drive_stiffness_theta = 1.0, friction_anchor_beta = 0.0, parallel_tree = true, contact_friction_gap_max = 0.001, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", closure_direct_contact_sweeps = 8, closure_direct_contact_refinements = 0, closure_direct_eps = 1e-5, closure_direct_dense_max_dofs = 80, mass_solve = "articulated_body" } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # The study's Kamino pick (skild-ai/newton main ef410d6e9; flagged): PADMM with the contact
 # stabilization gamma = 1 and Baumgarte alpha = 1, 10 substeps, rotation_correction "continuous" (the crank turns
@@ -77,11 +77,11 @@ checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Ed
 # memory (the dense Delassus matrix).
 [kamino]
 status = "unstable"
-note = "closure gap 0.06-0.17 mm against 0.1 mm at 160 worlds, run to run (three runs at the pin: 0.172, 0.064, 0.085 mm)"
+note = "closure gap 0.06-0.17 mm against 0.1 mm at 160 worlds, run to run (three runs at a43b52fbf: 0.172, 0.064, 0.085 mm); passed both runs at aaf2b6a22"
 sim = { fps = 60, substeps = 10 }
 collision = { broad_phase = "sap", rigid_contact_max_per_world = 128, shape_pairs_max_per_world = 256 }
-solver = { dynamics_solver = "padmm", rotation_correction = "continuous", constraints = { alpha = 1.0, gamma = 1.0 } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+solver = { dynamics_solver = "padmm", rotation_correction = "continuous", max_contacts_per_world = 128, constraints = { alpha = 1.0, gamma = 1.0 } }
+checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"
