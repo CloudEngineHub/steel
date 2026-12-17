@@ -2,7 +2,7 @@
   "review_date": "2026-12-14",
   "scope": "Steel Shelf tracked source, documentation media, built wheel and sdist, and the runtime asset references at this revision. Dependencies and user-supplied optional files are not vendored.",
   "package_license_expression": "Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT",
-  "newton_revision": "aaf2b6a221bff834198fa16698d812043a0cc440",
+  "newton_revision": "4616e85f4b6e24d8fd5205cd7a706e3e2fe0ad8b",
   "newton_assets_default_revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
   "bundled_scenes": [
     {
@@ -539,7 +539,7 @@
   ],
   "builtin_newton_assets": {
     "license": "Apache-2.0 unless a file below names a different license",
-    "source_license": "https://github.com/skild-ai/newton/blob/aaf2b6a221bff834198fa16698d812043a0cc440/LICENSE.md",
+    "source_license": "https://github.com/skild-ai/newton/blob/4616e85f4b6e24d8fd5205cd7a706e3e2fe0ad8b/LICENSE.md",
     "distribution": "dependency assets; not copied into Steel Shelf wheel or sdist",
     "files": [
       {
@@ -586,19 +586,19 @@
         "path": "newton/examples/assets/fanuc_palletizer/LICENSE",
         "git_blob": "da6ab6cc8f333d7e89a99812866df8f24374d47c",
         "license": "CC-BY-4.0",
-        "source_license": "https://github.com/skild-ai/newton/blob/aaf2b6a221bff834198fa16698d812043a0cc440/newton/examples/assets/fanuc_palletizer/LICENSE"
+        "source_license": "https://github.com/skild-ai/newton/blob/4616e85f4b6e24d8fd5205cd7a706e3e2fe0ad8b/newton/examples/assets/fanuc_palletizer/LICENSE"
       },
       {
         "path": "newton/examples/assets/fanuc_palletizer/README.md",
         "git_blob": "6db96daccebd802294ac0caef734c0399f1e24f2",
         "license": "CC-BY-4.0",
-        "source_license": "https://github.com/skild-ai/newton/blob/aaf2b6a221bff834198fa16698d812043a0cc440/newton/examples/assets/fanuc_palletizer/LICENSE"
+        "source_license": "https://github.com/skild-ai/newton/blob/4616e85f4b6e24d8fd5205cd7a706e3e2fe0ad8b/newton/examples/assets/fanuc_palletizer/LICENSE"
       },
       {
         "path": "newton/examples/assets/fanuc_palletizer/palletizer_trajectory.csv",
         "git_blob": "78817461571e07bcd6f24c2000ae52fb1234a215",
         "license": "CC-BY-4.0",
-        "source_license": "https://github.com/skild-ai/newton/blob/aaf2b6a221bff834198fa16698d812043a0cc440/newton/examples/assets/fanuc_palletizer/LICENSE"
+        "source_license": "https://github.com/skild-ai/newton/blob/4616e85f4b6e24d8fd5205cd7a706e3e2fe0ad8b/newton/examples/assets/fanuc_palletizer/LICENSE"
       },
       {
         "path": "newton/examples/assets/humanoid.usda",
@@ -1131,7 +1131,7 @@
   },
   "newton_test_assets": {
     "license": "Apache-2.0 under the pinned Newton repository license",
-    "source_license": "https://github.com/skild-ai/newton/blob/aaf2b6a221bff834198fa16698d812043a0cc440/LICENSE.md",
+    "source_license": "https://github.com/skild-ai/newton/blob/4616e85f4b6e24d8fd5205cd7a706e3e2fe0ad8b/LICENSE.md",
     "source_helper": "newton/tests/__init__.py:get_kamino_basics_asset",
     "distribution": "separately installed dependency; not copied into Steel Shelf wheel or sdist",
     "files": [

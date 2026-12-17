@@ -1,6 +1,6 @@
 {
  "source": {
-  "commit": "aaf2b6a221bff834198fa16698d812043a0cc440",
+  "commit": "4616e85f4b6e24d8fd5205cd7a706e3e2fe0ad8b",
   "file": "newton/_src/solvers/steel/solver_steel.py",
   "init_line": 2864
  },
@@ -1181,7 +1181,7 @@
    "units": "",
    "step": false,
    "category": "Loop closures and mass solve",
-   "doc": "<p>With <code>mass_solve=\"articulated_body\"</code> and <code>parallel_tree=True</code>, the largest number of articulations of one DOF count whose articulated-body factor still traverses their trees in parallel, with up to 32 threads per articulation. Larger groups take the serial factor, one thread per articulation, whose fuller warps are faster once the articulations alone fill the device. <code>None</code> (the default) sets no cap. Both factors give the same result bit for bit, and the solve that follows keeps the parallel traversal, so the cap changes only speed; our benchmark presets that set it use 4,096. A non-negative integer; setting it without both of those options raises <code>ValueError</code>. Construction-only.</p>",
+   "doc": "<p>With <code>mass_solve=\"articulated_body\"</code> and <code>parallel_tree=True</code>, the largest number of articulations of one DOF count whose articulated-body factor still traverses their trees in parallel, with up to 32 threads per articulation. Larger groups take the serial factor, one thread per articulation, whose fuller warps are faster once the articulations alone fill the device. <code>None</code> (the default) sets no cap. Both factors give the same result bit for bit, and the solve that follows keeps the parallel traversal, so the cap changes only speed; our benchmark presets that set it use 4,096. A non-negative integer; setting it without both of those options raises <code>ValueError</code>. Construction-only. May change or be removed in a future release.</p>",
    "when": "Speed only. Cap it (for example 4096) when the articulated-body solve with parallel_tree is slow in large batches; results are unchanged.",
    "available": {
     "Newton 1.9.0": false,
@@ -1245,7 +1245,7 @@
    "units": "",
    "step": false,
    "category": "Loop closures and mass solve",
-   "doc": "<p>Diagonal shift, as a fraction of <code>diag(K)</code>, of a world refactored by the pivot safeguard; the refinements' proximal term uses the same shift. Default <code>1e-3</code>. The shift trades accuracy along the nearly singular direction for a finite factor: on a flat scissor's opening mode the shifted solve's velocities differ from the unshifted solution by tens of percent, while worlds that never meet the floor run the unshifted arithmetic. Where that mode matters, use the iterative closure sweep. Positive and finite. Construction-only.</p>",
+   "doc": "<p>Diagonal shift, as a fraction of <code>diag(K)</code>, of a world refactored by the pivot safeguard; the refinements' proximal term uses the same shift. Default <code>1e-3</code>. The shift trades accuracy along the nearly singular direction for a finite factor: on a flat scissor's opening mode the shifted solve's velocities differ from the unshifted solution by tens of percent, while worlds that never meet the floor run the unshifted arithmetic. Where that mode matters, use the iterative closure sweep. Positive and finite. Construction-only. May change or be removed in a future release.</p>",
    "when": "Rarely. Where the nearly singular mode matters, use the iterative sweep instead.",
    "available": {
     "Newton 1.9.0": false,
@@ -1373,7 +1373,7 @@
    "units": "",
    "step": false,
    "category": "Loop closures and mass solve",
-   "doc": "<p>With <code>closure_direct_contacts=\"sweep\"</code>, store no regular Jacobian or response row for each world's leading factored rows, which the direct solve handles itself. This saves memory in proportion to those rows times the world's DOFs and gives the same results bit for bit; consider it when memory limits the batch size. It raises <code>NotImplementedError</code> with <code>drive_mode=\"rows\"</code> and <code>ValueError</code> when the factored rows leave no slot of <code>articulation_constraint_max</code>, or when it is set without <code>closure_direct_contacts=\"sweep\"</code>. Construction-only.</p>",
+   "doc": "<p>With <code>closure_direct_contacts=\"sweep\"</code>, store no regular Jacobian or response row for each world's leading factored rows, which the direct solve handles itself. This saves memory in proportion to those rows times the world's DOFs and gives the same results bit for bit; consider it when memory limits the batch size. It raises <code>NotImplementedError</code> with <code>drive_mode=\"rows\"</code> and <code>ValueError</code> when the factored rows leave no slot of <code>articulation_constraint_max</code>, or when it is set without <code>closure_direct_contacts=\"sweep\"</code>. Construction-only. May change or be removed in a future release.</p>",
    "when": "Set True when GPU memory limits the batch size under closure_direct_contacts=\"sweep\"; results are unchanged. Not with drive_mode=\"rows\".",
    "available": {
     "Newton 1.9.0": false,
@@ -1405,7 +1405,7 @@
    "units": "",
    "step": false,
    "category": "Loop closures and mass solve",
-   "doc": "<p>Threads per world of the dense kernel (see <code>closure_direct_dense_max_dofs</code>): each holds the world's whole factor, and they split its contact rows. <code>None</code> (the default) uses 4, or 2 for factors of at least 100 entries from 16,384 worlds. Fewer lanes keep more worlds resident; on our benchmarks 2 lanes were up to 35% faster at 16,384 worlds and more, and 1 to 2% faster on some small platforms. One of 1, 2, 4, 8, 16 and 32; setting it without <code>closure_direct_factor=\"sparse\"</code> raises <code>ValueError</code>. Construction-only.</p>",
+   "doc": "<p>Threads per world of the dense kernel (see <code>closure_direct_dense_max_dofs</code>): each holds the world's whole factor, and they split its contact rows. <code>None</code> (the default) uses 4, or 2 for factors of at least 100 entries from 16,384 worlds. Fewer lanes keep more worlds resident; on our benchmarks 2 lanes were up to 35% faster at 16,384 worlds and more, and 1 to 2% faster on some small platforms. One of 1, 2, 4, 8, 16 and 32; setting it without <code>closure_direct_factor=\"sparse\"</code> raises <code>ValueError</code>. Construction-only. May change or be removed in a future release.</p>",
    "when": "Speed only. 2 can help from about 16,384 worlds; measure at your batch size.",
    "available": {
     "Newton 1.9.0": false,
@@ -1421,7 +1421,7 @@
    "units": "",
    "step": false,
    "category": "Loop closures and mass solve",
-   "doc": "<p>Threads per block of the dense kernel. <code>None</code> (the default) uses 64. It changes only how worlds are grouped into blocks: on our benchmarks 32 to 256 threads were within about 1% of each other. A multiple of 32 from 32 to 1024; setting it without <code>closure_direct_factor=\"sparse\"</code> raises <code>ValueError</code>. Construction-only.</p>",
+   "doc": "<p>Threads per block of the dense kernel. <code>None</code> (the default) uses 64. It changes only how worlds are grouped into blocks: on our benchmarks 32 to 256 threads were within about 1% of each other. A multiple of 32 from 32 to 1024; setting it without <code>closure_direct_factor=\"sparse\"</code> raises <code>ValueError</code>. Construction-only. May change or be removed in a future release.</p>",
    "when": "Rarely; changes only how worlds are grouped into blocks.",
    "available": {
     "Newton 1.9.0": false,
@@ -1437,7 +1437,7 @@
    "units": "",
    "step": false,
    "category": "Loop closures and mass solve",
-   "doc": "<p>Threads per world of the block kernel (see <code>closure_direct_dense_max_dofs</code>). <code>None</code> (the default) rounds the DOF count up to a power of two from 32 to 512. A small tree has little parallel work per level, and one block per world caps the worlds resident per multiprocessor, so a narrower block can raise throughput at scale: on our 155-DOF Hoberman sphere benchmark 192 was fastest, and on a walker of 129 to 256 DOFs 128 threads with <code>closure_ds_contact_rows_per_warp=4</code> cut the step from 1,046 to 770 ms at 16,384 worlds. A block too wide for the device's resources may fail to launch. A multiple of 32 from 32 to 1024; setting it without <code>closure_direct_factor=\"sparse\"</code> raises <code>ValueError</code>. Construction-only.</p>",
+   "doc": "<p>Threads per world of the block kernel (see <code>closure_direct_dense_max_dofs</code>). <code>None</code> (the default) rounds the DOF count up to a power of two from 32 to 512. A small tree has little parallel work per level, and one block per world caps the worlds resident per multiprocessor, so a narrower block can raise throughput at scale: on our 155-DOF Hoberman sphere benchmark 192 was fastest, and on a walker of 129 to 256 DOFs 128 threads with <code>closure_ds_contact_rows_per_warp=4</code> cut the step from 1,046 to 770 ms at 16,384 worlds. A block too wide for the device's resources may fail to launch. A multiple of 32 from 32 to 1024; setting it without <code>closure_direct_factor=\"sparse\"</code> raises <code>ValueError</code>. Construction-only. May change or be removed in a future release.</p>",
    "when": "Speed only. A narrower block (for example 192 or 128) for large batches of a mechanism on the block kernel; measure at your batch size.",
    "available": {
     "Newton 1.9.0": false,
@@ -1453,7 +1453,7 @@
    "units": "",
    "step": false,
    "category": "Loop closures and mass solve",
-   "doc": "<p>Columns that the block kernel's supernodal factorization updates per pass. More columns reuse each load of the factor more often but need more shared memory; the solver lowers the value to what fits. Default 4; on our Hoberman flower benchmark 8 was under 1% faster. A positive integer; setting it without <code>closure_direct_factor=\"sparse\"</code> raises <code>ValueError</code>. Construction-only.</p>",
+   "doc": "<p>Columns that the block kernel's supernodal factorization updates per pass. More columns reuse each load of the factor more often but need more shared memory; the solver lowers the value to what fits. Default 4; on our Hoberman flower benchmark 8 was under 1% faster. A positive integer; setting it without <code>closure_direct_factor=\"sparse\"</code> raises <code>ValueError</code>. Construction-only. May change or be removed in a future release.</p>",
    "when": "Rarely; the solver lowers it to what fits in shared memory.",
    "available": {
     "Newton 1.9.0": false,
@@ -1469,7 +1469,7 @@
    "units": "",
    "step": false,
    "category": "Loop closures and mass solve",
-   "doc": "<p>With <code>closure_direct_contacts</code>, warps of the block kernel that form the swept rows' responses in parallel, each keeping its vector in shared memory. <code>None</code> (the default) uses every warp of the block whose vector fits; fewer than 2 makes the whole block solve one row at a time. A positive integer; setting it without <code>closure_direct_contacts</code> raises <code>ValueError</code>. Construction-only.</p>",
+   "doc": "<p>With <code>closure_direct_contacts</code>, warps of the block kernel that form the swept rows' responses in parallel, each keeping its vector in shared memory. <code>None</code> (the default) uses every warp of the block whose vector fits; fewer than 2 makes the whole block solve one row at a time. A positive integer; setting it without <code>closure_direct_contacts</code> raises <code>ValueError</code>. Construction-only. May change or be removed in a future release.</p>",
    "when": "Rarely; leave None.",
    "available": {
     "Newton 1.9.0": false,
@@ -1485,7 +1485,7 @@
    "units": "",
    "step": false,
    "category": "Loop closures and mass solve",
-   "doc": "<p>With <code>closure_direct_contacts=\"elim\"</code>, contact rows that each warp of the block kernel solves per pass over the factor. <code>None</code> (the default) uses 3 when the factor lives in global memory, else 2, as long as at least 8 warps keep their vectors in shared memory, and 1 otherwise. On our benchmarks those 2 and 3 rows cut the response phase by 31% and 53% against one row, and a walker of 129 to 256 DOFs gained further with 4 rows (see <code>closure_ds_threads</code>). A positive integer; setting it without <code>closure_direct_contacts=\"elim\"</code> raises <code>ValueError</code>. Construction-only.</p>",
+   "doc": "<p>With <code>closure_direct_contacts=\"elim\"</code>, contact rows that each warp of the block kernel solves per pass over the factor. <code>None</code> (the default) uses 3 when the factor lives in global memory, else 2, as long as at least 8 warps keep their vectors in shared memory, and 1 otherwise. On our benchmarks those 2 and 3 rows cut the response phase by 31% and 53% against one row, and a walker of 129 to 256 DOFs gained further with 4 rows (see <code>closure_ds_threads</code>). A positive integer; setting it without <code>closure_direct_contacts=\"elim\"</code> raises <code>ValueError</code>. Construction-only. May change or be removed in a future release.</p>",
    "when": "Large mechanisms with many contact rows under \"elim\"; measure 4 against the default.",
    "available": {
     "Newton 1.9.0": false,
@@ -1501,7 +1501,7 @@
    "units": "",
    "step": false,
    "category": "Loop closures and mass solve",
-   "doc": "<p>With <code>closure_direct_contacts=\"elim\"</code>, worlds packed into each warp of the contact sweep, each on <code>32 / G</code> lanes: 1, 2, 4, 8, 16 or 32. Packing fills the lanes a small mechanism leaves idle. <code>\"auto\"</code> (the default) keeps one world per warp until the warps no longer fit on the device at once, then packs up to 8, capped by the mechanism's size and contact-row capacity. Results agree to float32 rounding, and bit for bit when <code>32 / G</code> lanes cover the longest DOF path. On our Robotiq gripper benchmark 8 was the fastest. A <code>G</code> whose shared memory does not fit raises <code>ValueError</code> at construction, as does setting it without <code>closure_direct_contacts=\"elim\"</code>. Construction-only.</p>",
+   "doc": "<p>With <code>closure_direct_contacts=\"elim\"</code>, worlds packed into each warp of the contact sweep, each on <code>32 / G</code> lanes: 1, 2, 4, 8, 16 or 32. Packing fills the lanes a small mechanism leaves idle. <code>\"auto\"</code> (the default) keeps one world per warp until the warps no longer fit on the device at once, then packs up to 8, capped by the mechanism's size and contact-row capacity. Results agree to float32 rounding, and bit for bit when <code>32 / G</code> lanes cover the longest DOF path. On our Robotiq gripper benchmark 8 was the fastest. A <code>G</code> whose shared memory does not fit raises <code>ValueError</code> at construction, as does setting it without <code>closure_direct_contacts=\"elim\"</code>. Construction-only. May change or be removed in a future release.</p>",
    "when": "Small mechanisms in large batches under \"elim\", where one world leaves most of a warp idle; measure 8 against \"auto\".",
    "available": {
     "Newton 1.9.0": false,

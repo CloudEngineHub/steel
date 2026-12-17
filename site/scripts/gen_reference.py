@@ -272,7 +272,8 @@ def main() -> None:
     positional = init.args.kwonlyargs
     for arg, default in zip(positional, init.args.kw_defaults):
         name = arg.arg
-        desc = docs.get(name, "")
+        # Each option renders alone, so drop pointers to __init__ prose outside its Args entry.
+        desc = re.sub(r"\s*\(see\s+above\)", "", docs.get(name, ""))
         options.append({
             "name": name,
             "type": ast.unparse(arg.annotation) if arg.annotation else "",
