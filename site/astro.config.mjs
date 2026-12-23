@@ -104,6 +104,7 @@ export default defineConfig({
 						{ label: 'FAQ', slug: 'faq' },
 						{ label: 'Changelog', slug: 'changelog' },
 						{ label: 'Inside Steel', link: insideSteelUrl },
+						{ label: 'Christmas Eve demo', link: '/christmas/' },
 						{ label: 'Contributing', slug: 'contributing' },
 					],
 				},
@@ -113,7 +114,7 @@ export default defineConfig({
 					errorOnRelativeLinks: false,
 					// Tutorial, example and workflow pages and the notices file are generated outside the docs collection, and the
 					// options reference's #opt-<name> anchors come from a component; scripts/check-links.mjs checks them.
-					exclude: [`${base}tutorials/`, `${base}tutorials/**`, `${base}examples/`, `${base}examples/**`, `${base}workflows/*/`, `${base}workflows/*/**`, `${base}inside-steel/`, `${base}third-party-notices.txt`, `${base}reference/options/#opt-*`],
+					exclude: [`${base}tutorials/`, `${base}tutorials/**`, `${base}examples/`, `${base}examples/**`, `${base}workflows/*/`, `${base}workflows/*/**`, `${base}inside-steel/`, `${base}christmas/`, `${base}third-party-notices.txt`, `${base}reference/options/#opt-*`],
 				}),
 			],
 		}),

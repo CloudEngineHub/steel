@@ -85,7 +85,8 @@ const header = [
 	'',
 	'The site is built from https://github.com/skild-ai/steel and is licensed under Apache-2.0. It ships the',
 	'third-party software and fonts below, each under its own license. The Geist fonts are loaded from Google',
-	'Fonts and are not part of this site. "Skild", "Skild AI" and the Skild logo are trademarks of Skild AI and',
+	'Fonts and are not part of this site, except in the Christmas Eve demo: christmas/LICENSE.txt lists the',
+	'models, software and font it ships. "Skild", "Skild AI" and the Skild logo are trademarks of Skild AI and',
 	'are not licensed under Apache-2.0.',
 	'',
 ].join('\n');
