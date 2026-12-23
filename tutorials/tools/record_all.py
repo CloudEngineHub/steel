@@ -15,6 +15,7 @@ unchanged.
 """
 
 import argparse
+import importlib.metadata
 import json
 import os
 import subprocess
@@ -139,15 +140,31 @@ def measure_timing(selected, env, device, timeout):
 
 
 def newton_commit():
-    """The installed Newton's git commit when it comes from a clone; recordings link to it."""
+    """Installed Newton's git commit (from direct_url.json or a Newton clone), else empty."""
+    try:
+        raw = importlib.metadata.distribution("newton").read_text("direct_url.json") or "{}"
+        commit = json.loads(raw).get("vcs_info", {}).get("commit_id")
+        if commit:
+            return commit
+    except (importlib.metadata.PackageNotFoundError, json.JSONDecodeError, OSError):
+        pass
     try:
         import newton
     except ImportError:
         return ""
     root = Path(newton.__file__).resolve().parent.parent
     try:
+        top = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        if Path(top).resolve() != root:
+            return ""
         return subprocess.check_output(
-            ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
         ).strip()
     except (OSError, subprocess.CalledProcessError):
         return ""

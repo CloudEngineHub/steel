@@ -10,11 +10,13 @@ series that the page replays in 3D.
 
 import argparse
 import base64
+import importlib.metadata
 import json
 import os
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import newton
 import numpy as np
@@ -196,7 +198,25 @@ def _newton_commit():
     if os.environ.get("NEWTON_COMMIT"):
         return os.environ["NEWTON_COMMIT"]
     try:
-        root = os.path.dirname(os.path.dirname(newton.__file__))
-        return subprocess.check_output(["git", "-C", root, "rev-parse", "HEAD"], text=True).strip()
+        raw = importlib.metadata.distribution("newton").read_text("direct_url.json") or "{}"
+        commit = json.loads(raw).get("vcs_info", {}).get("commit_id")
+        if commit:
+            return commit
+    except (importlib.metadata.PackageNotFoundError, json.JSONDecodeError, OSError):
+        pass
+    root = Path(newton.__file__).resolve().parent.parent
+    try:
+        top = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        if Path(top).resolve() != root:
+            return None
+        return subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
     except (OSError, subprocess.CalledProcessError):
         return None
