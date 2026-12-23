@@ -616,6 +616,9 @@ def test_validity_gates_block_health_with_no_fix_left():
     assert not healthy(_healthy_result(_facts(frames_done=142)))
     nowm = _facts({"row_watermarks": "RuntimeError: off", "capacity_check": "Steel dropped contacts"})
     assert not healthy(_healthy_result(nowm))
+    full_nowm = _facts({"row_watermarks": "RuntimeError: off", "contact_count_max": 64, "rigid_contact_max": 64})
+    assert any("contact buffer filled" in m for m in _flags(recommend_stability(full_nowm), "critical"))
+    assert not healthy(_healthy_result(full_nowm))
     unapplied = _facts(
         model={"limited_dofs_world0": 6},
         kw={"enable_joint_limits": False},

@@ -172,3 +172,17 @@ def test_frozen_counts_repeats_from_the_start_but_not_late_settling():
         state.body_q.assign(q)
         settling.update(state, None)
     assert settling.unchanged_frames == 0
+
+
+def test_episode_probe_reports_observed_contacts_buffer_capacity():
+    model = _free_box_model()
+    state = model.state()
+    newton.eval_fk(model, model.joint_q, model.joint_qd, state)
+    custom_cap = 64
+    assert getattr(model, "rigid_contact_max", 0) != custom_cap
+    pipeline = newton.CollisionPipeline(model, rigid_contact_max=custom_cap)
+    contacts = pipeline.contacts()
+    pipeline.collide(state, contacts)
+    probe = EpisodeProbe(model, None, DT, DT, None)
+    probe.update(state, contacts, frame_ms=1.0)
+    assert probe.finish()["rigid_contact_max"] == custom_cap

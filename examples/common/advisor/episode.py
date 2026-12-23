@@ -125,6 +125,7 @@ class EpisodeProbe:
         self._pen_max: dict[str, float] = {}
         self._first_pen: dict[str, float] | None = None
         self.contact_count_max = 0
+        self.contact_capacity: int | None = None
         self.limit_excess_max, self.limit_excess_joint = 0.0, -1
         self.speed_max, self.ang_speed_max = 0.0, 0.0
         self.frame_ms: list[float] = []
@@ -276,6 +277,9 @@ class EpisodeProbe:
             return
         n = int(contacts.rigid_contact_count.numpy()[0])
         self.contact_count_max = max(self.contact_count_max, n)
+        cap = int(getattr(contacts, "rigid_contact_max", 0) or 0)
+        if cap:
+            self.contact_capacity = cap if self.contact_capacity is None else min(self.contact_capacity, cap)
         pen = self.health.pen
         self.pen_series.append(max((v for k, v in pen.items() if k != "support_support"), default=0.0))
         for k, v in pen.items():  # the running max, kept here because the health probe's dict is cleared per frame
@@ -331,7 +335,11 @@ class EpisodeProbe:
             "inside_static_depth_max_m": self.sank_depth_max,
             "inside_static_first_frame": self.sank_first_frame,
             "contact_count_max": self.contact_count_max,
-            "rigid_contact_max": int(getattr(self.model, "rigid_contact_max", 0) or 0),
+            "rigid_contact_max": (
+                self.contact_capacity
+                if self.contact_capacity is not None
+                else int(getattr(self.model, "rigid_contact_max", 0) or 0)
+            ),
             "frame_ms_mean": float(ft.mean()),
             "frame_ms_median": float(np.median(ft)),
         }

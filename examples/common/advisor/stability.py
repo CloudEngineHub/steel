@@ -540,45 +540,45 @@ def _rule_capacity(ep: dict, kw: dict, actions: list[Action], flags: list) -> No
         )
         if ep.get("capacity_check") not in (None, "ok"):
             flags.append(("critical", f"check_constraint_capacity() failed: {ep['capacity_check']}"))
-        return
-    caps = ep.get("capacities") or {}
-    propagation = (ep.get("structure") or {}).get("propagation") or kw.get(
-        "articulated_contact_response"
-    ) == "propagation"
-    c = STABILITY_CALIBRATION
-    for fam, key in (
-        ("articulation", "articulation_constraint_max"),
-        ("free_body", "free_body_constraint_max"),
-        ("propagation", "propagation_constraint_max"),
-    ):
-        over = wm.get(f"{fam}_overflow_world_steps", 0) or 0
-        raw = wm.get(f"{fam}_raw_high_water", 0) or 0
-        cap = caps.get(fam)
-        if not over:
-            continue
-        if fam == "propagation" and not propagation:
-            continue
-        target = _round_up(max(raw * c["cap_overflow_factor"], (cap or 0) + c["cap_round"]), c["cap_round"])
-        dropped = wm.get(f"{fam}_dropped_contact_rows_high_water", 0)
-        actions.append(
-            Action(
-                f"{fam}_capacity",
-                {f"solver.{key}": target},
-                f"Steel dropped {fam} rows in {over} world-steps (requested up to {raw} rows, capacity {cap}, up to "
-                f"{dropped} dropped contact rows in one world-step). Rows past the capacity are skipped, so contacts, limits "
-                "or loop rows silently stop acting; the result can look normal on video.",
-                [
-                    f"The requested mark undercounts while rows are dropped (a 20-box overlap scene read 1009 rows at the "
-                    f"default 544 and 1038 with room), so the capacity goes to {c['cap_overflow_factor']}x it and the next "
-                    "trial re-measures."
-                ],
-                "rows that were dropped are now solved: +0-22% frame time measured (overlap +22%, linkages +0%)",
-                f"next trial: {fam}_overflow_world_steps == 0 and check_constraint_capacity() passes",
+    else:
+        caps = ep.get("capacities") or {}
+        propagation = (ep.get("structure") or {}).get("propagation") or kw.get(
+            "articulated_contact_response"
+        ) == "propagation"
+        c = STABILITY_CALIBRATION
+        for fam, key in (
+            ("articulation", "articulation_constraint_max"),
+            ("free_body", "free_body_constraint_max"),
+            ("propagation", "propagation_constraint_max"),
+        ):
+            over = wm.get(f"{fam}_overflow_world_steps", 0) or 0
+            raw = wm.get(f"{fam}_raw_high_water", 0) or 0
+            cap = caps.get(fam)
+            if not over:
+                continue
+            if fam == "propagation" and not propagation:
+                continue
+            target = _round_up(max(raw * c["cap_overflow_factor"], (cap or 0) + c["cap_round"]), c["cap_round"])
+            dropped = wm.get(f"{fam}_dropped_contact_rows_high_water", 0)
+            actions.append(
+                Action(
+                    f"{fam}_capacity",
+                    {f"solver.{key}": target},
+                    f"Steel dropped {fam} rows in {over} world-steps (requested up to {raw} rows, capacity {cap}, up to "
+                    f"{dropped} dropped contact rows in one world-step). Rows past the capacity are skipped, so contacts, limits "
+                    "or loop rows silently stop acting; the result can look normal on video.",
+                    [
+                        f"The requested mark undercounts while rows are dropped (a 20-box overlap scene read 1009 rows at the "
+                        f"default 544 and 1038 with room), so the capacity goes to {c['cap_overflow_factor']}x it and the next "
+                        "trial re-measures."
+                    ],
+                    "rows that were dropped are now solved: +0-22% frame time measured (overlap +22%, linkages +0%)",
+                    f"next trial: {fam}_overflow_world_steps == 0 and check_constraint_capacity() passes",
+                )
             )
-        )
-    _switch_to_colored(ep, kw, actions)
-    if not any(a.id.endswith("_capacity") for a in actions) and ep.get("capacity_check") not in (None, "ok"):
-        flags.append(("critical", f"check_constraint_capacity() failed without a row overflow: {ep['capacity_check']}"))
+        _switch_to_colored(ep, kw, actions)
+        if not any(a.id.endswith("_capacity") for a in actions) and ep.get("capacity_check") not in (None, "ok"):
+            flags.append(("critical", f"check_constraint_capacity() failed without a row overflow: {ep['capacity_check']}"))
     hw, cmax = ep.get("contact_count_max") or 0, ep.get("rigid_contact_max") or 0
     if cmax and hw >= cmax:
         flags.append(
