@@ -21,7 +21,8 @@ A workflow puts steps in order and says what to do at each decision point; a ste
 
 ## How agents find them
 
-- **`AGENTS.md`.** The repository root's `AGENTS.md` points at `agents/README.md`, the catalog with the table above. Coding agents that read `AGENTS.md` start there; [`examples/AGENTS.md`](https://github.com/skild-ai/steel/blob/main/examples/AGENTS.md) has the rules for changing an example or a preset.
+- **`AGENTS.md`.** The repository root's `AGENTS.md` points at `agents/README.md`, the catalog with the table above, and says where this documentation is. Coding agents that read `AGENTS.md` start there; [`examples/AGENTS.md`](https://github.com/skild-ai/steel/blob/main/examples/AGENTS.md) has the rules for changing an example or a preset.
+- **`llms.txt`.** [`/llms.txt`](/llms.txt) lists every page of this site as plain text, with where Steel runs and which Newton builds the pages describe.
 - **By name.** Point an agent, or yourself, at a workflow's README: "follow `agents/workflows/tune-a-scene/README.md` for `crane_wrecking_ball`".
 - **Adapters (optional).** Some tools discover procedures in skill folders. `python agents/make_adapters.py` writes one pointer per workflow, `.claude/skills/steel-<workflow>/SKILL.md`, holding the workflow's summary as front matter and one link to its README. The README stays the only copy of the procedure; `--check` fails when a pointer is stale, so never edit one by hand.
 

@@ -7,6 +7,10 @@ description: Short answers to common questions about Steel.
 
 It is `newton.solvers.SolverSteel` in Newton, Apache-2.0. New work lands on the skild-ai/newton integration branch first and reaches Newton through upstream pull requests; [skild-ai/steel](https://github.com/skild-ai/steel) holds the project page and changelog.
 
+### Where is the documentation for the `SolverSteel` I installed with pip?
+
+Here. The Newton package holds the solver and its docstrings, not this manual. The pages describe Newton 1.9.0 and the integration branch; `python -c "import newton; print(newton.__version__)"` prints the build you have, and [Versions and features](/start/versions/) says which build has which feature. The source of every page is in [skild-ai/steel](https://github.com/skild-ai/steel) under `site/src/content/docs/`, and [`llms.txt`](/llms.txt) lists the pages as plain text for coding agents.
+
 ### Does Steel support gradients?
 
 Experimental support is coming soon: a differentiable Steel step is in progress. Today, construction raises for models with `requires_grad=True`.
@@ -43,7 +47,7 @@ The core solve runs on CPU with world-serial portable kernels; `"colored"` sweep
 
 ### Does Steel run on a Mac?
 
-Newton's Steel runs on a Mac on the CPU only, since its GPU paths need CUDA. [Steel on Metal](/start/steel-on-metal/) is a separate implementation of the solver for Apple silicon GPUs, with Swift and Python APIs; its page lists what it supports next to Newton's Steel.
+Yes, on Apple GPUs through Steel on Metal. Newton's Steel runs on a Mac on the CPU only, since its GPU paths need CUDA. [Steel on Metal](/start/steel-on-metal/) is a separate implementation of the solver for Apple silicon GPUs, with Swift and Python APIs; its page lists what it supports next to Newton's Steel.
 
 ### How do I make two runs identical?
 

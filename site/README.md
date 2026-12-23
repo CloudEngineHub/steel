@@ -35,6 +35,7 @@ src/lib/replay/viewer.ts the replay: tutorial recordings and the packed replays 
 src/lib/tutorials-data.mjs reads ../tutorials at build time
 src/pages/tutorials/     the tutorial index and one generated page per tutorial
 src/pages/examples/      the examples gallery and one generated page per example
+src/pages/llms.txt.ts    /llms.txt, a plain-text index of the pages for coding agents
 src/lib/examples-data.mjs reads ../examples/shelf at build time
 public/examples/<name>/  poster.jpg, preview.mp4 (gallery hover), clip.mp4 (example page), optional momentum.mp4 (CUDA comparison)
                          and packed replays (replay-*.bin) for guide pages
