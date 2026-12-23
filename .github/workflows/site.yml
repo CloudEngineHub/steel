@@ -47,6 +47,8 @@ jobs:
         run: npm run build
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
+          # Links the Steel on Metal repository and shows its install steps (site/README.md).
+          STEEL_METAL_URL: https://github.com/skild-ai/steel-metal
       - name: Check that every figure renders and no table is clipped
         run: |
           npx playwright-core install --with-deps chromium

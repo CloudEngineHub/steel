@@ -57,10 +57,10 @@ Tutorial pages come from `../tutorials` (scripts, page text and recordings); see
 ```bash
 # the configuration reference, from a Newton clone with the upstream remote fetched
 python scripts/gen_reference.py --source path/to/newton \
-    --refs "Newton 1.8.0=v1.8.0" "Newton main=upstream/main"
+    --refs "Newton 1.9.0=v1.9.0" "Newton main=upstream/main"
 
 # the changelog (needs the GitHub CLI); writes ../CHANGELOG.md
-python scripts/gen_changelog.py --repo path/to/newton --upstream upstream/main --release v1.8.0 \
+python scripts/gen_changelog.py --repo path/to/newton --upstream upstream/main --release v1.9.0 \
     --branch <integration-branch-ref>
 ```
 
