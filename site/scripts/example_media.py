@@ -3,6 +3,7 @@
 """Make an example's poster, gallery preview and page clip from a recording of its Steel preset.
 
 usage: python scripts/example_media.py <name> <recording.mp4> --preset steel [--speed 1] [--start S] [--poster T]
+       [--gpu NAME]
        [--args --scene walk]
 
 Writes public/examples/<name>/{poster.jpg,preview.mp4,clip.mp4} and their source in src/data/example-media.json.
@@ -34,6 +35,7 @@ def main() -> None:
     p.add_argument("--speed", type=float, default=1.0, help="sim seconds per second of the recording")
     p.add_argument("--start", type=float, help="preview start in seconds of the recording (default: most motion)")
     p.add_argument("--poster", type=float, help="poster time in seconds of the recording (default: mid-preview)")
+    p.add_argument("--gpu", help="the GPU the recording was made on, if not the gallery's (the manifest's gpu)")
     args = p.parse_args()
 
     duration = float(
@@ -55,6 +57,7 @@ def main() -> None:
         "preset": args.preset, "speed": args.speed, "clip_seconds": round(clip_seconds, 2),
         "preview_start": round(start, 2), "preview_seconds": round(seconds, 2), "poster": round(poster_t, 2),
         **({"args": args.args} if args.args else {}),
+        **({"gpu": args.gpu} if args.gpu and args.gpu != manifest["gpu"] else {}),
     }  # fmt: skip
     manifest["examples"] = dict(sorted(manifest["examples"].items()))
     manifest_path.write_text(json.dumps(manifest, indent=1) + "\n")

@@ -26,6 +26,8 @@ const rate = media.examples[example.name]?.speed ?? 1;
 // The clip may show another preset or scene than the default (media `preset` / `args`).
 const shown = media.examples[example.name]?.preset ?? example.featured;
 const shownArgs = media.examples[example.name]?.args ?? [];
+// A clip recorded on another GPU than the gallery's names its own.
+const gpu = (media.examples[example.name] as { gpu?: string } | undefined)?.gpu ?? media.gpu;
 const play = (preset, args = []) =>
 	[`uv run shelf play ${example.name}`, ...(preset ? ['--solver', preset] : []), ...args].join(' ');
 const commands = [
@@ -73,7 +75,7 @@ const solverLabel = (p) => (p.solver ? p.solver : p.variantOf ? `${p.variantOf} 
 				shown && (
 					<figcaption>
 						The <code>{shown}</code> preset{shown === example.defaultPreset ? ' (the default)' : ''}{shownArgs.length ? <> with <code>{shownArgs.join(' ')}</code></> : ''}, recorded
-						{` on an ${media.gpu}${rate !== 1 ? `, sped up ${rate}× (the readout shows sim time)` : ''}.`}
+						{` on an ${gpu}${rate !== 1 ? `, sped up ${rate}× (the readout shows sim time)` : ''}.`}
 					</figcaption>
 				)
 			}

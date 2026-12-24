@@ -152,7 +152,8 @@ or changing that header does not. [tutorials/README.md](tutorials/README.md) lis
 The site builds a gallery card and a page at `/examples/<name>/` for every folder in `examples/shelf/`, from its
 `presets.toml` (`[gallery]` `short` and `title`), `example.py` and README. Until it has media, both show a
 placeholder. Record the Steel preset with `shelf play <name>` and **Record** (sim time), then run
-`python scripts/example_media.py <name> <recording.mp4> --preset steel` from `site/`.
+`python scripts/example_media.py <name> <recording.mp4> --preset steel` from `site/`, adding `--gpu "<its name>"`
+when it was recorded on another GPU than the gallery's, so its page says which.
 
 ### Style
 

@@ -1,0 +1,143 @@
+---
+title: Steel for Kids
+description: Build moving machines from Technic-style beams, pins, gears and pistons, counted in holes, then watch Steel run them on a laptop.
+sidebar:
+  order: 9
+---
+
+import Note from '~/components/Note.astro';
+
+<p class="tutlinks">Examples [Technic wiper](/examples/technic_wiper/) · [Technic pumpjack](/examples/technic_pumpjack/) · [Technic twin pump](/examples/technic_twin_pump/) · [Technic Chebyshev linkage](/examples/technic_chebyshev/) · [Technic Peaucellier linkage](/examples/technic_peaucellier/) · [Technic quick-return shaper](/examples/technic_shaper/) · [Technic Oldham coupling](/examples/technic_oldham/) · [Technic Schmidt coupling](/examples/technic_schmidt/) · [Technic reindeer](/examples/technic_reindeer/)</p>
+
+If you have built with LEGO® Technic, you already know how to build a machine for Steel. You use beams with holes, pins that join two beams, axles that turn and a motor that drives them. You say where each part goes by counting holes. Steel then moves the machine the way the real parts would.
+
+This guide is for builders of about ten and up, working with a grown-up who can install Python. It needs no maths beyond counting.
+
+## Run the nine machines
+
+Get the examples as in [Quick start](/start/quick-start/): a copy of [skild-ai/steel](https://github.com/skild-ai/steel), then `uv sync` in its `examples` folder. Then, from that folder:
+
+```bash
+uv run shelf play technic_wiper
+```
+
+| Machine | What it does | What to look for |
+|---|---|---|
+| [Technic wiper](/examples/technic_wiper/) | The motor turns a short red arm all the way round. A long blue arm swings back and forth, like a car's windscreen wiper. | One motion goes round and round while another goes back and forth. |
+| [Technic pumpjack](/examples/technic_pumpjack/) | A small gear on the motor turns a big gear. The black beam on top nods like an oil pump. | The big gear turns three times slower than the small one. |
+| [Technic twin pump](/examples/technic_twin_pump/) | Two grey axles slide up and down through a teal beam, taking turns, like a car engine's pistons. | Two red cranks are geared together, so they turn opposite ways and the axles take turns at the top. |
+| [Technic Chebyshev linkage](/examples/technic_chebyshev/) | Three beams make a leg. A pen in its foot draws a "D": a straight line, then a curve back. | The foot keeps to a straight line for half of every turn, as a walking machine's foot should. Pafnuty Chebyshev found the lengths in the 1850s. |
+| [Technic Peaucellier linkage](/examples/technic_peaucellier/) | Nine beams turn a circle into a perfectly straight line. | The pen goes straight up and down, though every part in the machine swings on a circle. |
+| [Technic quick-return shaper](/examples/technic_shaper/) | A crank's pin slides along a swinging lever, and the lever pushes a ram, like the shaping machines that planed metal in old workshops. | The ram pushes slowly and comes back fast, though the motor turns at a steady speed. |
+| [Technic Oldham coupling](/examples/technic_oldham/) | Two shafts side by side, not in line. A yellow cross block slides along a rod on each, and the second shaft turns with the first. | The block runs round a small circle twice for every turn. Its pen draws the circle. |
+| [Technic Schmidt coupling](/examples/technic_schmidt/) | Three discs joined by six links. The last disc turns on a shaft far from the motor's, exactly as fast. | The links stay parallel, so every disc keeps the same angle. The middle disc turns in place. |
+| [Technic reindeer](/examples/technic_reindeer/) | A reindeer on eight Jansen legs walks across the floor, pulling a sleigh made of Technic beams with three presents in it. | Nobody tells it where to go. The feet push on the floor, and Steel works out how far it walks. The presents ride along with nothing but the sleigh's walls to hold them in. |
+
+The machines run on a laptop: no graphics card is needed. Close the window to stop.
+
+## Everything is counted in holes
+
+The machine stands on a pegboard frame that you look at from the front. Every place on it has two numbers: how many holes to the right (`x`) and how many holes up (`z`). The motor sits at `(0, 0)`. One hole to the next is 8 mm, as on a real Technic beam.
+
+| Part | How you say it | What it means |
+|---|---|---|
+| Motor | `kit.motor(0, 0, rpm=30)` | A motor in hole (0, 0) that turns 30 times a minute. |
+| Hole on the motor's arm | `motor.hole(2, angle=90)` | The hole 2 holes from the motor's axle, straight up (0 is right, 90 is up, 180 is left). |
+| Pin in the frame | `kit.pivot(6, 0)` | A pin fixed in the frame at hole (6, 0). A beam on it can swing. |
+| Hole where two beams meet | `kit.join(a, 6, b, 4, side="up")` | The hole 6 holes from `a` and 4 holes from `b`. Two places fit, so `side` picks the upper one. |
+| Hole further along a beam | `kit.along(a, b, 10)` | The hole 10 holes from `a`, on the straight line from `a` through `b`. |
+| Beam | `kit.beam(a, b, color="yellow")` | A straight beam through those holes. Two beams in the same hole are pinned together there. |
+| Cross block on a piston | `kit.slide(pin, 6, guide, beside=1)` | The yellow cross block's pin hole, one hole beside the sliding axle, 6 holes from `pin`. |
+| Axle and gear | `kit.axle(0, 3).gear(24)` | An axle in the frame with a 24-tooth gear. The kit has 8, 16, 24 and 40 teeth. |
+| Gears that touch | `kit.mesh(small, big)` | Two gears mesh when their axles are (teeth + teeth) ÷ 16 holes apart: 8 + 24 teeth is 2 holes. |
+| Piston | `kit.piston(guide, pin)` | An axle that slides up and down through a hole in the frame, pushed by a beam on `pin`. |
+| Fourth corner | `kit.parallel(a, b, c)` | The hole that makes `a`, `b`, `c` and it a parallelogram: as far from `c` as `b` is from `a`, the same way. |
+| Where two lines cross | `kit.meet(a, b, c, d)` | The hole where the line through `a` and `b` crosses the line through `c` and `d`. |
+| Rod | `kit.rod(a, b)` | An axle with a pin hole at each end, for pins at `a` and `b`. It moves like a beam, but a block can slide along it. |
+| Block on a rod | `kit.sleeve(rod, hole)` | The pin at `hole` has a cross hole that slides along the rod. With two rods through it, it is a cross block. |
+| Pin from the front | `kit.pivot(6, 2, front=True)` | A pin held by a bar in front of the machine, for a shaft that the parts behind it would sweep across. |
+| Pen | `pens = {"foot": (1, 0, 0)}` | In the example's class: a red pen in the hole called `foot`, which draws where it goes. |
+
+Beams come in the sizes a Technic set has: 2, 3, 5, 7, 9, 11, 13 and 15 holes. There is no 4-hole or 6-hole beam. Count the holes with both ends included: a beam that joins two holes 6 apart, like `kit.join(a, 6, ...)`, is a 7-hole beam.
+
+## Build your own
+
+Copy the folder `shelf/11_steel_for_kids/technic_wiper` to a new folder in `shelf/11_steel_for_kids`, for example `my_machine`. Change `example = "technic_wiper"` in its `presets.toml` to `example = "my_machine"`. Then change the build in `example.py`. Here is the wiper's:
+
+```python
+kit = Kit("wiper", origin=(0.0, 0.0, 0.05))
+motor = kit.motor(0, 0, rpm=30)
+crank = motor.hole(2, angle=90, name="crank_pin")
+pivot = kit.pivot(6, 0, name="arm_pivot")
+elbow = kit.join(crank, 6, pivot, 4, side="up", name="elbow")
+blade = kit.along(pivot, elbow, 10, name="blade")
+kit.beam(motor.center, crank, color="red", name="crank")
+kit.beam(crank, elbow, color="yellow", name="push_beam")
+kit.beam(pivot, elbow, blade, color="blue", name="wiper_arm")
+```
+
+A beam on `motor.center` turns with the motor: that is the crank. Every hole you make needs a beam through it.
+
+Run it with `uv run shelf play my_machine`.
+
+## Make it walk
+
+A machine that only turns can be worked out with a ruler: once you know where the motor is, you know where every beam is. A machine that walks is different. Where it goes depends on how its feet press on the floor and slide over it, and that is what Steel works out. Three more things in the kit make a walker like the reindeer:
+
+| Part | How you say it | What it means |
+|---|---|---|
+| Foot | `kit.foot(hole)` | This hole touches the floor. A machine with feet stands on the floor instead of hanging in the air. |
+| Back of the frame | `with kit.back():` | Beams made inside go on the back of the frame. Legs on both sides stop the walker falling over sideways. |
+| The same leg, later | `with kit.turned(180):` | Inside, `side="up"` means up as you would see it with the motor turned back half a turn. So a leg on a crank pin pointing down is described with the same words as the leg on the pin pointing up. |
+
+Three beams pinned corner to corner make a triangle, and a triangle cannot change shape. The kit treats it as one stiff part, the way your hands feel it.
+
+A walker can pull something too. The reindeer's sleigh has no moving parts, so it is built by hand: `Parts` draws a beam between two end holes, a pin or an axle where you say, and checks that each beam is a size Technic makes. The example's `attach` hangs the tow bar on the reindeer's frame and the sleigh on the tow bar.
+
+## When something does not fit
+
+Before Steel moves anything, the kit turns the motor all the way round, one degree at a time, and checks every beam with the same rules your hands know. It also checks that real parts would fit: every beam, pin, axle and gear sits at its own depth, and none may pass through another anywhere in the turn. The kit stacks the beams in layers to make room, gears behind the beams on their axle, and says so when no stacking works. When something does not fit, it tells you what and where:
+
+| What you tried | What the kit says |
+|---|---|
+| A pin at `(2.5, 0)` | Technic parts go in whole holes. |
+| A beam through a hole that is not on its line | That hole is 1.41 holes off the line of the beam. A beam is straight. |
+| A 4-hole crank | There is no 4-hole beam: Technic beams come in 2, 3, 5, 7, 9, 11, 13 and 15 holes. Make it 3 or 5 holes. |
+| A crank too long for its beams | At 211 degrees, the elbow cannot be reached: the holes are too close for a 3-hole and a 5-hole beam. The motor cannot turn all the way round. |
+| Beams that line up straight | At 90 degrees, the beams at the elbow fold flat: from there the machine could go either way. |
+| Two rods on one crank that swing across each other's pins | The right rod and the pin at the left crank pin pass through each other while the motor turns. Move a hole so that they miss each other, or put one of them on the back of the frame. |
+| A loop of five beams | The machine is floppy: it can move 2 ways but has one motor. Add a beam to make a triangle. |
+| A foot on a pin in the frame | A foot is a hole on a moving beam. |
+| An 8-tooth and a 24-tooth gear 3 holes apart | They are 3.00 holes apart, but they mesh at 2 holes (8 + 24 teeth, divided by 16). |
+
+Change one number and try again. That is how engineers work too.
+
+<Note title="Try this">
+The wiper's red crank is a 3-hole beam: `motor.hole(2, ...)`. Make it a 5-hole beam with `motor.hole(4, ...)`. What does the kit say? Now change the push beam or the blue arm until the motor turns all the way round again.
+</Note>
+
+## For grown-ups: what Steel is solving
+
+The kit builds an ordinary Newton model, the same way Steel's [looped examples](/guides/looped-linkages/) are built. The frame is welded to the world, or free for the reindeer. One articulation reaches every part through a spanning tree of pins, and every other pin closes a loop as a REVOLUTE closure (5 rows each). The motor is a position-and-velocity drive on the first axle. A gear becomes a mimic joint on its axle with ratio −teeth<sub>in</sub> ÷ teeth<sub>out</sub>. A piston is a prismatic joint in the tree, because Steel closes loops only with BALL, REVOLUTE and FIXED joints. So is a block's slide along a rod, which joins two moving parts: the shaper's tree runs from the ram's slide through the lever to the block, and its loops close at pins. A pin from the front frame is an ordinary REVOLUTE joint to the frame; only the drawing and the clearance check know which side holds it.
+
+Parts have their real size and mass: holes 8 mm apart and beams of about 0.2 g per hole. The presets use the iterative closure sweep (`solve_mode="matrix_free"`), which runs on a CPU as well as on CUDA. A rigid triangle of beams is one body, as in Steel's own [strandbeest](/examples/loop_strandbeest/). Most machines pass their checks with 4 substeps of 16 iterations. The Peaucellier linkage takes 8 substeps of 32: its four loops share pins, and with 4 substeps of 16 a hole strays 0.9 mm. The Schmidt coupling has two redundant rows (each stage's third link), which the sweep takes in its stride.
+
+The reindeer walks on 84 beams: 49 bodies on a free frame, 24 REVOLUTE closures and eight sphere feet on a ground plane (friction 0.5). The feet scrub as they walk, and that load opens the loops more than the motor's start does. The preset raises Baumgarte stabilisation from 0.2 to 1.5 and takes 20 substeps of 64 iterations: every hole within 0.08 mm, every loop within 0.06 mm, without the sleigh.
+
+Nothing collides inside a machine, so the kit keeps real parts apart itself. It models beams as 7.2 mm rounded bars, pins as 4.8 mm rods across the layers they reach, axles as the real part (the shortest that reaches, flush with the front) and gears as discs out to their teeth, compares two beams of one stiff part too, finds every pair that comes close in the board's plane over a turn, and then searches the beams' layers (a tabu search with moves into a layer or into a new one) until no pair also overlaps in depth. The reindeer needs a real crankshaft for that: an arm on the axle to the first crank pin and a web from it to the second, so the axle stops short of the links that swing across it. It ends up 12 layers deep a face, and the search takes about 2 s. The two couplings need a front frame: each disc sweeps over the other shaft, so no depth on one side holds both. Rods and blocks follow the real parts: a pin with a cross hole reaches one layer, from its beam to its rod, and a cross block's two rods sit a layer apart.
+
+Its tow bar hangs from the frame on a BALL joint and the sleigh hangs from the bar on a hinge, both in the reindeer's own articulation, so the sleigh adds no loops. The runners slide on the floor with friction 0.1, and the presents are free bodies inside the sleigh's walls. With room for 448 constraint rows, it pulls the sleigh (15 by 15 holes, with 42 mm presents) about 0.92 m in 10 s at about 79 ms per frame on a laptop CPU (Apple M5), and every hole stays within 0.09 mm.
+
+Each example checks itself while it runs (`--test`). Every frame, it compares every hole of every part with the position the kit computes from the motor angle alone, with no physics. Every hole must stay within 0.5 mm of that position, every closure within 0.1 mm and the motor within 2° of its command. The reindeer is scored on its own frame, with the frame's motion taken out. It must also walk at least 0.4 m, stay within 20° of upright, keep its feet within 2 mm of the top of the floor, pull its sleigh at least 0.3 m and keep every present inside the sleigh's walls. The kit's own tests are in `examples/tests/test_technic_kit.py`.
+
+## Draw it with real parts
+
+The machines are drawn with real Technic parts: beams with their holes, black and blue pins, axles, gears, the yellow cross block, pins with a cross hole and axles with a pin hole for the rods, a Power Functions M-motor and Technic bricks for the frame. The shapes come from the [LDraw](https://www.ldraw.org) parts library, made by LEGO fans. The examples bring the files of every part the kit uses, so there is nothing to download. Add `--parts simple` to draw plain bars and cylinders instead:
+
+```bash
+uv run shelf play technic_twin_pump --parts simple
+```
+
+Only the drawing changes: the parts have no mass of their own and touch nothing, so Steel solves the same machine either way. The LDraw parts are by the LDraw.org contributors, under CC BY 4.0 (some also CC BY 2.0); `examples/licenses/` names them. To draw with a full LDraw library of your own, point `LDRAWDIR` at its `ldraw` folder.
+
+LEGO® and Technic are trademarks of the LEGO Group, which does not sponsor, authorize or endorse this guide or these examples.

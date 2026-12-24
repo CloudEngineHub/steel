@@ -20,6 +20,9 @@ common/steel_scenes.py the base for scenes ported from steel-webgpu's tools/scen
 common/exported_scene.py  steel-webgpu's exported hero-montage scenes rebuilt from scene.json + scene.bin
 common/loop_linkage.py the base for the closed-loop linkage examples (tree + loop closures, scripted drive, reference check)
 common/loop_mechanisms.py  the closed-loop mechanisms (bodies, joints, cuts, trajectories)
+common/technic_kit.py  Steel for Kids: Technic-style beams, pins, gears and pistons laid out in holes, checked, built
+common/technic_example.py  the base for the Steel for Kids examples (motor ramp, scoring against the kit's kinematics, a walker's floor, a trailer)
+common/ldraw.py        reads part shapes from an LDraw library in LDRAWDIR, to draw the Steel for Kids machines with real parts
 common/cli.py          `python -m shelf list | play | bench | tune | check | trial | autotune | advise`
 scripts/render_audit/  render and grade examples with their Steel presets (../agents/steps/render-and-grade)
 common/advisor/        the Steel tuning advisor: episode probe, stability rules, the trial loop (`trial`, `autotune`)

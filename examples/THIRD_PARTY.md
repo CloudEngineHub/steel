@@ -10,8 +10,9 @@ The exact files, source revisions, notices and content hashes are recorded in
 Project source code and original project documentation artwork are Apache-2.0.
 The package also contains exported robot model data under BSD-3-Clause, two MuJoCo
 Menagerie models (Robotiq 2F-85 under BSD-2-Clause, IIT SoftFoot under BSD-3-Clause, below) and a
-tactile sensor port with its background image under MIT (HydroShear, below), so the
-wheel and sdist declare **`Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT`**. These are the terms of
+tactile sensor port with its background image under MIT (HydroShear, below) and LDraw parts under CC BY 4.0 and
+CC BY 2.0 (below), so the wheel and sdist declare
+**`Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC-BY-2.0 AND CC-BY-4.0 AND MIT`**. These are the terms of
 distinct components, not a choice of license for every file.
 
 Both distributions include all 11 tracked `scene.json` / `scene.bin` pairs and
@@ -157,6 +158,24 @@ study harness described in its README.
 the example folder's `LICENSE` is the same text). The per-example README lists every modification;
 `lerobot_visual_meshes.npz` holds the vendor visual meshes, decimated, which the example draws but does not simulate. Its
 `reference.npz` and `terrain_seeds.json` are project-generated Apache-2.0 data.
+
+## LDraw parts of the Technic kit (CC BY 4.0, CC BY 2.0)
+
+`common/ldraw_parts/` holds the 188 LDraw files of every part the Technic kit (`common/technic_kit.py`) can draw:
+its beams, axles, gears, pins, cross block, motor, battery box and bricks, with the subparts and primitives they use
+(467 KB). The Steel for Kids examples draw their machines with them; the physics does not read them. Each file is
+unchanged and byte-identical to the same path under
+[the LDraw.org official library](https://library.ldraw.org/library/official/), and keeps its header naming its
+authors, editors and license: CC BY 4.0, or, for 8 files edited before 2023-03-05, CC BY 2.0 and CC BY 4.0.
+
+| Bundled files | Used by | Upstream | Required notice |
+| --- | --- | --- | --- |
+| `common/ldraw_parts/**/*.dat` (188 files) | `common/technic_kit.py`, the `11_steel_for_kids` examples | [LDraw.org Parts Library](https://library.ldraw.org), official parts up to update 2025-11 | [CC BY 4.0 and CC BY 2.0, the LDraw.org contributors (31 authors named)](licenses/LDraw-parts-CC-BY-4.0-and-CC-BY-2.0.txt) |
+
+LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize or endorse LDraw.org, these files or Steel.
+`LDRAWDIR` can point the kit at a full LDraw library instead; that library is not distributed here.
+`additional_bundled_assets` in the inventory lists every file with its hash and source URL. `common/ldraw_parts/`
+has a `.gitattributes` that keeps the files' CRLF line ends, so their hashes hold on every checkout.
 
 ## Models and policies downloaded at runtime
 

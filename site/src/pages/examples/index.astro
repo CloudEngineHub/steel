@@ -8,6 +8,12 @@ import { loadExamples } from '../../lib/examples-data.mjs';
 import media from '../../data/example-media.json';
 
 const { examples, categories } = loadExamples();
+// Clips recorded on another GPU than the gallery's, counted by GPU.
+const otherGpus = new Map<string, number>();
+for (const entry of Object.values(media.examples) as { gpu?: string }[]) {
+	if (entry.gpu) otherGpus.set(entry.gpu, (otherGpus.get(entry.gpu) ?? 0) + 1);
+}
+const others = [...otherGpus].map(([gpu, n]) => `${n} on an ${gpu}`);
 const headings = categories.map((c) => ({ depth: 2, slug: c.id, text: c.label }));
 ---
 
@@ -28,7 +34,7 @@ const headings = categories.map((c) => ({ depth: 2, slug: c.id, text: c.label })
 		Setup is in the <a href="https://github.com/skild-ai/steel/tree/main/examples#setup">examples README</a>.
 	</p>
 	<p class="stamp">
-		{`Clips recorded on an ${media.gpu}.`}
+		{`Clips recorded on an ${media.gpu}${others.length ? ` (${others.join(', ')})` : ''}.`}
 	</p>
 
 	{

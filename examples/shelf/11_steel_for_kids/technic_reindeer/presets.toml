@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
+# SPDX-License-Identifier: Apache-2.0
+
+example = "technic_reindeer"
+source = "new (Steel for Kids): a Jansen-leg walker as a reindeer, with a sleigh and presents, in example.py"
+default = "steel"
+
+[check]
+# Arguments `python -m shelf check` passes in test mode: a 10 s pull (the 1 s ramp and 4.5 motor turns at 30 rpm).
+args = ["--num-frames", "600"]
+
+[gallery]
+short = "A Technic reindeer on eight legs pulls a sleigh with three presents in it."
+title = "Technic reindeer"
+frame = 90
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+[mujoco]
+status = "untested"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+status = "works"
+# 24 loops (REVOLUTE closures, 120 rows: the kit makes each leg's two triangles of beams one part each) on a 48-joint
+# tree under a free frame, eight feet on the floor, and the tow bar and the sleigh as tree joints in the same
+# articulation (no more closures). The iterative sweep runs on any machine, CPU included (the direct closure solve
+# needs CUDA); loops and contacts need the "immediate" contact response, and articulation_constraint_max holds the
+# closure rows and the contacts of the feet, the runners and the presents. rigid_body_angular_damping = 0: the free
+# frame is not slowed by Steel's default 0.05 1/s.
+# The feet press on the floor and scrub over it, and that load opens the loops more than the motor's start does.
+# baumgarte (default 0.2) is the lever: on the walker alone, over the first 4 s at 16 substeps x 64 iterations, a hole
+# strays 0.68 mm from the kinematics with baumgarte 0.2, 0.24 mm with 0.5, 0.13 mm with 1.5, and 0.22 mm with 2.0
+# (where it starts to overshoot); 20 x 64 with 1.5 gives 0.08 mm. With the sleigh: 0.089 mm, every loop shut to
+# 0.060 mm (CPU, Apple M5, 2026-12-22).
+sim = { fps = 60, substeps = 20 }
+collision = { rigid_contact_max_per_world = 192 }
+model = { rigid_body_angular_damping = 0.0 }
+solver = { solve_mode = "matrix_free", iterations = 64, baumgarte = 1.5, articulated_contact_response = "immediate", articulation_constraint_max = 448 }
+checked = "2026-12-23, newton 4616e85f4, NVIDIA GeForce RTX 5090"
+
+[kamino]
+status = "untested"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

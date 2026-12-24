@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
+# SPDX-License-Identifier: Apache-2.0
+
+example = "technic_schmidt"
+source = "new (Steel for Kids): common/technic_kit.py build in example.py"
+default = "steel"
+
+[check]
+# Arguments `python -m shelf check` passes in test mode: the 1 s ramp and 3 motor turns at 30 rpm (7 s at 60 fps).
+args = ["--num-frames", "420"]
+
+
+[gallery]
+short = "A Schmidt coupling: three Technic-style discs and six links turn a shaft that is not in line with the motor."
+title = "Technic Schmidt coupling"
+frame = 300
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+[mujoco]
+status = "untested"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+status = "works"
+# Five loops (five REVOLUTE closures, 25 rows, 2 of them redundant) on a 9-joint tree. 16 iterations at 4 substeps:
+# loop gap 0.013 mm, parts 0.014 mm from the kinematics, motor 0.088 deg off its command (CPU, Apple M5, 2 worlds,
+# 2026-12-23); the check allows 0.1 / 0.5 mm.
+sim = { fps = 60, substeps = 4 }
+solver = { solve_mode = "matrix_free", iterations = 16, articulated_contact_response = "immediate" }
+checked = "2026-12-23, newton 4616e85f4, NVIDIA GeForce RTX 5090"
+
+[kamino]
+status = "untested"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

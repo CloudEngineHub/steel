@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
+# SPDX-License-Identifier: Apache-2.0
+
+example = "technic_peaucellier"
+source = "new (Steel for Kids): common/technic_kit.py build in example.py"
+default = "steel"
+
+[check]
+# Arguments `python -m shelf check` passes in test mode: the 1 s ramp and 3 motor turns at 30 rpm (7 s at 60 fps).
+args = ["--num-frames", "420"]
+
+
+[gallery]
+short = "The Peaucellier-Lipkin linkage: nine Technic-style beams turn a circle into a perfectly straight line."
+title = "Technic Peaucellier linkage"
+frame = 300
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+[mujoco]
+status = "untested"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+status = "works"
+# Four loops (four REVOLUTE closures, 20 rows) on an 8-joint tree. 16 iterations at 4 substeps leave the parts 0.9 mm
+# from the kinematics and 32 at 4 open a loop by 0.11 mm; 32 at 8 substeps: loop gap 0.027 mm, parts 0.066 mm, motor
+# 0.083 deg off its command (CPU, Apple M5, 2 worlds, 2026-12-23); the check allows 0.1 / 0.5 mm.
+sim = { fps = 60, substeps = 8 }
+solver = { solve_mode = "matrix_free", iterations = 32, articulated_contact_response = "immediate" }
+checked = "2026-12-23, newton 4616e85f4, NVIDIA GeForce RTX 5090"
+
+[kamino]
+status = "untested"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

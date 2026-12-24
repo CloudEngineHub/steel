@@ -5,7 +5,7 @@ click an example for its `presets.toml`. *other* lists coupled presets (several 
 scene) and `none` (examples that build no physics solver).
 
 ✅ works · ⚠️ unstable · — unsupported · · untested. **Bold** is the example's default.
-104 examples, 1097 presets: 254 works, 7 unstable, 31 unsupported, 805 untested.
+113 examples, 1187 presets: 263 works, 7 unstable, 31 unsupported, 886 untested.
 
 
 ## 00_basics
@@ -166,3 +166,17 @@ scene) and `none` (examples that build no physics solver).
 | Example | xpbd | vbd | mujoco | featherstone | semi_implicit | feather_pgs | steel | kamino | implicit_mpm | style3d | other |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [tactile_gear_grasp](shelf/10_sensors/tactile_gear_grasp/presets.toml) | · | · | ⚠️ | · | · | · | **✅** | · | — | — |  |
+
+## 11_steel_for_kids
+
+| Example | xpbd | vbd | mujoco | featherstone | semi_implicit | feather_pgs | steel | kamino | implicit_mpm | style3d | other |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| [technic_chebyshev](shelf/11_steel_for_kids/technic_chebyshev/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
+| [technic_oldham](shelf/11_steel_for_kids/technic_oldham/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
+| [technic_peaucellier](shelf/11_steel_for_kids/technic_peaucellier/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
+| [technic_pumpjack](shelf/11_steel_for_kids/technic_pumpjack/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
+| [technic_reindeer](shelf/11_steel_for_kids/technic_reindeer/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
+| [technic_schmidt](shelf/11_steel_for_kids/technic_schmidt/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
+| [technic_shaper](shelf/11_steel_for_kids/technic_shaper/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
+| [technic_twin_pump](shelf/11_steel_for_kids/technic_twin_pump/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
+| [technic_wiper](shelf/11_steel_for_kids/technic_wiper/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |

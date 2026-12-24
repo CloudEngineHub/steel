@@ -199,6 +199,7 @@ shelf/
     08_thin_shells_and_rods/      cables
     09_coupling/                  two solvers in one scene
     10_sensors/                   reading contact: tactile pads
+    11_steel_for_kids/            Technic-style machines built in holes: linkages, a shaper, couplings, a reindeer
 ```
 
 Each example folder holds `example.py` and `presets.toml`.
@@ -274,7 +275,8 @@ Every line should read `works`. A Newton pin change also needs the whole shelf:
 
 ## License
 
-The examples package contains Apache-2.0 code and BSD-2-Clause, BSD-3-Clause and MIT model data.
-Its wheel and sdist declare `Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT`. See [THIRD_PARTY.md](THIRD_PARTY.md),
+The examples package contains Apache-2.0 code, BSD-2-Clause, BSD-3-Clause and MIT model data, and LDraw parts
+under CC BY 4.0 and CC BY 2.0. Its wheel and sdist declare
+`Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC-BY-2.0 AND CC-BY-4.0 AND MIT`. See [THIRD_PARTY.md](THIRD_PARTY.md),
 [NOTICE](NOTICE), and [the complete component notices](licenses/). Optional downloaded
 models and policies retain their own terms, including restrictions where documented.

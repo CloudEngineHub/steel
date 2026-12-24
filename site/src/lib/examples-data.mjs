@@ -26,6 +26,7 @@ const CATEGORY_LABELS = {
 	thin_shells_and_rods: 'Thin shells and rods',
 	coupling: 'Coupling',
 	sensors: 'Sensors',
+	steel_for_kids: 'Steel for Kids',
 };
 
 let cached = null;
